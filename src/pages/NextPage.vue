@@ -825,6 +825,12 @@ const nowInfo = computed(() => {
 .dock {
   --pill-h: 40px;
   --tap-h: 44px;
+  /* Controls, not text: a long press here shouldn't start a text selection
+     or the copy/translate menu. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .now,
 .fresh {
