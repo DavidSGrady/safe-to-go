@@ -338,6 +338,10 @@
       "body": "Viser data hentet kl. {time}. Vinduerne kommer stadig fra prognosen, der allerede er på din telefon; vandstanden \"nu\" er prognosen, ikke en måling.",
       "chip": "Offline"
     },
-    "continueTo": "Videre til"
+    "continueTo": "Videre til",
+    "toast": {
+      "updated": "Opdateret · målt for {age} siden",
+      "failed": "Kunne ikke opdatere. Viser de data, der allerede er på telefonen."
+    }
   }
 }

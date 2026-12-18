@@ -246,8 +246,44 @@ watch(
 )
 
 // --- Freshness + refresh (one implementation with the front page) ---
-const { freshness, checkedNoNew, chipRefreshing, checkForNew, refreshNow } = useFreshness(viewStatus, now)
-const { pullPx, ready, refreshing } = usePullToRefresh(checkForNew)
+const { freshness, checkForNew } = useFreshness(viewStatus, now)
+
+// The refresh result goes in a toast above the dock, not into the chip, so
+// the chip keeps its size and nothing in the dock shifts. Same toast for the
+// chip and for pull-to-refresh.
+type Toast = { text: string; kind: 'ok' | 'same' | 'err' }
+const toast = ref<Toast | null>(null)
+let toastTimer: ReturnType<typeof setTimeout> | undefined
+function showToast(text: string, kind: Toast['kind']): void {
+  toast.value = { text, kind }
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (toast.value = null), kind === 'err' ? 5000 : 3000)
+}
+onBeforeUnmount(() => clearTimeout(toastTimer))
+
+async function checkWithToast(): Promise<void> {
+  const before = viewStatus.value?.lastObservedAt ?? null
+  await checkForNew()
+  if (store.error) return showToast(t('next.toast.failed'), 'err')
+  const after = viewStatus.value?.lastObservedAt ?? null
+  if (after !== null && after !== before) showToast(t('next.toast.updated', { age: freshness.value?.short ?? '' }), 'ok')
+  else showToast(t('data.checkedNoNew'), 'same')
+}
+
+const chipBusy = ref(false)
+async function onChip(): Promise<void> {
+  if (chipBusy.value) return
+  chipBusy.value = true
+  const started = Date.now()
+  try {
+    await checkWithToast()
+  } finally {
+    // Keep the spin visible long enough to register as feedback.
+    setTimeout(() => (chipBusy.value = false), Math.max(0, 400 - (Date.now() - started)))
+  }
+}
+
+const { pullPx, ready, refreshing } = usePullToRefresh(checkWithToast)
 
 // --- Offline: the data already on the phone covers days ahead, so windows
 // stay valid; say so instead of failing silently. `?offline=1` simulates it
@@ -372,6 +408,19 @@ const nowInfo = computed(() => {
     </div>
 
     <nav class="dock" :aria-label="t('next.dockLabel')">
+      <div class="toast-slot" role="status" aria-live="polite">
+        <Transition name="toast">
+          <div v-if="toast" :key="toast.text + toast.kind" class="toast" :class="'is-' + toast.kind">
+            <svg v-if="toast.kind !== 'err'" class="toast-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.5 8.5l3 3 6-7" />
+            </svg>
+            <svg v-else class="toast-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 4v5M8 11.6v.1" />
+            </svg>
+            {{ toast.text }}
+          </div>
+        </Transition>
+      </div>
       <div class="ctx" :class="{ swapped: props.compact }">
         <button v-if="nowInfo" type="button" class="now" :aria-label="t('data.jumpToNow')" @click="jumpToNow()">
           <span class="state-dot" :class="'is-' + nowInfo.state" aria-hidden="true"></span>
@@ -401,16 +450,12 @@ const nowInfo = computed(() => {
           class="fresh"
           :class="{ stale: !freshness.fresh }"
           :title="t('common.refresh')"
-          @click="refreshNow()"
+          :aria-busy="chipBusy"
+          @click="onChip()"
         >
           <span class="fresh-dot" aria-hidden="true"></span>
-          <span role="status">
-            <template v-if="checkedNoNew && !chipRefreshing">{{ t('data.checkedNoNewShort') }}</template>
-            <template v-else>{{ freshness.short }}</template>
-          </span>
-          <span class="fresh-icon" :class="{ spin: chipRefreshing }" aria-hidden="true">
-            {{ checkedNoNew && !chipRefreshing ? '✓' : '⟳' }}
-          </span>
+          <span class="fresh-age">{{ freshness.short }}</span>
+          <span class="fresh-icon" :class="{ spin: chipBusy }" aria-hidden="true">⟳</span>
           <span class="visually-hidden">{{ t('common.refresh') }}</span>
         </button>
       </div>
@@ -798,8 +843,66 @@ const nowInfo = computed(() => {
 .fresh.is-offline .fresh-dot {
   background: var(--text-muted);
 }
+.fresh-age {
+  /* Digits don't change width as the minutes tick over. */
+  font-variant-numeric: tabular-nums;
+}
 .fresh-icon {
   display: inline-block;
+}
+
+/* --- Refresh toast: floats just above the dock, never moves it --- */
+.toast-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 10px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--surface);
+  background: var(--text-primary);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.toast-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.toast.is-ok .toast-icon {
+  stroke: var(--verdict-safe-accent);
+}
+.toast.is-err {
+  background: var(--verdict-caution-bg);
+  color: var(--verdict-caution-fg);
+  border: 1px solid var(--verdict-caution-bd);
+}
+.toast-enter-active,
+.toast-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
 }
 .visually-hidden {
   position: absolute;

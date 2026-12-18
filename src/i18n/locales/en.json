@@ -338,6 +338,10 @@
       "body": "Showing data fetched at {time}. The windows still come from the forecast already on your phone; the level \"now\" is the forecast, not a measurement.",
       "chip": "Offline"
     },
-    "continueTo": "Continue to"
+    "continueTo": "Continue to",
+    "toast": {
+      "updated": "Updated · measured {age} ago",
+      "failed": "Couldn't refresh. Showing the data already on your phone."
+    }
   }
 }
