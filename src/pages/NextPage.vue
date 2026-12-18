@@ -99,10 +99,10 @@ function goToDay(offset: number): void {
     if (!reduceMotion)
       mainEl.value?.animate(
         [
-          { transform: `translateX(${delta > 0 ? 24 : -24}px)`, opacity: 0.2 },
+          { transform: `translateX(${delta > 0 ? 48 : -48}px)`, opacity: 0 },
           { transform: 'none', opacity: 1 },
         ],
-        { duration: 160, easing: 'ease-out' },
+        { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
       )
   })
 }
@@ -118,28 +118,118 @@ watch(dayOffset, () =>
   nextTick(() => chipsEl.value?.querySelector('.day.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })),
 )
 
-// --- Swipe left/right on the content to change day (deliberate, quick,
-// horizontal). Vertical scrolling and taps are left alone. ---
+// --- Swipe left/right on the content to change day. The rows follow the
+// finger, and a label at the screen edge names the day you'd land on; it
+// fills in once letting go will switch. Past the first/last day the rows
+// only stretch a little (rubber band) and no label shows. Vertical
+// scrolling and taps are left alone: the direction locks after ~10 px. ---
+const SWIPE_ARM_PX = 72
+const dragX = ref(0) // finger travel; + = towards the previous day
+const dragging = ref(false)
+
+const dragDir = computed<1 | -1 | 0>(() => (dragX.value < 0 ? 1 : dragX.value > 0 ? -1 : 0))
+const dragAllowed = computed(() => {
+  const target = dayOffset.value + dragDir.value
+  return dragDir.value !== 0 && target >= DAY_MIN && target <= DAY_MAX
+})
+const dragProgress = computed(() => (dragAllowed.value ? Math.min(1, Math.abs(dragX.value) / SWIPE_ARM_PX) : 0))
+const armed = computed(() => dragProgress.value >= 1)
+// The rows move with the finger, damped; much more damped where there's no day.
+const shownX = computed(() => dragX.value * (dragAllowed.value || dragX.value === 0 ? 0.55 : 0.15))
+
+function hintFor(dir: 1 | -1) {
+  const d = days.value.find((x) => x.offset === dayOffset.value + dir)
+  return d ? `${d.top} ${d.date}` : ''
+}
+const prevHint = computed(() => hintFor(-1))
+const nextHint = computed(() => hintFor(1))
+
 let sx = 0
 let sy = 0
 let st = 0
 let tracking = false
+let lock: 'x' | 'y' | null = null
+let wasArmed = false
+
+function settleBack(): void {
+  const from = shownX.value
+  dragging.value = false
+  dragX.value = 0
+  if (from !== 0 && !reduceMotion)
+    mainEl.value?.animate([{ transform: `translateX(${from}px)` }, { transform: 'none' }], {
+      duration: 180,
+      easing: 'ease-out',
+    })
+}
+
 function onTouchStart(e: TouchEvent): void {
   if (e.touches.length !== 1) return
   const el = e.target as HTMLElement
   tracking = !el.closest?.('input, select, textarea, .no-swipe, .dock')
+  lock = null
+  wasArmed = false
   sx = e.touches[0].clientX
   sy = e.touches[0].clientY
   st = Date.now()
 }
+function onTouchMove(e: TouchEvent): void {
+  if (!tracking || e.touches.length !== 1) return
+  const dx = e.touches[0].clientX - sx
+  const dy = e.touches[0].clientY - sy
+  if (lock === null) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return
+    lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'
+    if (lock === 'y') return
+  }
+  if (lock !== 'x') return
+  if (e.cancelable) e.preventDefault() // no vertical scroll while dragging sideways
+  dragging.value = true
+  dragX.value = dx
+  if (armed.value && !wasArmed) navigator.vibrate?.(8)
+  wasArmed = armed.value
+}
 function onTouchEnd(e: TouchEvent): void {
   if (!tracking) return
   tracking = false
+  if (lock !== 'x') return
   const dx = e.changedTouches[0].clientX - sx
-  const dy = e.changedTouches[0].clientY - sy
-  if (Date.now() - st > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return
-  goToDay(dayOffset.value + (dx < 0 ? 1 : -1))
+  // A quick flick counts too, even if it didn't reach the arm distance.
+  const flick = Date.now() - st < 250 && Math.abs(dx) > 40
+  if (dragAllowed.value && (armed.value || flick)) {
+    const dir = dragDir.value
+    dragging.value = false
+    dragX.value = 0
+    goToDay(dayOffset.value + dir)
+  } else {
+    settleBack()
+  }
 }
+
+// One-time nudge after the rows first appear, so it's visible that the
+// page can be swiped: the rows slide a little left with tomorrow's label
+// peeking in, then settle back. Per page load; nothing is stored.
+let nudged = false
+function nudge(): void {
+  if (nudged || reduceMotion || dayOffset.value >= DAY_MAX) return
+  nudged = true
+  const peak = -SWIPE_ARM_PX * 0.7
+  const t0 = performance.now()
+  const step = (t: number) => {
+    if (tracking) return void (dragX.value = 0) // the user got there first
+    const p = Math.min(1, (t - t0) / 1100)
+    // up over the first 40 %, hold briefly, ease back
+    const k = p < 0.35 ? Math.sin((p / 0.35) * (Math.PI / 2)) : p < 0.55 ? 1 : Math.cos(((p - 0.55) / 0.45) * (Math.PI / 2))
+    dragX.value = peak * k
+    if (p < 1) requestAnimationFrame(step)
+    else dragX.value = 0
+  }
+  requestAnimationFrame(step)
+}
+watch(
+  () => !!viewStatus.value && !!rules.value,
+  (ok) => ok && setTimeout(nudge, 900),
+  { immediate: true },
+)
 
 // --- Freshness + refresh (one implementation with the front page) ---
 const { freshness, checkedNoNew, chipRefreshing, checkForNew, refreshNow } = useFreshness(viewStatus, now)
@@ -173,7 +263,13 @@ const nowInfo = computed(() => {
 </script>
 
 <template>
-  <div class="shell" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
+  <div
+    class="shell"
+    @touchstart.passive="onTouchStart"
+    @touchmove="onTouchMove"
+    @touchend.passive="onTouchEnd"
+    @touchcancel.passive="settleBack"
+  >
     <div v-if="pullPx > 0 || refreshing" class="ptr" :style="{ height: pullPx + 'px' }" role="status">
       <span class="ptr-icon" :class="{ spin: refreshing, ready }" aria-hidden="true">⟳</span>
     </div>
@@ -208,7 +304,12 @@ const nowInfo = computed(() => {
 
     <div v-if="loading && !viewStatus" class="card skeleton" aria-busy="true"></div>
 
-    <main v-else-if="viewStatus && rules" ref="mainEl" class="views">
+    <main
+      v-else-if="viewStatus && rules"
+      ref="mainEl"
+      class="views"
+      :style="shownX ? { transform: `translateX(${shownX}px)` } : undefined"
+    >
       <DataPage ref="dayRef" embedded v-model:station-id="stationId" v-model:day-offset="dayOffset">
         <template #after-rows>
           <button v-if="nextDayLabel" type="button" class="continue" @click="goToDay(dayOffset + 1)">
@@ -228,6 +329,32 @@ const nowInfo = computed(() => {
         </p>
       </footer>
     </main>
+
+    <!-- Swipe feedback: the day you'd land on, sliding in from the edge. -->
+    <div
+      v-if="prevHint"
+      class="swipe-hint prev"
+      :class="{ armed: armed && dragDir === -1 }"
+      :style="{
+        opacity: dragDir === -1 ? dragProgress : 0,
+        transform: `translate(${(dragDir === -1 ? dragProgress - 1 : -1) * 40}px, -50%)`,
+      }"
+      aria-hidden="true"
+    >
+      <span class="swipe-arrow">‹</span>{{ prevHint }}
+    </div>
+    <div
+      v-if="nextHint"
+      class="swipe-hint next"
+      :class="{ armed: armed && dragDir === 1 }"
+      :style="{
+        opacity: dragDir === 1 ? dragProgress : 0,
+        transform: `translate(${(dragDir === 1 ? 1 - dragProgress : 1) * 40}px, -50%)`,
+      }"
+      aria-hidden="true"
+    >
+      {{ nextHint }}<span class="swipe-arrow">›</span>
+    </div>
 
     <nav class="dock" :aria-label="t('next.dockLabel')">
       <div class="ctx">
@@ -368,6 +495,51 @@ const nowInfo = computed(() => {
 
 .skeleton {
   height: 240px;
+}
+
+.views {
+  /* Vertical scrolling stays with the browser; sideways is the day swipe. */
+  touch-action: pan-y;
+}
+
+/* --- Swipe feedback --- */
+.swipe-hint {
+  position: fixed;
+  top: 45%;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  transition:
+    background-color 0.12s,
+    color 0.12s,
+    scale 0.12s;
+}
+.swipe-hint.prev {
+  left: 10px;
+}
+.swipe-hint.next {
+  right: 10px;
+}
+.swipe-hint.armed {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+  scale: 1.08;
+}
+.swipe-arrow {
+  font-size: 1.3rem;
+  line-height: 1;
 }
 
 .foot {
