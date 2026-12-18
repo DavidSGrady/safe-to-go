@@ -751,7 +751,14 @@ const nowInfo = computed(() => {
    row alone fills the dock. */
 .ctx.swapped {
   flex-direction: row-reverse;
-  padding: 6px 12px 4px;
+  padding: 6px 12px;
+}
+/* One row only: the space under the buttons matches the space above them,
+   so they sit centred in the dock. This ignores the home-indicator inset,
+   which put noticeably more space below than above. */
+.shell.compact .dock {
+  /* padding-top (2px) + the 1px top border */
+  padding-bottom: 3px;
 }
 .ctx.swapped .now {
   padding: 4px 12px;
