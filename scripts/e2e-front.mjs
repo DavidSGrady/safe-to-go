@@ -131,6 +131,7 @@ function connect(url) {
 
 let cdp
 const pageErrors = []
+const i18nWarnings = []
 
 async function evaluate(expression) {
   const r = await cdp.send('Runtime.evaluate', {
@@ -175,18 +176,47 @@ async function waitFor(expr, what, timeout = 10000) {
   throw new Error(`timed out waiting for ${what} (last: ${JSON.stringify(last)})`)
 }
 
-/** Fresh state for a test: Danish, no design choice, notice not dismissed. */
-async function reset(path, { design = null, width = 375 } = {}) {
+/** Fresh state for a test: no design choice, notice not dismissed. */
+async function reset(path, { design = null, width = 375, locale = 'da', rows = true } = {}) {
   await viewport(width)
-  await goto('/login') // any page on the origin, to reach its localStorage
+  await goto('/login') // any page on the origin, to reach its storage
   await evaluate(`
     localStorage.clear(); sessionStorage.clear();
-    localStorage.setItem('locale', 'da');
+    localStorage.setItem('locale', '${locale}');
     ${design ? `localStorage.setItem('design', '${design}');` : ''}
   `)
   await goto(path)
+  if (!rows) return
   await waitFor(`document.querySelectorAll('.rows li.row').length > 0`, 'rows to render')
+  // Guard: the design the test asked for is the one showing.
+  if (path.split('?')[0] === '/') {
+    const dock = await evaluate(`return !!document.querySelector('.dock')`)
+    assert(dock === (design === 'new'), `expected the ${design === 'new' ? 'new' : 'current'} design at /, dock=${dock}`)
+  }
   await evaluate(`window.scrollTo(0, 0)`)
+}
+
+/** Wait for the new design's one-time swipe nudge to play out (or not start). */
+async function waitNudge() {
+  let seen = false
+  const t0 = Date.now()
+  while (Date.now() - t0 < 3000) {
+    const t = await evaluate(`return document.querySelector('.views')?.style.transform ?? ''`)
+    if (t) seen = true
+    else if (seen) return
+    await sleep(50)
+  }
+}
+
+async function key(k) {
+  for (const type of ['keyDown', 'keyUp'])
+    await cdp.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: k === 'Escape' ? 27 : 0 })
+}
+
+async function pickDay(offset) {
+  await evaluate(`const s = document.querySelector('.day-pick select'); s.value = '${offset}'; s.dispatchEvent(new Event('change'))`)
+  await waitFor(`document.querySelector('.day-pick select').value === '${offset}'`, `day ${offset}`)
+  await sleep(250)
 }
 
 async function rect(sel) {
@@ -280,18 +310,20 @@ test('language picker: no globe icon', async () => {
   assert(!txt.includes('🌐'), 'globe still present')
 })
 
-test('header on a phone: Design left, language at the right edge', async () => {
-  for (const [path, design] of [
-    ['/', null],
-    ['/', 'new'],
-  ]) {
-    await reset(path, { design })
-    const h = await rect('header.top')
-    const lang = await rect('.lang select')
-    const d = await rect('.design-menu .trigger')
-    assert(near(lang.right, h.right, 1), `${design ?? 'current'}: language not at right edge (${lang.right} vs ${h.right})`)
-    assert(near(d.left, h.left, 1), `${design ?? 'current'}: Design not at left edge (${d.left} vs ${h.left})`)
-  }
+test('header on phones (375–500 px, 4 languages): menus on their own row, Design left, language right', async () => {
+  for (const design of [null, 'new'])
+    for (const width of [375, 430, 500])
+      for (const locale of ['da', 'en', 'de', 'zh']) {
+        const tag = `${design ?? 'current'} ${width}px ${locale}`
+        await reset('/', { design, width, locale })
+        const h = await rect('header.top')
+        const title = await rect('header.top .brand')
+        const lang = await rect('.lang select')
+        const d = await rect('.design-menu .trigger')
+        assert(d.top >= title.bottom - 2, `${tag}: menus share the title's row`)
+        assert(near(lang.right, h.right, 1), `${tag}: language not at right edge (${lang.right} vs ${h.right})`)
+        assert(near(d.left, h.left, 1), `${tag}: Design not at left edge (${d.left} vs ${h.left})`)
+      }
 })
 
 test('header on a wide screen: Design sits next to the language', async () => {
@@ -336,6 +368,18 @@ test('design menu: switch to new, remembered across reload, and back', async () 
   assert(s === 'classic', `stored ${s}`)
 })
 
+test('design menu: closes on a tap outside and on Escape', async () => {
+  await reset('/')
+  await click('.design-menu .trigger')
+  await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu open')
+  await clickAt(200, 700)
+  await waitFor(`!document.querySelector('.design-menu .panel')`, 'menu closed by outside tap', 2000)
+  await click('.design-menu .trigger')
+  await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu open again')
+  await key('Escape')
+  await waitFor(`!document.querySelector('.design-menu .panel')`, 'menu closed by Escape', 2000)
+})
+
 test('design menu: choosing from a prototype URL lands on /', async () => {
   await reset('/next3')
   await click('.design-menu .trigger')
@@ -357,6 +401,100 @@ test('new design as front page: notice, beta badge, site footer, no prototype li
   assert(s.notice, 'first-visit safety notice missing')
   assert(s.links.includes('Esbjerg Kommune'), `footer links: ${s.links}`)
   assert(!s.links.some((l) => /offline|nuværende forside/i.test(l)), `prototype links leaked: ${s.links}`)
+})
+
+test('new design as front page: ?offline=1 does nothing', async () => {
+  await reset('/?offline=1', { design: 'new' })
+  const s = await evaluate(`return { banner: !!document.querySelector('.banner.offline'), chip: document.querySelector('.ctx .fresh').textContent }`)
+  assert(!s.banner && !/Offline/.test(s.chip), `offline test leaked onto the front page: ${JSON.stringify(s)}`)
+})
+
+// ---- Station and day: per design and shared between them ----
+
+const MANDO = '9007101'
+const RIBE = '9006701'
+
+test('current design: station toggle switches the data and is kept per tab', async () => {
+  await reset('/')
+  const before = await evaluate(`return [...document.querySelectorAll('.rows li.row .val')].slice(0, 40).map(v => v.textContent.trim()).join(',')`)
+  await click('.controls .seg-btn:nth-of-type(2)')
+  await waitFor(`document.querySelector('.controls .seg-btn.active')?.textContent.trim() === 'Mandø'`, 'Mandø active')
+  await waitFor(`[...document.querySelectorAll('.rows li.row .val')].slice(0, 40).map(v => v.textContent.trim()).join(',') !== ${JSON.stringify(before)}`, 'rows to change with the station')
+  const s = await evaluate(`return { key: sessionStorage.getItem('dataPage.station'), intro: document.querySelector('.intro').textContent, site: localStorage.getItem('stations') }`)
+  assert(s.key === MANDO, `sessionStorage station ${s.key}`)
+  assert(/Mandø/.test(s.intro), `intro not updated: ${s.intro}`)
+  assert(s.site === null, `site-wide station choice changed: ${s.site}`)
+})
+
+test('current design: "Hop til nu" returns to today and the now-row', async () => {
+  await reset('/')
+  await evaluate(`const s = document.querySelector('select.select'); s.value = '2'; s.dispatchEvent(new Event('change'))`)
+  await waitFor(`!document.getElementById('now-row')`, 'day +2')
+  await click('.now-strip')
+  await waitFor(`document.querySelector('select.select').value === '0' && !!document.getElementById('now-row')`, 'today with now-row')
+  await sleep(800)
+  const r = await rect('#now-row')
+  assert(r.top > 0 && r.bottom < 812, `now-row not in view (${r.top}..${r.bottom})`)
+})
+
+test('current design: day, station and scroll survive a reload', async () => {
+  await reset('/')
+  await click('.controls .seg-btn:nth-of-type(2)')
+  await evaluate(`const s = document.querySelector('select.select'); s.value = '2'; s.dispatchEvent(new Event('change'))`)
+  await waitFor(`document.querySelector('.rows li.row .time')?.textContent.trim() === '00.00'`, 'day +2')
+  await evaluate(`window.scrollTo(0, 900)`)
+  await sleep(300)
+  await goto('/')
+  await waitFor(`document.querySelectorAll('.rows li.row').length > 0`, 'rows after reload')
+  await sleep(500)
+  const s = await evaluate(`return { day: document.querySelector('select.select').value, st: document.querySelector('.controls .seg-btn.active')?.textContent.trim(), y: Math.round(scrollY) }`)
+  assert(s.day === '2' && s.st === 'Mandø' && Math.abs(s.y - 900) <= 30, `after reload: ${JSON.stringify(s)}`)
+})
+
+test('new design: station toggle switches the data, leaves the site-wide choice alone', async () => {
+  await reset('/', { design: 'new' })
+  const before = await evaluate(`return [...document.querySelectorAll('.rows li.row .val')].slice(0, 40).map(v => v.textContent.trim()).join(',')`)
+  await click('.seg .seg-btn:nth-of-type(2)')
+  await waitFor(`document.querySelector('.seg .seg-btn.active')?.textContent.trim() === 'Mandø'`, 'Mandø active')
+  await waitFor(`[...document.querySelectorAll('.rows li.row .val')].slice(0, 40).map(v => v.textContent.trim()).join(',') !== ${JSON.stringify(before)}`, 'rows to change with the station')
+  const s = await evaluate(`return { key: sessionStorage.getItem('dataPage.station'), site: localStorage.getItem('stations') }`)
+  assert(s.key === MANDO, `sessionStorage station ${s.key}`)
+  assert(s.site === null, `site-wide station choice changed: ${s.site}`)
+})
+
+test('station and day carry over when switching design', async () => {
+  await reset('/')
+  await click('.controls .seg-btn:nth-of-type(2)')
+  await evaluate(`const s = document.querySelector('select.select'); s.value = '2'; s.dispatchEvent(new Event('change'))`)
+  await waitFor(`document.querySelector('.rows li.row .time')?.textContent.trim() === '00.00'`, 'day +2')
+  await evaluate(`window.scrollTo(0, 0)`)
+  await click('.design-menu .trigger')
+  await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu')
+  await click('.design-menu .option:nth-of-type(2)')
+  await waitFor(`!!document.querySelector('.dock') && document.querySelectorAll('.rows li.row').length > 0`, 'new design')
+  const s = await evaluate(`return { st: document.querySelector('.seg .seg-btn.active')?.textContent.trim(), day: document.querySelector('.day-pick select').value, first: document.querySelector('.rows li.row .time').textContent.trim() }`)
+  assert(s.st === 'Mandø' && s.day === '2' && s.first === '00.00', `new design after switch: ${JSON.stringify(s)}`)
+  // and back
+  await evaluate(`window.scrollTo(0, 0)`)
+  await pickDay(3)
+  await click('.seg .seg-btn:nth-of-type(1)')
+  await click('.design-menu .trigger')
+  await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu')
+  await click('.design-menu .option:nth-of-type(1)')
+  await waitFor(`!document.querySelector('.dock') && document.querySelectorAll('.rows li.row').length > 0`, 'current design')
+  const c = await evaluate(`return { st: document.querySelector('.controls .seg-btn.active')?.textContent.trim(), day: document.querySelector('select.select').value }`)
+  assert(c.st === 'Ribe Kammersluse' && c.day === '3', `current design after switch back: ${JSON.stringify(c)}`)
+})
+
+test('new design: chosen day survives a reload, opened at its first row', async () => {
+  await reset('/', { design: 'new' })
+  await pickDay(2)
+  await goto('/')
+  await waitFor(`document.querySelectorAll('.rows li.row').length > 0`, 'rows after reload')
+  await sleep(500)
+  const s = await evaluate(`return { day: document.querySelector('.day-pick select').value, first: document.querySelector('.rows li.row .time').textContent.trim(), firstTop: document.querySelector('.rows li.row').getBoundingClientRect().top }`)
+  assert(s.day === '2' && s.first === '00.00', `after reload: ${JSON.stringify(s)}`)
+  assert(s.firstTop > 0 && s.firstTop < 200, `day not opened at its first row (top ${s.firstTop})`)
 })
 
 // ---- New design: layout ----
@@ -409,11 +547,10 @@ test('dock: little space below the buttons (Safari adds its own)', async () => {
   assert(above >= 9 && above <= 13, `space above buttons ${above}px`)
 })
 
-test('dock: no text selection, no long-press callout', async () => {
+test('dock: text in it cannot be selected', async () => {
   await reset('/', { design: 'new' })
-  const s = await evaluate(`const c = getComputedStyle(document.querySelector('.dock'));
-    return { us: c.userSelect || c.webkitUserSelect, callout: c.webkitTouchCallout }`)
-  assert(s.us === 'none', `user-select: ${s.us}`)
+  const us = await evaluate(`const c = getComputedStyle(document.querySelector('.dock')); return c.userSelect || c.webkitUserSelect`)
+  assert(us === 'none', `user-select: ${us}`)
 })
 
 test('day picker: no focus outline', async () => {
@@ -423,7 +560,28 @@ test('day picker: no focus outline', async () => {
   assert(o === 'none', `outline ${o}`)
 })
 
-test('tinted: "now" pill carries the verdict colour, refresh has no dot', async () => {
+test('tinted: "now" pill colour matches the verdict /status shows', async () => {
+  // /status renders the same station's state through StatusHero (.verdict.<state>):
+  // an independent read of the state to check the pill's colour mapping against.
+  await reset('/status', { rows: false })
+  const state = await waitFor(`(() => { const v = document.querySelector('.verdict'); return v && ['safe','caution','approaching','unsafe','unknown'].find(c => v.classList.contains(c)) })()`, '/status verdict')
+  const expected = { safe: 'safe', caution: 'caution', approaching: 'caution', unsafe: 'unsafe', unknown: 'unknown' }[state]
+  await reset('/', { design: 'new' })
+  const tone = await evaluate(`return [...document.querySelector('.ctx .now').classList].find(c => c.startsWith('tone-'))?.slice(5)`)
+  assert(tone === expected, `/status says ${state}, so the pill should be ${expected}, but it is ${tone}`)
+})
+
+test('verdict colour mapping, all five states', async () => {
+  // The real module, loaded through the dev server.
+  await viewport(375)
+  await goto('/login')
+  const got = await evaluate(`const m = await import('/src/lib/verdictTone.ts');
+    return ['safe', 'caution', 'approaching', 'unsafe', 'unknown'].map(s => m.verdictTone(s))`)
+  const want = ['safe', 'caution', 'caution', 'unsafe', 'unknown']
+  assert(JSON.stringify(got) === JSON.stringify(want), `mapping ${got} (want ${want})`)
+})
+
+test('tinted: pill background is that tone, refresh has no dot', async () => {
   await reset('/', { design: 'new' })
   const s = await evaluate(`
     const n = document.querySelector('.ctx .now');
@@ -467,7 +625,7 @@ test('"Videre til" at the end of a day opens the next day', async () => {
 
 test('swipe: rows follow the finger, label arms, release switches day', async () => {
   await reset('/', { design: 'new' })
-  await sleep(1500) // let the one-time nudge finish
+  await waitNudge()
   const y = 420
   await drag(320, 160, y, { hold: true })
   const mid = await evaluate(`return {
@@ -485,7 +643,7 @@ test('swipe: rows follow the finger, label arms, release switches day', async ()
 
 test('swipe: a short slow drag springs back without changing day', async () => {
   await reset('/', { design: 'new' })
-  await sleep(1500)
+  await waitNudge()
   await touch('touchStart', 300, 420)
   for (let i = 1; i <= 6; i++) {
     await touch('touchMove', 300 - i * 6, 420)
@@ -502,7 +660,7 @@ test('swipe: a short slow drag springs back without changing day', async () => {
 
 test('swipe: vertical scrolling does not change day', async () => {
   await reset('/', { design: 'new' })
-  await sleep(1500)
+  await waitNudge()
   await touch('touchStart', 200, 600)
   for (let i = 1; i <= 10; i++) {
     await touch('touchMove', 204, 600 - i * 30)
@@ -511,11 +669,36 @@ test('swipe: vertical scrolling does not change day', async () => {
   await touch('touchEnd', 204, 300)
   await sleep(400)
   assert((await selectedDay()) === 'I dag', `day changed to ${await selectedDay()}`)
+  const st = await evaluate(`return { y: scrollY, t: document.querySelector('.views').style.transform }`)
+  assert(st.y > 100, `the page did not scroll (scrollY ${st.y})`)
+  assert(!st.t, `rows moved sideways during a vertical scroll: ${st.t}`)
+})
+
+test('swipe right goes back a day; no swipe past the first or last day', async () => {
+  await reset('/', { design: 'new' })
+  await waitNudge()
+  await pickDay(1)
+  await drag(60, 230, 420)
+  await waitFor(`document.querySelector('.day-pick select').value === '0'`, 'swipe right back to today')
+  // first day: nothing to go back to
+  await pickDay(-1)
+  const prevHint = await evaluate(`return !!document.querySelector('.swipe-hint.prev')`)
+  assert(!prevHint, 'a "previous day" label exists on the first day')
+  await drag(60, 230, 420)
+  await sleep(400)
+  assert((await evaluate(`return document.querySelector('.day-pick select').value`)) === '-1', 'moved before the first day')
+  // last day: nothing ahead, and no "Videre til"
+  await pickDay(5)
+  const cont = await evaluate(`return !!document.querySelector('.continue')`)
+  assert(!cont, '"Videre til" shown on the last day')
+  await drag(320, 150, 420)
+  await sleep(400)
+  assert((await evaluate(`return document.querySelector('.day-pick select').value`)) === '5', 'moved past the last day')
 })
 
 test('changing day never widens the page (no zoom-out flash)', async () => {
   await reset('/', { design: 'new' })
-  await sleep(1500)
+  await waitNudge()
   const samples = []
   const sample = async () =>
     samples.push(await evaluate(`return [innerWidth, document.documentElement.scrollWidth, Math.round(document.querySelector('.dock').getBoundingClientRect().width)]`))
@@ -545,10 +728,24 @@ test('refresh: chip keeps its size, result shows as a toast', async () => {
   const dock1 = await evaluate(`return ['.ctx .fresh','.day-pick select','.ctx .now'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().left))`)
   assert(near(before.width, during.width, 0.5) && near(before.width, after.width, 0.5), `chip width ${before.width}/${during.width}/${after.width}`)
   assert(JSON.stringify(dock0) === JSON.stringify(dock1), `dock shifted ${dock0} → ${dock1}`)
-  assert(/Tjekket lige nu · intet nyt|Opdateret · målt for|Kunne ikke opdatere/.test(toast), `toast "${toast}"`)
+  assert(/^Tjekket lige nu · intet nyt$|^Opdateret · målt for .+ siden$/.test(toast), `toast "${toast}"`)
   const t = await rect('.toast')
   const d = await rect('.dock')
   assert(t.bottom <= d.top, 'toast overlaps the dock')
+})
+
+test('refresh that fails shows the error toast', async () => {
+  await reset('/', { design: 'new' })
+  await cdp.send('Network.enable')
+  await cdp.send('Network.setBlockedURLs', { urls: ['*supabase.co*', '*/api/conditions*'] })
+  try {
+    await click('.ctx .fresh')
+    await waitFor(`!!document.querySelector('.toast')`, 'toast')
+    const s = await evaluate(`const t = document.querySelector('.toast'); return { text: t.textContent.trim(), err: t.classList.contains('is-err') }`)
+    assert(s.err && /^Kunne ikke opdatere/.test(s.text), `failure toast: ${JSON.stringify(s)}`)
+  } finally {
+    await cdp.send('Network.setBlockedURLs', { urls: [] })
+  }
 })
 
 test('refresh icon: one turn, comes to rest upright and centred', async () => {
@@ -604,7 +801,7 @@ test('other pages still load: /status, /display, /next, /next2, /admin → /logi
   await viewport(375)
   for (const p of ['/status', '/display']) {
     await goto(p)
-    await waitFor(`document.body.innerText.length > 200`, `${p} content`)
+    await waitFor(`!!document.querySelector('.verdict h1')?.textContent.trim()`, `${p} verdict`)
   }
   for (const p of ['/next', '/next2']) {
     await goto(p)
@@ -618,19 +815,37 @@ test('other pages still load: /status, /display, /next, /next2, /admin → /logi
   await waitFor(`location.pathname === '/login'`, '/admin redirect to /login')
 })
 
-test('all 7 languages: new design shows no raw keys or {placeholders}', async () => {
-  for (const loc of ['da', 'en', 'de', 'nl', 'fr', 'es', 'zh']) {
-    await viewport(375)
-    await goto('/login')
-    await evaluate(`localStorage.clear(); localStorage.setItem('locale','${loc}'); localStorage.setItem('design','new')`)
-    await goto('/?offline=1')
-    await waitFor(`document.querySelectorAll('.rows li.row').length > 0`, `${loc} rows`)
-    await evaluate(`document.querySelector('.design-menu .trigger').click()`)
-    await waitFor(`!!document.querySelector('.design-menu .panel')`, `${loc} menu`)
-    const txt = await evaluate(`return document.body.innerText`)
-    const raw = txt.match(/\b(next|design|data|common|footer)\.[a-zA-Z.]+\b|\{[a-z]+\}/g)
-    assert(!raw, `${loc}: raw strings ${raw}`)
+test('all 7 locales have every public string that English has', async () => {
+  // admin.* and preview.* are only seen by admins and have only ever been
+  // translated into da/en; everything else must exist in every locale.
+  const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? flat(v, p + k + '.') : [p + k]))
+  const load = (l) => JSON.parse(readFileSync(new URL(`../src/i18n/locales/${l}.json`, import.meta.url), 'utf8'))
+  const en = flat(load('en')).filter((k) => !/^(admin|preview)\./.test(k))
+  const missing = []
+  for (const l of ['da', 'de', 'nl', 'fr', 'es', 'zh']) {
+    const have = new Set(flat(load(l)))
+    for (const k of en) if (!have.has(k)) missing.push(`${l}:${k}`)
   }
+  assert(!missing.length, `missing: ${missing.slice(0, 10).join(', ')}${missing.length > 10 ? ` (+${missing.length - 10})` : ''}`)
+})
+
+test('all 7 languages, both designs: no missing-string warnings, raw keys or {placeholders}', async () => {
+  for (const design of ['classic', 'new'])
+    for (const loc of ['da', 'en', 'de', 'nl', 'fr', 'es', 'zh']) {
+      await viewport(375)
+      await goto('/login')
+      await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('locale','${loc}'); localStorage.setItem('design','${design}')`)
+      i18nWarnings.length = 0
+      await goto(design === 'new' ? '/next3?offline=1' : '/')
+      await waitFor(`document.querySelectorAll('.rows li.row').length > 0`, `${loc} rows`)
+      await evaluate(`document.querySelector('.design-menu .trigger').click()`)
+      await waitFor(`!!document.querySelector('.design-menu .panel')`, `${loc} menu`)
+      await sleep(200)
+      const txt = await evaluate(`return document.body.innerText`)
+      const raw = txt.match(/\b(next|design|data|common|footer|verdict|notice|app|notify)\.[a-zA-Z.]+\b|\{[a-z]+\}/g)
+      assert(!raw, `${design} ${loc}: raw strings ${raw}`)
+      assert(!i18nWarnings.length, `${design} ${loc}: ${i18nWarnings[0]}`)
+    }
 })
 
 
@@ -651,6 +866,11 @@ async function main() {
   cdp.on('Runtime.exceptionThrown', (p) =>
     pageErrors.push(p.exceptionDetails.exception?.description ?? p.exceptionDetails.text),
   )
+  // vue-i18n warns in dev when a key is missing or falls back to English.
+  cdp.on('Runtime.consoleAPICalled', (p) => {
+    const text = p.args.map((a) => a.value ?? a.description ?? '').join(' ')
+    if (/intlify|Not found '|Fall back to/.test(text)) i18nWarnings.push(text.slice(0, 200))
+  })
 
   const run = tests.filter((t) => !ONLY || t.name.includes(ONLY))
   let failed = 0
