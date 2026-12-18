@@ -18,6 +18,11 @@ import DataPage from '@/pages/DataPage.vue'
 // Swiping left/right on the rows, or the button at the end of a day, moves to
 // the next/previous day. The rows themselves are DataPage, embedded unchanged.
 
+// `compact` (/next2): the dock holds only the freshness chip (left) and the
+// "now" button (right), no day buttons. Days are reached by swiping or the
+// button at the end of each day; a heading above the rows names the day.
+const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
+
 const { t, locale } = useI18n()
 const route = useRoute()
 const store = useStatusStore()
@@ -64,6 +69,13 @@ const days = computed(() => {
     })
   }
   return out
+})
+
+const currentDayTitle = computed(() => {
+  const o = dayOffset.value
+  const date = fmtDay(o, { weekday: 'long', day: 'numeric', month: 'long' })
+  const rel = o === 0 ? t('common.today') : o === 1 ? t('common.tomorrow') : o === -1 ? t('next.yesterday') : null
+  return rel ? `${rel} · ${date}` : date.charAt(0).toLocaleUpperCase(locale.value) + date.slice(1)
 })
 
 const nextDayLabel = computed(() => {
@@ -265,6 +277,7 @@ const nowInfo = computed(() => {
 <template>
   <div
     class="shell"
+    :class="{ compact: props.compact }"
     @touchstart.passive="onTouchStart"
     @touchmove="onTouchMove"
     @touchend.passive="onTouchEnd"
@@ -310,6 +323,7 @@ const nowInfo = computed(() => {
       class="views"
       :style="shownX ? { transform: `translateX(${shownX}px)` } : undefined"
     >
+      <h2 v-if="props.compact" class="day-title">{{ currentDayTitle }}</h2>
       <DataPage ref="dayRef" embedded v-model:station-id="stationId" v-model:day-offset="dayOffset">
         <template #after-rows>
           <button v-if="nextDayLabel" type="button" class="continue" @click="goToDay(dayOffset + 1)">
@@ -325,7 +339,7 @@ const nowInfo = computed(() => {
         <p>
           <RouterLink to="/">{{ t('next.backToCurrent') }}</RouterLink>
           ·
-          <RouterLink to="/next?offline=1">{{ t('next.tryOffline') }}</RouterLink>
+          <RouterLink :to="{ path: route.path, query: { offline: '1' } }">{{ t('next.tryOffline') }}</RouterLink>
         </p>
       </footer>
     </main>
@@ -357,7 +371,7 @@ const nowInfo = computed(() => {
     </div>
 
     <nav class="dock" :aria-label="t('next.dockLabel')">
-      <div class="ctx">
+      <div class="ctx" :class="{ swapped: props.compact }">
         <button v-if="nowInfo" type="button" class="now" :aria-label="t('data.jumpToNow')" @click="jumpToNow()">
           <span class="state-dot" :class="'is-' + nowInfo.state" aria-hidden="true"></span>
           <span class="now-lbl">{{ t('data.nowLabel') }}</span>
@@ -392,7 +406,7 @@ const nowInfo = computed(() => {
         </button>
       </div>
 
-      <div ref="chipsEl" class="days" role="tablist" :aria-label="t('data.selectDay')">
+      <div v-if="!props.compact" ref="chipsEl" class="days" role="tablist" :aria-label="t('data.selectDay')">
         <button
           v-for="d in days"
           :key="d.offset"
@@ -419,6 +433,15 @@ const nowInfo = computed(() => {
   /* Room for the dock (now/freshness row + day buttons) so nothing hides under it. */
   padding: 12px 16px calc(124px + env(safe-area-inset-bottom));
   min-height: 100vh;
+}
+.shell.compact {
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+.day-title {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  font-weight: 700;
 }
 
 .top {
@@ -644,6 +667,16 @@ const nowInfo = computed(() => {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px 6px;
+}
+/* Compact: refresh on the left, "now" on the right (thumb side), and the
+   row alone fills the dock. */
+.ctx.swapped {
+  flex-direction: row-reverse;
+  padding: 10px 12px;
+}
+.ctx.swapped .now,
+.ctx.swapped .fresh {
+  min-height: 44px;
 }
 
 .now {

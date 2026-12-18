@@ -18,10 +18,17 @@ const router = createRouter({
       component: () => import('@/pages/HomePage.vue'),
     },
     {
-      // Prototype: bottom-dock layout with Now / Day / Week views.
+      // Prototype: day view with the controls in a bottom dock (day buttons).
       path: '/next',
       name: 'next',
       component: () => import('@/pages/NextPage.vue'),
+    },
+    {
+      // Prototype variant: same, but the dock holds only refresh + "now".
+      path: '/next2',
+      name: 'next2',
+      component: () => import('@/pages/NextPage.vue'),
+      props: { compact: true },
     },
     {
       path: '/login',
