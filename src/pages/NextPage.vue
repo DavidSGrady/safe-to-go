@@ -751,11 +751,7 @@ const nowInfo = computed(() => {
    row alone fills the dock. */
 .ctx.swapped {
   flex-direction: row-reverse;
-  padding: 8px 12px 6px;
-}
-.ctx.swapped .now,
-.ctx.swapped .fresh {
-  min-height: 44px;
+  padding: 6px 12px 4px;
 }
 .ctx.swapped .now {
   padding: 4px 12px;
@@ -772,10 +768,21 @@ const nowInfo = computed(() => {
   min-width: 0;
   display: flex;
 }
+/* The select is the 44 px tap area; its 40 px pill is drawn behind it,
+   since a select can't take an outward ::after like the buttons. */
+.day-pick::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--tap-h) - var(--pill-h)) / 2) 0;
+  background: var(--grid);
+  border-radius: 999px;
+  pointer-events: none;
+}
 .day-pick select {
+  position: relative;
   flex: 1;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--tap-h);
   appearance: none;
   -webkit-appearance: none;
   font: inherit;
@@ -785,7 +792,7 @@ const nowInfo = computed(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-primary);
-  background: var(--grid);
+  background: transparent;
   border: 0;
   border-radius: 999px;
   padding: 0 26px 0 12px;
@@ -806,11 +813,31 @@ const nowInfo = computed(() => {
   stroke-linejoin: round;
 }
 
+/* Dock buttons: drawn at --pill-h, tappable at --tap-h via an invisible
+   ::after that reaches 2 px past each edge. */
+.dock {
+  --pill-h: 40px;
+  --tap-h: 44px;
+}
+.now,
+.fresh {
+  position: relative;
+}
+.now::after,
+.fresh::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--pill-h) - var(--tap-h)) / 2);
+}
+.fresh::after {
+  /* ::after is placed from inside the 1 px border. */
+  inset: calc((var(--pill-h) - var(--tap-h)) / 2 - 1px);
+}
 .now {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 36px;
+  min-height: var(--pill-h);
   font: inherit;
   color: var(--text-primary);
   background: var(--grid);
@@ -845,7 +872,7 @@ const nowInfo = computed(() => {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-  min-height: 36px;
+  min-height: var(--pill-h);
   box-sizing: border-box;
   font: inherit;
   font-size: 0.8rem;
