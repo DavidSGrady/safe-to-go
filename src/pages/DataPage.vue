@@ -327,6 +327,7 @@ function toggleRoad() {
 // varies with wrapping — track it so the strip's `top` always matches.
 const controlsEl = ref<HTMLElement | null>(null)
 const controlsH = ref(0)
+const rootEl = ref<HTMLElement | null>(null)
 let controlsRo: ResizeObserver | null = null
 watch(controlsEl, (el) => {
   controlsRo?.disconnect()
@@ -487,17 +488,29 @@ watch(
     positioned = true
     await nextTick()
     if (initialScroll !== null) window.scrollTo(0, Number(initialScroll))
+    // Embedded with a restored day other than today: open that day at its
+    // first row (jumpToNow would switch back to today).
+    else if (props.embedded && selectedOffset.value !== 0) scrollToFirstRow()
     else jumpToNow(false)
     if (!props.embedded) window.addEventListener('scroll', saveScroll, { passive: true })
   },
   { immediate: true },
 )
 
+/** Scroll so the day's first row sits just under the sticky axis. */
+function scrollToFirstRow() {
+  const rowsEl = rootEl.value?.querySelector<HTMLElement>('.rows')
+  if (!rowsEl) return
+  const axisH = rootEl.value?.querySelector<HTMLElement>('.axis')?.offsetHeight ?? 0
+  const top = props.embedded ? 0 : controlsH.value
+  window.scrollTo(0, rowsEl.getBoundingClientRect().top + window.scrollY - axisH - top - 8)
+}
+
 defineExpose({ jumpToNow })
 </script>
 
 <template>
-  <div class="page" :class="{ embedded }">
+  <div ref="rootEl" class="page" :class="{ embedded }">
     <div
       v-if="pullPx > 0 || refreshing"
       class="ptr"
@@ -765,7 +778,9 @@ defineExpose({ jumpToNow })
    at the right edge. Wider screens (row beside the title): both together
    at the right. */
 .top-right {
-  flex: 1 1 auto;
+  /* Below 560 px always its own full-width row under the title, even when a
+     short title (e.g. English) would leave room beside it. */
+  flex: 1 1 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -8,6 +8,7 @@ import { isDemoMode } from '@/lib/supabase'
 import { fmtTime } from '@/lib/format'
 import { STATIONS } from '@/lib/stations'
 import { useFreshness } from '@/composables/useFreshness'
+import { verdictTone } from '@/lib/verdictTone'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
 import LangSwitcher from '@/components/LangSwitcher.vue'
 import DesignMenu from '@/components/DesignMenu.vue'
@@ -42,18 +43,25 @@ const { statusByStation, readingsByStation, rules, loading, now, primaryStationI
 
 onMounted(() => store.start())
 
-// --- Station: set once, rarely changed → lives up top. Uses the site-wide
-// selection (persisted), so /status follows the same choice. ---
-const stationId = computed<string>({
-  get: () => primaryStationId.value,
-  set: (v) => store.setSelectedStations([v]),
-})
+// --- Station and day: the same per-tab keys the current design uses, so
+// both designs show the same station and day across a design switch or a
+// reload. Like the current design, the site-wide station choice (and so
+// /status) is left alone. ---
+const STATION_KEY = 'dataPage.station'
+const DAY_KEY = 'dataPage.day'
+const savedStation = sessionStorage.getItem(STATION_KEY)
+const stationId = ref<string>(
+  STATIONS.some((s) => s.id === savedStation) ? (savedStation as string) : primaryStationId.value,
+)
+watch(stationId, (v) => sessionStorage.setItem(STATION_KEY, v))
 const viewStatus = computed(() => statusByStation.value[stationId.value] ?? null)
 
 // --- Days: same range as the front page's day picker (yesterday … +5). ---
 const DAY_MIN = -1
 const DAY_MAX = 5
-const dayOffset = ref(0)
+const savedDay = Number(sessionStorage.getItem(DAY_KEY))
+const dayOffset = ref(Number.isInteger(savedDay) && savedDay >= DAY_MIN && savedDay <= DAY_MAX ? savedDay : 0)
+watch(dayOffset, (v) => sessionStorage.setItem(DAY_KEY, String(v)))
 const dayRef = ref<InstanceType<typeof DataPage> | null>(null)
 const mainEl = ref<HTMLElement | null>(null)
 
@@ -325,7 +333,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('online', setOnline)
   window.removeEventListener('offline', setOnline)
 })
-const simulateOffline = computed(() => route.query.offline === '1')
+// Prototype URLs only: on the public front page `?offline=1` does nothing.
+const simulateOffline = computed(() => !props.front && route.query.offline === '1')
 const loadedAt = ref<number | null>(null)
 watch(readingsByStation, () => (loadedAt.value = Date.now()))
 const offline = computed(() => simulateOffline.value || !online.value || !!store.error)
@@ -337,10 +346,7 @@ const nowInfo = computed(() => {
   const v = Math.round(s.currentLevelCm)
   return { text: `${v > 0 ? '+' : ''}${v}`, rising: s.rising, state: s.state }
 })
-const nowTone = computed(() => {
-  const st = nowInfo.value?.state
-  return st === 'safe' ? 'safe' : st === 'unsafe' ? 'unsafe' : st === 'caution' || st === 'approaching' ? 'caution' : 'unknown'
-})
+const nowTone = computed(() => verdictTone(nowInfo.value?.state))
 </script>
 
 <template>
