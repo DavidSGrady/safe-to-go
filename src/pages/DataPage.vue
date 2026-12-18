@@ -708,6 +708,8 @@ defineExpose({ jumpToNow })
         </template>
       </ol>
 
+      <slot name="after-rows" />
+
       <footer class="datasrc">
         <h2 class="datasrc-title">{{ t('data.sources.title') }}</h2>
         <ul class="datasrc-list">

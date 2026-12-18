@@ -330,34 +330,14 @@
   "next": {
     "prototype": "Prototype",
     "yesterday": "I går",
-    "dockLabel": "Visninger og knapper",
-    "prevDay": "Forrige dag",
-    "nextDay": "Næste dag",
+    "dockLabel": "Dagvalg og opdatering",
     "backToCurrent": "Tilbage til den nuværende forside",
     "tryOffline": "Prøv offline-visningen",
-    "tabs": {
-      "now": "Nu",
-      "day": "Dag",
-      "week": "Uge"
-    },
     "offline": {
       "title": "Offline.",
       "body": "Viser data hentet kl. {time}. Vinduerne kommer stadig fra prognosen, der allerede er på din telefon; vandstanden \"nu\" er prognosen, ikke en måling.",
       "chip": "Offline"
     },
-    "now": {
-      "measuredAt": "Målt {time} · {station}",
-      "forecastNow": "Prognose for nu · {station}",
-      "curveLabel": "Vandstand 3 timer tilbage og 9 timer frem, med vinduerne markeret",
-      "roadKey": "officiel grænse {road} cm"
-    },
-    "week": {
-      "title": "De næste 7 dage",
-      "intro": "Grøn = beregnet vindue, gul = for sent at køre ud. Officiel grænse {road} cm. Tryk på en dag for at se den i detaljer.",
-      "tideOnly": "tidevandstabel · uden vind",
-      "noWindows": "Ingen vinduer",
-      "lastDep": "sidste afgang {time}",
-      "lowest": "lavest {cm} cm"
-    }
+    "continueTo": "Videre til"
   }
 }

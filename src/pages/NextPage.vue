@@ -6,24 +6,22 @@ import { storeToRefs } from 'pinia'
 import { useStatusStore } from '@/stores/status'
 import { isDemoMode } from '@/lib/supabase'
 import { fmtTime } from '@/lib/format'
-import { STATIONS, stationName } from '@/lib/stations'
+import { STATIONS } from '@/lib/stations'
 import { useFreshness } from '@/composables/useFreshness'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
 import LangSwitcher from '@/components/LangSwitcher.vue'
-import NowView from '@/components/next/NowView.vue'
-import WeekView from '@/components/next/WeekView.vue'
 import DataPage from '@/pages/DataPage.vue'
 
-// PROTOTYPE (/next): the front page with its controls moved into a bottom
-// dock within thumb reach, three swipeable views (Now · Day · Week), and an
-// explicit offline state. The Day view IS the current front page, embedded
-// without its own chrome, so the rows, cm values and windows are unchanged.
+// PROTOTYPE (/next): the front page's day view with its controls moved into a
+// bottom dock within thumb reach. The dock holds one button per day (one tap
+// to any day), a "now" button with the live level, and the freshness chip.
+// Swiping left/right on the rows, or the button at the end of a day, moves to
+// the next/previous day. The rows themselves are DataPage, embedded unchanged.
 
 const { t, locale } = useI18n()
 const route = useRoute()
 const store = useStatusStore()
-const { statusByStation, readingsByStation, forecastByStation, rules, loading, now, primaryStationId } =
-  storeToRefs(store)
+const { statusByStation, readingsByStation, rules, loading, now, primaryStationId } = storeToRefs(store)
 
 onMounted(() => store.start())
 
@@ -35,82 +33,93 @@ const stationId = computed<string>({
 })
 const viewStatus = computed(() => statusByStation.value[stationId.value] ?? null)
 
-// --- Views ---
-type View = 'now' | 'day' | 'week'
-const VIEWS: View[] = ['now', 'day', 'week']
-const VIEW_KEY = 'next.view'
-const savedView = sessionStorage.getItem(VIEW_KEY) as View | null
-const view = ref<View>(savedView && VIEWS.includes(savedView) ? savedView : 'now')
-watch(view, (v) => sessionStorage.setItem(VIEW_KEY, v))
-
+// --- Days: same range as the front page's day picker (yesterday … +5). ---
 const DAY_MIN = -1
-const DAY_MAX = 6
+const DAY_MAX = 5
 const dayOffset = ref(0)
-
 const dayRef = ref<InstanceType<typeof DataPage> | null>(null)
-const slideName = ref('slide-next')
-// Each view keeps its own scroll position (they share the window).
-const scrollByView: Partial<Record<View, number>> = {}
+const mainEl = ref<HTMLElement | null>(null)
 
-function go(next: View): void {
-  if (next === view.value) return
-  slideName.value = VIEWS.indexOf(next) > VIEWS.indexOf(view.value) ? 'slide-next' : 'slide-prev'
-  scrollByView[view.value] = window.scrollY
-  view.value = next
+const DAY_MS = 24 * 60 * 60_000
+function fmtDay(offset: number, opts: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat(locale.value, { ...opts, timeZone: 'Europe/Copenhagen' }).format(
+    now.value + offset * DAY_MS,
+  )
 }
 
-function onEntered(): void {
-  const saved = scrollByView[view.value]
-  if (view.value === 'day' && saved === undefined) dayRef.value?.jumpToNow(false)
-  else window.scrollTo(0, saved ?? 0)
-}
-
-// Re-tapping the active tab is "take me home": top of Now/Week, and on Day,
-// back to today with the current row centred.
-function onTab(v: View): void {
-  if (v !== view.value) return go(v)
-  if (v === 'day') {
-    dayOffset.value = 0
-    void nextTick(() => dayRef.value?.jumpToNow(true))
-  } else {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+const days = computed(() => {
+  const out = []
+  for (let o = DAY_MIN; o <= DAY_MAX; o++) {
+    const top =
+      o === 0
+        ? t('common.today')
+        : o === -1
+          ? t('next.yesterday')
+          : fmtDay(o, { weekday: 'short' }).replace(/\.$/, '')
+    out.push({
+      offset: o,
+      top: top.charAt(0).toLocaleUpperCase(locale.value) + top.slice(1),
+      date: fmtDay(o, { day: 'numeric' }).replace(/\.$/, ''),
+      full: fmtDay(o, { weekday: 'long', day: 'numeric', month: 'long' }),
+    })
   }
+  return out
+})
+
+const nextDayLabel = computed(() => {
+  const o = dayOffset.value + 1
+  if (o > DAY_MAX) return null
+  const date = fmtDay(o, { weekday: 'short', day: 'numeric', month: 'short' })
+  return o === 1 ? `${t('common.tomorrow')} · ${date}` : o === 0 ? `${t('common.today')} · ${date}` : date
+})
+
+const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+// Scroll so the first row of the day sits just under the sticky axis.
+function scrollToRows(): void {
+  const rows = document.querySelector<HTMLElement>('.page.embedded .rows')
+  if (!rows) return window.scrollTo(0, 0)
+  const axisH = document.querySelector<HTMLElement>('.page.embedded .axis')?.offsetHeight ?? 0
+  window.scrollTo(0, rows.getBoundingClientRect().top + window.scrollY - axisH - 8)
 }
 
-function stepDay(delta: number): void {
-  const next = Math.min(DAY_MAX, Math.max(DAY_MIN, dayOffset.value + delta))
-  if (next === dayOffset.value) return
+function goToDay(offset: number): void {
+  const next = Math.min(DAY_MAX, Math.max(DAY_MIN, offset))
+  const delta = next - dayOffset.value
+  if (delta === 0) {
+    // Re-tapping the current day: today → back to now, other days → top of the day.
+    if (next === 0) dayRef.value?.jumpToNow(true)
+    else scrollToRows()
+    return
+  }
   dayOffset.value = next
   void nextTick(() => {
     if (next === 0) dayRef.value?.jumpToNow(false)
-    else window.scrollTo(0, 0)
+    else scrollToRows()
+    if (!reduceMotion)
+      mainEl.value?.animate(
+        [
+          { transform: `translateX(${delta > 0 ? 24 : -24}px)`, opacity: 0.2 },
+          { transform: 'none', opacity: 1 },
+        ],
+        { duration: 160, easing: 'ease-out' },
+      )
   })
 }
 
-function openDay(offset: number): void {
-  dayOffset.value = offset
-  scrollByView.day = undefined
-  // Today → centred on now; any other day → from midnight.
-  if (offset !== 0) scrollByView.day = 0
-  go('day')
+function jumpToNow(): void {
+  dayOffset.value = 0
+  void nextTick(() => dayRef.value?.jumpToNow(true))
 }
 
-const dayLabel = computed(() => {
-  const anchor = now.value + dayOffset.value * 24 * 60 * 60_000
-  const date = new Intl.DateTimeFormat(locale.value, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'Europe/Copenhagen',
-  }).format(anchor)
-  if (dayOffset.value === 0) return `${t('common.today')} · ${date}`
-  if (dayOffset.value === 1) return `${t('common.tomorrow')} · ${date}`
-  if (dayOffset.value === -1) return `${t('next.yesterday')} · ${date}`
-  return date
-})
+// Keep the active day button in view if the strip ever overflows.
+const chipsEl = ref<HTMLElement | null>(null)
+watch(dayOffset, () =>
+  nextTick(() => chipsEl.value?.querySelector('.day.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })),
+)
 
-// --- Swipe between views (horizontal, deliberate, quick). Vertical scrolling
-// and taps are left alone. ---
+// --- Swipe left/right on the content to change day (deliberate, quick,
+// horizontal). Vertical scrolling and taps are left alone. ---
 let sx = 0
 let sy = 0
 let st = 0
@@ -118,7 +127,7 @@ let tracking = false
 function onTouchStart(e: TouchEvent): void {
   if (e.touches.length !== 1) return
   const el = e.target as HTMLElement
-  tracking = !el.closest?.('input, select, textarea, .no-swipe')
+  tracking = !el.closest?.('input, select, textarea, .no-swipe, .dock')
   sx = e.touches[0].clientX
   sy = e.touches[0].clientY
   st = Date.now()
@@ -129,8 +138,7 @@ function onTouchEnd(e: TouchEvent): void {
   const dx = e.changedTouches[0].clientX - sx
   const dy = e.changedTouches[0].clientY - sy
   if (Date.now() - st > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return
-  const i = VIEWS.indexOf(view.value) + (dx < 0 ? 1 : -1)
-  if (i >= 0 && i < VIEWS.length) go(VIEWS[i])
+  goToDay(dayOffset.value + (dx < 0 ? 1 : -1))
 }
 
 // --- Freshness + refresh (one implementation with the front page) ---
@@ -155,8 +163,8 @@ const loadedAt = ref<number | null>(null)
 watch(readingsByStation, () => (loadedAt.value = Date.now()))
 const offline = computed(() => simulateOffline.value || !online.value || !!store.error)
 
-// --- Now tab: the live level is always visible in the dock. ---
-const nowTab = computed(() => {
+// --- Live level on the "now" button. ---
+const nowInfo = computed(() => {
   const s = viewStatus.value
   if (!s || s.currentLevelCm === null) return null
   const v = Math.round(s.currentLevelCm)
@@ -197,51 +205,21 @@ const nowTab = computed(() => {
       <strong>{{ t('next.offline.title') }}</strong>
       {{ t('next.offline.body', { time: loadedAt ? fmtTime(loadedAt, locale) : '—' }) }}
     </p>
-    <p
-      v-if="view !== 'day' && viewStatus?.forecastStale && viewStatus.forecastGeneratedAt"
-      class="banner stale"
-      role="status"
-    >
-      {{ t('verdict.forecastStaleBanner', { time: fmtTime(viewStatus.forecastGeneratedAt, locale) }) }}
-    </p>
 
     <div v-if="loading && !viewStatus" class="card skeleton" aria-busy="true"></div>
 
-    <main v-else-if="viewStatus && rules" class="views">
-      <Transition :name="slideName" mode="out-in" @after-enter="onEntered">
-        <KeepAlive>
-          <NowView
-            v-if="view === 'now'"
-            key="now"
-            :status="viewStatus"
-            :rules="rules"
-            :readings="readingsByStation[stationId] ?? []"
-            :now="now"
-            :station-name="stationName(stationId)"
-            @open-week="go('week')"
-          />
-          <DataPage
-            v-else-if="view === 'day'"
-            key="day"
-            ref="dayRef"
-            embedded
-            v-model:station-id="stationId"
-            v-model:day-offset="dayOffset"
-          />
-          <WeekView
-            v-else
-            key="week"
-            :status="viewStatus"
-            :rules="rules"
-            :readings="readingsByStation[stationId] ?? []"
-            :forecast="forecastByStation[stationId] ?? []"
-            :now="now"
-            @open-day="openDay"
-          />
-        </KeepAlive>
-      </Transition>
+    <main v-else-if="viewStatus && rules" ref="mainEl" class="views">
+      <DataPage ref="dayRef" embedded v-model:station-id="stationId" v-model:day-offset="dayOffset">
+        <template #after-rows>
+          <button v-if="nextDayLabel" type="button" class="continue" @click="goToDay(dayOffset + 1)">
+            <span class="continue-lbl">{{ t('next.continueTo') }}</span>
+            <span class="continue-day">{{ nextDayLabel }}</span>
+            <span class="continue-arrow" aria-hidden="true">→</span>
+          </button>
+        </template>
+      </DataPage>
 
-      <footer v-if="view === 'now'" class="foot muted">
+      <footer class="foot muted">
         <p>{{ t('footer.disclaimer') }}</p>
         <p>
           <RouterLink to="/">{{ t('next.backToCurrent') }}</RouterLink>
@@ -253,45 +231,32 @@ const nowTab = computed(() => {
 
     <nav class="dock" :aria-label="t('next.dockLabel')">
       <div class="ctx">
-        <div v-if="view === 'day'" class="stepper">
-          <button
-            type="button"
-            class="step"
-            :disabled="dayOffset <= DAY_MIN"
-            :aria-label="t('next.prevDay')"
-            @click="stepDay(-1)"
-          >
-            ‹
-          </button>
-          <button type="button" class="step-label" @click="onTab('day')">{{ dayLabel }}</button>
-          <button
-            type="button"
-            class="step"
-            :disabled="dayOffset >= DAY_MAX"
-            :aria-label="t('next.nextDay')"
-            @click="stepDay(1)"
-          >
-            ›
-          </button>
-        </div>
+        <button v-if="nowInfo" type="button" class="now" :aria-label="t('data.jumpToNow')" @click="jumpToNow()">
+          <span class="state-dot" :class="'is-' + nowInfo.state" aria-hidden="true"></span>
+          <span class="now-lbl">{{ t('data.nowLabel') }}</span>
+          <span class="mono now-level">{{ nowInfo.text }}</span>
+          <span class="now-unit">cm</span>
+          <span v-if="nowInfo.rising !== null" class="now-trend" aria-hidden="true">{{
+            nowInfo.rising ? '↗' : '↘'
+          }}</span>
+        </button>
+        <span v-else class="now-gap"></span>
 
-        <span v-if="offline" class="fresh is-offline" :class="{ wide: view !== 'day' }">
+        <span v-if="offline" class="fresh is-offline">
           <span class="fresh-dot" aria-hidden="true"></span>{{ t('next.offline.chip') }}
         </span>
         <button
           v-else-if="freshness"
           type="button"
           class="fresh"
-          :class="{ stale: !freshness.fresh, wide: view !== 'day' }"
+          :class="{ stale: !freshness.fresh }"
           :title="t('common.refresh')"
           @click="refreshNow()"
         >
           <span class="fresh-dot" aria-hidden="true"></span>
           <span role="status">
-            <template v-if="checkedNoNew && !chipRefreshing">{{
-              view === 'day' ? t('data.checkedNoNewShort') : t('data.checkedNoNew')
-            }}</template>
-            <template v-else>{{ view === 'day' ? freshness.short : freshness.text }}</template>
+            <template v-if="checkedNoNew && !chipRefreshing">{{ t('data.checkedNoNewShort') }}</template>
+            <template v-else>{{ freshness.short }}</template>
           </span>
           <span class="fresh-icon" :class="{ spin: chipRefreshing }" aria-hidden="true">
             {{ checkedNoNew && !chipRefreshing ? '✓' : '⟳' }}
@@ -300,54 +265,20 @@ const nowTab = computed(() => {
         </button>
       </div>
 
-      <div class="tabs" role="tablist">
+      <div ref="chipsEl" class="days" role="tablist" :aria-label="t('data.selectDay')">
         <button
+          v-for="d in days"
+          :key="d.offset"
           type="button"
           role="tab"
-          class="tab"
-          :class="{ active: view === 'now' }"
-          :aria-selected="view === 'now'"
-          @click="onTab('now')"
+          class="day"
+          :class="{ active: d.offset === dayOffset, today: d.offset === 0, past: d.offset < 0 }"
+          :aria-selected="d.offset === dayOffset"
+          :aria-label="d.full"
+          @click="goToDay(d.offset)"
         >
-          <span class="tab-top">
-            <template v-if="nowTab">
-              <span class="state-dot" :class="'is-' + nowTab.state" aria-hidden="true"></span>
-              <span class="mono tab-level">{{ nowTab.text }}</span>
-              <span class="tab-unit">cm</span>
-              <span v-if="nowTab.rising !== null" class="tab-trend" aria-hidden="true">{{
-                nowTab.rising ? '↗' : '↘'
-              }}</span>
-            </template>
-            <template v-else>—</template>
-          </span>
-          <span class="tab-label">{{ t('next.tabs.now') }}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="tab"
-          :class="{ active: view === 'day' }"
-          :aria-selected="view === 'day'"
-          @click="onTab('day')"
-        >
-          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 6h10M4 10h14M4 14h7M4 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-          <span class="tab-label">{{ t('next.tabs.day') }}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="tab"
-          :class="{ active: view === 'week' }"
-          :aria-selected="view === 'week'"
-          @click="onTab('week')"
-        >
-          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" />
-            <path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-          <span class="tab-label">{{ t('next.tabs.week') }}</span>
+          <span class="day-top">{{ d.top }}</span>
+          <span class="day-date mono">{{ d.date }}</span>
         </button>
       </div>
     </nav>
@@ -358,8 +289,8 @@ const nowTab = computed(() => {
 .shell {
   max-width: 640px;
   margin: 0 auto;
-  /* Room for the dock (context row + tabs) so nothing hides under it. */
-  padding: 12px 16px calc(132px + env(safe-area-inset-bottom));
+  /* Room for the dock (now/freshness row + day buttons) so nothing hides under it. */
+  padding: 12px 16px calc(124px + env(safe-area-inset-bottom));
   min-height: 100vh;
 }
 
@@ -424,8 +355,7 @@ const nowTab = computed(() => {
   font-size: 0.86rem;
   margin: 0 0 12px;
 }
-.banner.demo,
-.banner.stale {
+.banner.demo {
   background: var(--verdict-caution-bg);
   border: 1px solid var(--verdict-caution-bd);
   color: var(--verdict-caution-fg);
@@ -447,32 +377,33 @@ const nowTab = computed(() => {
   margin: 0 0 6px;
 }
 
-/* --- View transitions --- */
-.slide-next-enter-active,
-.slide-next-leave-active,
-.slide-prev-enter-active,
-.slide-prev-leave-active {
-  transition:
-    transform 0.16s ease,
-    opacity 0.16s ease;
+/* --- End-of-day: carry on into the next day --- */
+.continue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 12px 0 4px;
+  padding: 14px 16px;
+  font: inherit;
+  text-align: left;
+  color: var(--text-primary);
+  background: var(--grid);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
 }
-.slide-next-enter-from,
-.slide-prev-leave-to {
-  transform: translateX(28px);
-  opacity: 0;
+.continue-lbl {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
 }
-.slide-next-leave-to,
-.slide-prev-enter-from {
-  transform: translateX(-28px);
-  opacity: 0;
+.continue-day {
+  flex: 1;
+  font-weight: 600;
 }
-@media (prefers-reduced-motion: reduce) {
-  .slide-next-enter-active,
-  .slide-next-leave-active,
-  .slide-prev-enter-active,
-  .slide-prev-leave-active {
-    transition: none;
-  }
+.continue-arrow {
+  font-size: 1.2rem;
+  color: var(--accent);
 }
 
 /* --- Pull to refresh --- */
@@ -515,54 +446,51 @@ const nowTab = computed(() => {
   padding-bottom: env(safe-area-inset-bottom);
 }
 .ctx,
-.tabs {
+.days {
   max-width: 640px;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 .ctx {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px 4px;
-  min-height: 44px;
-  box-sizing: border-box;
+  padding: 8px 12px 6px;
 }
-.stepper {
-  flex: 1;
-  display: flex;
+
+.now {
+  display: inline-flex;
   align-items: center;
-  min-width: 0;
+  gap: 5px;
+  min-height: 36px;
+  font: inherit;
+  color: var(--text-primary);
   background: var(--grid);
-  border-radius: 12px;
-}
-.step {
-  font: inherit;
-  font-size: 1.5rem;
-  line-height: 1;
-  width: 44px;
-  height: 38px;
-  background: none;
   border: 0;
-  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 4px 14px 4px 12px;
   cursor: pointer;
 }
-.step:disabled {
-  color: var(--text-muted);
-  opacity: 0.4;
-}
-.step-label {
-  flex: 1;
-  min-width: 0;
-  font: inherit;
-  font-size: 0.9rem;
+.now-lbl {
+  font-size: 0.8rem;
   font-weight: 600;
-  background: none;
-  border: 0;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: pointer;
+  color: var(--text-secondary);
+  margin-right: 2px;
+}
+.now-level {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.now-unit {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.now-trend {
+  font-size: 0.95rem;
+}
+.now-gap {
+  flex: 1;
 }
 
 .fresh {
@@ -570,18 +498,16 @@ const nowTab = computed(() => {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  min-height: 36px;
+  box-sizing: border-box;
   font: inherit;
   font-size: 0.8rem;
   color: var(--text-secondary);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 7px 11px;
+  padding: 0 11px;
   cursor: pointer;
-}
-.fresh.wide {
-  flex: 1;
-  justify-content: center;
 }
 .fresh-dot {
   width: 8px;
@@ -610,64 +536,59 @@ const nowTab = computed(() => {
   clip: rect(0 0 0 0);
 }
 
-.tabs {
+/* One button per day: one tap to any day, the selected one filled. */
+.days {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
-  padding: 0 8px 4px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(44px, 1fr);
+  gap: 4px;
+  padding: 2px 8px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.tab {
-  position: relative;
+.days::-webkit-scrollbar {
+  display: none;
+}
+.day {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 56px;
+  gap: 1px;
+  min-height: 52px;
   font: inherit;
+  color: var(--text-secondary);
   background: none;
   border: 0;
-  color: var(--text-muted);
+  border-radius: 12px;
   cursor: pointer;
+  white-space: nowrap;
 }
-.tab.active {
-  color: var(--accent);
-}
-.tab.active::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 28%;
-  right: 28%;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: var(--accent);
-}
-.tab-icon {
-  width: 24px;
-  height: 24px;
-}
-.tab-top {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  color: var(--text-primary);
-}
-.tab-level {
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-.tab-unit {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-.tab-trend {
-  font-size: 1rem;
-}
-.tab-label {
-  font-size: 0.74rem;
+.day-top {
+  font-size: 0.72rem;
   font-weight: 600;
 }
+.day-date {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.day.past {
+  opacity: 0.7;
+}
+.day.today .day-top {
+  color: var(--accent);
+}
+.day.active {
+  background: var(--accent);
+  color: var(--surface);
+  opacity: 1;
+}
+.day.active .day-top,
+.day.active .day-date {
+  color: var(--surface);
+}
+
 .state-dot {
   width: 9px;
   height: 9px;
