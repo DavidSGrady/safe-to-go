@@ -18,9 +18,9 @@ import DataPage from '@/pages/DataPage.vue'
 // Swiping left/right on the rows, or the button at the end of a day, moves to
 // the next/previous day. The rows themselves are DataPage, embedded unchanged.
 
-// `compact` (/next2): the dock holds only the freshness chip (left) and the
-// "now" button (right), no day buttons. Days are reached by swiping or the
-// button at the end of each day; a heading above the rows names the day.
+// `compact` (/next2): the dock is one row — freshness chip (left), a day
+// dropdown showing the selected day (middle), "now" button (right) — instead
+// of a row of day buttons. Swiping and the end-of-day button work as on /next.
 const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
 
 const { t, locale } = useI18n()
@@ -71,12 +71,14 @@ const days = computed(() => {
   return out
 })
 
-const currentDayTitle = computed(() => {
-  const o = dayOffset.value
-  const date = fmtDay(o, { weekday: 'long', day: 'numeric', month: 'long' })
-  const rel = o === 0 ? t('common.today') : o === 1 ? t('common.tomorrow') : o === -1 ? t('next.yesterday') : null
-  return rel ? `${rel} · ${date}` : date.charAt(0).toLocaleUpperCase(locale.value) + date.slice(1)
-})
+// Dropdown labels: short enough to fit the dock between the two chips.
+const dayOptions = computed(() =>
+  days.value.map((d) => {
+    const o = d.offset
+    const rel = o === 0 ? t('common.today') : o === 1 ? t('common.tomorrow') : o === -1 ? t('next.yesterday') : null
+    return { value: o, label: rel ?? `${d.top} ${d.date}` }
+  }),
+)
 
 const nextDayLabel = computed(() => {
   const o = dayOffset.value + 1
@@ -323,7 +325,6 @@ const nowInfo = computed(() => {
       class="views"
       :style="shownX ? { transform: `translateX(${shownX}px)` } : undefined"
     >
-      <h2 v-if="props.compact" class="day-title">{{ currentDayTitle }}</h2>
       <DataPage ref="dayRef" embedded v-model:station-id="stationId" v-model:day-offset="dayOffset">
         <template #after-rows>
           <button v-if="nextDayLabel" type="button" class="continue" @click="goToDay(dayOffset + 1)">
@@ -383,6 +384,14 @@ const nowInfo = computed(() => {
         </button>
         <span v-else class="now-gap"></span>
 
+        <label v-if="props.compact" class="day-pick">
+          <span class="visually-hidden">{{ t('data.selectDay') }}</span>
+          <select :value="dayOffset" @change="goToDay(Number(($event.target as HTMLSelectElement).value))">
+            <option v-for="d in dayOptions" :key="d.value" :value="d.value">{{ d.label }}</option>
+          </select>
+          <svg class="day-pick-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+        </label>
+
         <span v-if="offline" class="fresh is-offline">
           <span class="fresh-dot" aria-hidden="true"></span>{{ t('next.offline.chip') }}
         </span>
@@ -438,11 +447,7 @@ const nowInfo = computed(() => {
   padding-bottom: calc(76px + env(safe-area-inset-bottom));
 }
 
-.day-title {
-  margin: 0 0 10px;
-  font-size: 1.05rem;
-  font-weight: 700;
-}
+
 
 .top {
   display: flex;
@@ -677,6 +682,54 @@ const nowInfo = computed(() => {
 .ctx.swapped .now,
 .ctx.swapped .fresh {
   min-height: 44px;
+}
+.ctx.swapped .now {
+  padding: 4px 12px;
+}
+.ctx.swapped .fresh {
+  padding: 0 10px;
+}
+
+/* Native select (the phone's own picker), styled as a pill with the
+   selected day showing. */
+.day-pick {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.day-pick select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: var(--grid);
+  border: 0;
+  border-radius: 999px;
+  padding: 0 26px 0 12px;
+  cursor: pointer;
+}
+.day-pick-chev {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .now {
