@@ -366,6 +366,10 @@ const nowInfo = computed(() => {
     <p v-if="offline" class="banner offline" role="status">
       <strong>{{ t('next.offline.title') }}</strong>
       {{ t('next.offline.body', { time: loadedAt ? fmtTime(loadedAt, locale) : '—' }) }}
+      <template v-if="simulateOffline">
+        <br />
+        <RouterLink :to="route.path" replace class="exit-test">{{ t('next.offline.exitTest') }}</RouterLink>
+      </template>
     </p>
 
     <div v-if="loading && !viewStatus" class="card skeleton" aria-busy="true"></div>
@@ -456,7 +460,16 @@ const nowInfo = computed(() => {
           <svg class="day-pick-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
         </label>
 
-        <span v-if="offline" class="fresh is-offline">
+        <RouterLink
+          v-if="simulateOffline"
+          :to="route.path"
+          replace
+          class="fresh is-offline"
+          :title="t('next.offline.exitTest')"
+        >
+          <span class="fresh-dot" aria-hidden="true"></span>{{ t('next.offline.chipTest') }}
+        </RouterLink>
+        <span v-else-if="offline" class="fresh is-offline">
           <span class="fresh-dot" aria-hidden="true"></span>{{ t('next.offline.chip') }}
         </span>
         <button
@@ -904,6 +917,13 @@ const nowInfo = computed(() => {
 }
 .fresh.stale .fresh-dot {
   background: var(--verdict-caution-accent);
+}
+a.fresh.is-offline {
+  cursor: pointer;
+  text-decoration: none;
+}
+.exit-test {
+  font-weight: 600;
 }
 .fresh.is-offline {
   cursor: default;

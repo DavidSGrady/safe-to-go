@@ -336,7 +336,9 @@
     "offline": {
       "title": "Offline.",
       "body": "Showing data fetched at {time}. The windows still come from the forecast already on your phone; the level \"now\" is the forecast, not a measurement.",
-      "chip": "Offline"
+      "chip": "Offline",
+      "exitTest": "Exit the offline test",
+      "chipTest": "Offline test ✕"
     },
     "continueTo": "Continue to",
     "toast": {

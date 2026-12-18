@@ -336,7 +336,9 @@
     "offline": {
       "title": "Offline.",
       "body": "Viser data hentet kl. {time}. Vinduerne kommer stadig fra prognosen, der allerede er på din telefon; vandstanden \"nu\" er prognosen, ikke en måling.",
-      "chip": "Offline"
+      "chip": "Offline",
+      "exitTest": "Afslut offline-testen",
+      "chipTest": "Offline-test ✕"
     },
     "continueTo": "Videre til",
     "toast": {
