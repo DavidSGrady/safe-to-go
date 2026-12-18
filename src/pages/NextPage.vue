@@ -356,6 +356,8 @@ const nowTone = computed(() => {
       <svg class="ptr-icon" :class="{ spin: refreshing, ready }" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v4.5h-4.5" /></svg>
     </div>
 
+    <!-- Title on its own line (never wrapped by the buttons), the menus on
+         the line below, as on the current design. -->
     <header class="top">
       <div class="brand-wrap">
         <component :is="props.front ? 'h1' : 'span'" class="brand">{{ t('app.title') }}</component>
@@ -563,24 +565,25 @@ const nowTone = computed(() => {
 
 .top {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 .brand-wrap {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
 }
 .brand {
   margin: 0;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   line-height: 1.2;
   letter-spacing: -0.01em;
+  /* Never broken over lines; on very narrow screens the badge moves below. */
+  white-space: nowrap;
 }
 .top-right {
   display: flex;
