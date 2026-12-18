@@ -235,5 +235,35 @@
     "submit": "登录",
     "error": "登录失败。请检查邮箱和密码。",
     "notAdmin": "此账户没有管理员权限。"
+  },
+  "design": {
+    "menu": "界面",
+    "tryNew": "新界面",
+    "title": "选择界面",
+    "classic": "当前",
+    "classicBody": "选项位于页面顶部",
+    "new": "新版",
+    "newBody": "按钮位于底部，拇指即可触及",
+    "beta": "测试版",
+    "note": "您的选择会保存在此设备上。"
+  },
+  "next": {
+    "prototype": "原型",
+    "yesterday": "昨天",
+    "dockLabel": "日期与刷新",
+    "backToCurrent": "返回当前首页",
+    "tryOffline": "试用离线视图",
+    "continueTo": "继续查看",
+    "offline": {
+      "title": "离线。",
+      "body": "显示 {time} 获取的数据。通行时段仍来自您手机上已有的预报；“当前”水位为预报值，而非测量值。",
+      "chip": "离线",
+      "exitTest": "退出离线测试",
+      "chipTest": "离线测试 ✕"
+    },
+    "toast": {
+      "updated": "已更新 · {age}前测量",
+      "failed": "刷新失败。正在显示您手机上已有的数据。"
+    }
   }
 }

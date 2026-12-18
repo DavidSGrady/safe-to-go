@@ -3,14 +3,16 @@ import { useAuthStore } from '@/stores/auth'
 import { isDemoMode } from '@/lib/supabase'
 import { recordPageview } from '@/lib/analytics'
 import { i18n } from '@/i18n'
-import DataPage from '@/pages/DataPage.vue'
+import FrontPage from '@/pages/FrontPage.vue'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     // The raw-data page is the public front page while the verdict page is
     // still being iterated on with users. Old /data links keep working.
-    { path: '/', name: 'home', component: DataPage },
+    // FrontPage shows it, or the new bottom-dock design for visitors who
+    // picked that in the Design menu.
+    { path: '/', name: 'home', component: FrontPage },
     { path: '/data', redirect: '/' },
     {
       path: '/status',

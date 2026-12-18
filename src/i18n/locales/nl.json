@@ -235,5 +235,35 @@
     "submit": "Inloggen",
     "error": "Inloggen mislukt. Controleer e-mail en wachtwoord.",
     "notAdmin": "Dit account heeft geen admin-toegang."
+  },
+  "design": {
+    "menu": "Ontwerp",
+    "tryNew": "Nieuw ontwerp",
+    "title": "Kies ontwerp",
+    "classic": "Huidig",
+    "classicBody": "Keuzes bovenaan de pagina",
+    "new": "Nieuw",
+    "newBody": "Knoppen onderaan, binnen bereik van je duim",
+    "beta": "Bèta",
+    "note": "Je keuze wordt op dit apparaat onthouden."
+  },
+  "next": {
+    "prototype": "Prototype",
+    "yesterday": "Gisteren",
+    "dockLabel": "Dag en vernieuwen",
+    "backToCurrent": "Terug naar de huidige voorpagina",
+    "tryOffline": "Probeer de offline-weergave",
+    "continueTo": "Verder naar",
+    "offline": {
+      "title": "Offline.",
+      "body": "Gegevens opgehaald om {time}. De vensters komen nog steeds uit de voorspelling die al op je telefoon staat; de waterstand \"nu\" is de voorspelling, geen meting.",
+      "chip": "Offline",
+      "exitTest": "Offline-test beëindigen",
+      "chipTest": "Offline-test ✕"
+    },
+    "toast": {
+      "updated": "Bijgewerkt · {age} geleden gemeten",
+      "failed": "Vernieuwen mislukt. De gegevens die al op je telefoon staan worden getoond."
+    }
   }
 }

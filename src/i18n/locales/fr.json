@@ -235,5 +235,35 @@
     "submit": "Se connecter",
     "error": "Échec de la connexion. Vérifiez l'e-mail et le mot de passe.",
     "notAdmin": "Ce compte n'a pas d'accès admin."
+  },
+  "design": {
+    "menu": "Apparence",
+    "tryNew": "Nouveau design",
+    "title": "Choisir le design",
+    "classic": "Actuel",
+    "classicBody": "Réglages en haut de la page",
+    "new": "Nouveau",
+    "newBody": "Boutons en bas, à portée du pouce",
+    "beta": "Bêta",
+    "note": "Votre choix est mémorisé sur cet appareil."
+  },
+  "next": {
+    "prototype": "Prototype",
+    "yesterday": "Hier",
+    "dockLabel": "Jour et actualisation",
+    "backToCurrent": "Retour à la page d'accueil actuelle",
+    "tryOffline": "Essayer la vue hors ligne",
+    "continueTo": "Continuer vers",
+    "offline": {
+      "title": "Hors ligne.",
+      "body": "Données récupérées à {time}. Les créneaux proviennent toujours de la prévision déjà présente sur votre téléphone ; le niveau « maintenant » est la prévision, pas une mesure.",
+      "chip": "Hors ligne",
+      "exitTest": "Quitter le test hors ligne",
+      "chipTest": "Test hors ligne ✕"
+    },
+    "toast": {
+      "updated": "Actualisé · mesuré il y a {age}",
+      "failed": "Échec de l'actualisation. Affichage des données déjà présentes sur votre téléphone."
+    }
   }
 }

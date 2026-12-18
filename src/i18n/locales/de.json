@@ -235,5 +235,35 @@
     "submit": "Anmelden",
     "error": "Anmeldung fehlgeschlagen. E-Mail und Passwort prüfen.",
     "notAdmin": "Dieses Konto hat keinen Admin-Zugang."
+  },
+  "design": {
+    "menu": "Design",
+    "tryNew": "Neues Design",
+    "title": "Design wählen",
+    "classic": "Aktuell",
+    "classicBody": "Auswahl oben auf der Seite",
+    "new": "Neu",
+    "newBody": "Bedienung unten, in Reichweite des Daumens",
+    "beta": "Beta",
+    "note": "Ihre Wahl wird auf diesem Gerät gespeichert."
+  },
+  "next": {
+    "prototype": "Prototyp",
+    "yesterday": "Gestern",
+    "dockLabel": "Tag und Aktualisieren",
+    "backToCurrent": "Zurück zur aktuellen Startseite",
+    "tryOffline": "Offline-Ansicht testen",
+    "continueTo": "Weiter zu",
+    "offline": {
+      "title": "Offline.",
+      "body": "Daten abgerufen um {time}. Die Zeitfenster stammen weiterhin aus der Prognose, die bereits auf Ihrem Telefon ist; der Wasserstand „jetzt“ ist die Prognose, keine Messung.",
+      "chip": "Offline",
+      "exitTest": "Offline-Test beenden",
+      "chipTest": "Offline-Test ✕"
+    },
+    "toast": {
+      "updated": "Aktualisiert · gemessen vor {age}",
+      "failed": "Aktualisierung fehlgeschlagen. Es werden die Daten angezeigt, die bereits auf Ihrem Telefon sind."
+    }
   }
 }

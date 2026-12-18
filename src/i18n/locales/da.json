@@ -345,5 +345,16 @@
       "updated": "Opdateret · målt for {age} siden",
       "failed": "Kunne ikke opdatere. Viser de data, der allerede er på telefonen."
     }
+  },
+  "design": {
+    "menu": "Design",
+    "tryNew": "Nyt design",
+    "title": "Vælg design",
+    "classic": "Nuværende",
+    "classicBody": "Valg øverst på siden",
+    "new": "Nyt",
+    "newBody": "Knapper nederst, inden for tommelfingerens rækkevidde",
+    "beta": "Beta",
+    "note": "Dit valg huskes på denne enhed."
   }
 }

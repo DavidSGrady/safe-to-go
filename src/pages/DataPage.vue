@@ -8,6 +8,7 @@ import { findWindows } from '@/lib/tide'
 import type { SafeWindow } from '@/lib/types'
 import { STATIONS, stationName } from '@/lib/stations'
 import LangSwitcher from '@/components/LangSwitcher.vue'
+import DesignMenu from '@/components/DesignMenu.vue'
 import FirstVisitNotice from '@/components/FirstVisitNotice.vue'
 import NotifyWhenPassable from '@/components/NotifyWhenPassable.vue'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
@@ -513,7 +514,10 @@ defineExpose({ jumpToNow })
           <h1 class="brand">{{ t('app.title') }}</h1>
           <span class="brand-sub">{{ t('app.subtitle') }}</span>
         </div>
-        <LangSwitcher />
+        <div class="top-right">
+          <DesignMenu />
+          <LangSwitcher />
+        </div>
       </header>
 
       <p class="secondary intro">{{ t('data.intro', { station: viewStationName }) }}</p>
@@ -755,6 +759,12 @@ defineExpose({ jumpToNow })
   gap: 12px;
   margin-bottom: 8px;
   flex-wrap: wrap;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .brand {

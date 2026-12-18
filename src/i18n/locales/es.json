@@ -235,5 +235,35 @@
     "submit": "Iniciar sesión",
     "error": "Error al iniciar sesión. Compruebe el correo y la contraseña.",
     "notAdmin": "Esta cuenta no tiene acceso de administrador."
+  },
+  "design": {
+    "menu": "Diseño",
+    "tryNew": "Nuevo diseño",
+    "title": "Elegir diseño",
+    "classic": "Actual",
+    "classicBody": "Opciones en la parte superior de la página",
+    "new": "Nuevo",
+    "newBody": "Botones abajo, al alcance del pulgar",
+    "beta": "Beta",
+    "note": "La elección se guarda en este dispositivo."
+  },
+  "next": {
+    "prototype": "Prototipo",
+    "yesterday": "Ayer",
+    "dockLabel": "Día y actualizar",
+    "backToCurrent": "Volver a la portada actual",
+    "tryOffline": "Probar la vista sin conexión",
+    "continueTo": "Continuar a",
+    "offline": {
+      "title": "Sin conexión.",
+      "body": "Datos obtenidos a las {time}. Las ventanas siguen saliendo de la previsión que ya está en el teléfono; el nivel \"ahora\" es la previsión, no una medición.",
+      "chip": "Sin conexión",
+      "exitTest": "Salir de la prueba sin conexión",
+      "chipTest": "Prueba sin conexión ✕"
+    },
+    "toast": {
+      "updated": "Actualizado · medido hace {age}",
+      "failed": "No se pudo actualizar. Se muestran los datos que ya están en el teléfono."
+    }
   }
 }

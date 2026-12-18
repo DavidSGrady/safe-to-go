@@ -10,6 +10,8 @@ import { STATIONS } from '@/lib/stations'
 import { useFreshness } from '@/composables/useFreshness'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
 import LangSwitcher from '@/components/LangSwitcher.vue'
+import DesignMenu from '@/components/DesignMenu.vue'
+import FirstVisitNotice from '@/components/FirstVisitNotice.vue'
 import DataPage from '@/pages/DataPage.vue'
 
 // PROTOTYPE (/next): the front page's day view with its controls moved into a
@@ -24,9 +26,13 @@ import DataPage from '@/pages/DataPage.vue'
 // `tinted` (/next3, with compact): "now" takes the safety colour as its
 // whole pill, refresh loses its dot (it turns amber when the data is old),
 // and refresh + day picker share one quiet filled style.
-const props = withDefaults(defineProps<{ compact?: boolean; tinted?: boolean }>(), {
+// `front`: shown as the public front page at `/` (the visitor picked the new
+// design): a "beta" badge instead of "prototype", the site footer instead of
+// the prototype links.
+const props = withDefaults(defineProps<{ compact?: boolean; tinted?: boolean; front?: boolean }>(), {
   compact: false,
   tinted: false,
+  front: false,
 })
 
 const { t, locale } = useI18n()
@@ -352,11 +358,16 @@ const nowTone = computed(() => {
 
     <header class="top">
       <div class="brand-wrap">
-        <span class="brand">{{ t('app.title') }}</span>
-        <span class="proto">{{ t('next.prototype') }}</span>
+        <component :is="props.front ? 'h1' : 'span'" class="brand">{{ t('app.title') }}</component>
+        <span class="proto">{{ props.front ? t('design.beta') : t('next.prototype') }}</span>
       </div>
-      <LangSwitcher />
+      <div class="top-right">
+        <DesignMenu />
+        <LangSwitcher />
+      </div>
     </header>
+
+    <FirstVisitNotice />
 
     <div class="seg" role="group" :aria-label="t('data.stationLabel')">
       <button
@@ -400,7 +411,18 @@ const nowTone = computed(() => {
         </template>
       </DataPage>
 
-      <footer class="foot muted">
+      <footer v-if="props.front" class="foot muted">
+        <p>{{ t('footer.disclaimer') }}</p>
+        <p>
+          {{ t('footer.official') }}
+          <a href="https://oplev.esbjerg.dk/oplev-naturen/ved-vandet/mandoe" target="_blank" rel="noopener">Esbjerg Kommune</a>
+          ·
+          <a href="https://www.dmi.dk/vandstand/" target="_blank" rel="noopener">DMI vandstand</a>
+          ·
+          <a href="https://mandoebussen.dk" target="_blank" rel="noopener">Mandøbussen</a>
+        </p>
+      </footer>
+      <footer v-else class="foot muted">
         <p>{{ t('footer.disclaimer') }}</p>
         <p>
           <RouterLink to="/">{{ t('next.backToCurrent') }}</RouterLink>
@@ -554,10 +576,17 @@ const nowTone = computed(() => {
   min-width: 0;
 }
 .brand {
+  margin: 0;
   font-weight: 700;
   font-size: 1.05rem;
   line-height: 1.2;
   letter-spacing: -0.01em;
+}
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 .proto {
   font-size: 0.68rem;

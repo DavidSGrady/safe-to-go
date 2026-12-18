@@ -345,5 +345,16 @@
       "updated": "Updated · measured {age} ago",
       "failed": "Couldn't refresh. Showing the data already on your phone."
     }
+  },
+  "design": {
+    "menu": "Design",
+    "tryNew": "New design",
+    "title": "Choose design",
+    "classic": "Current",
+    "classicBody": "Choices at the top of the page",
+    "new": "New",
+    "newBody": "Buttons at the bottom, within reach of your thumb",
+    "beta": "Beta",
+    "note": "Your choice is remembered on this device."
   }
 }
