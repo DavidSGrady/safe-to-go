@@ -764,14 +764,13 @@ const nowInfo = computed(() => {
    row alone fills the dock. */
 .ctx.swapped {
   flex-direction: row-reverse;
-  padding: 6px 12px;
+  padding: 6px 12px 2px;
 }
-/* One row only: the space under the buttons matches the space above them,
-   so they sit centred in the dock. This ignores the home-indicator inset,
-   which put noticeably more space below than above. */
+/* Almost no space under the buttons: Safari puts its own strip below the
+   page, which already reads as the bottom padding. Equal padding here made
+   the space below look bigger than above. */
 .shell.compact .dock {
-  /* padding-top (2px) + the 1px top border */
-  padding-bottom: 3px;
+  padding-bottom: 0;
 }
 .ctx.swapped .now {
   padding: 4px 12px;
