@@ -326,5 +326,38 @@
       "label": "Live build",
       "builtAt": "deployed {time}"
     }
+  },
+  "next": {
+    "prototype": "Prototype",
+    "yesterday": "Yesterday",
+    "dockLabel": "Views and controls",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "backToCurrent": "Back to the current front page",
+    "tryOffline": "Try the offline state",
+    "tabs": {
+      "now": "Now",
+      "day": "Day",
+      "week": "Week"
+    },
+    "offline": {
+      "title": "Offline.",
+      "body": "Showing data fetched at {time}. The windows still come from the forecast already on your phone; the level \"now\" is the forecast, not a measurement.",
+      "chip": "Offline"
+    },
+    "now": {
+      "measuredAt": "Measured {time} · {station}",
+      "forecastNow": "Forecast for now · {station}",
+      "curveLabel": "Water level 3 hours back and 9 hours ahead, with the windows marked",
+      "roadKey": "official limit {road} cm"
+    },
+    "week": {
+      "title": "The next 7 days",
+      "intro": "Green = calculated window, amber = too late to set out. Official limit {road} cm. Tap a day to see it in detail.",
+      "tideOnly": "tide table · no wind",
+      "noWindows": "No windows",
+      "lastDep": "last departure {time}",
+      "lowest": "lowest {cm} cm"
+    }
   }
 }

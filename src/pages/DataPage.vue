@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import { useStatusStore } from '@/stores/status'
-import { fmtTime, localTimeMs, splitDuration, startOfNextLocalDay } from '@/lib/format'
+import { fmtTime, localTimeMs, startOfNextLocalDay } from '@/lib/format'
 import { findWindows } from '@/lib/tide'
 import type { SafeWindow } from '@/lib/types'
 import { STATIONS, stationName } from '@/lib/stations'
@@ -11,6 +11,7 @@ import LangSwitcher from '@/components/LangSwitcher.vue'
 import FirstVisitNotice from '@/components/FirstVisitNotice.vue'
 import NotifyWhenPassable from '@/components/NotifyWhenPassable.vue'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
+import { useFreshness } from '@/composables/useFreshness'
 
 const { t, locale } = useI18n()
 const store = useStatusStore()
@@ -19,38 +20,39 @@ const { status, statusByStation, readingsByStation, predictionsByStation, foreca
 
 onMounted(() => store.start())
 
+// `embedded`: rendered as the Day view inside the /next prototype shell,
+// which owns the station + day controls (in its bottom dock), the page chrome,
+// pull-to-refresh and scroll position. Station and day then come in as
+// v-model props instead of the page's own per-tab state.
+const props = withDefaults(
+  defineProps<{ embedded?: boolean; stationId?: string; dayOffset?: number }>(),
+  { embedded: false, stationId: undefined, dayOffset: undefined },
+)
+const emit = defineEmits<{ 'update:stationId': [string]; 'update:dayOffset': [number] }>()
+
 // Which station's data is shown — page-local so it doesn't change the
 // station driving the verdict on the rest of the site. Per tab, like the
 // day/scroll below.
 const STATION_KEY = 'dataPage.station'
-const savedStation = sessionStorage.getItem(STATION_KEY)
-const stationId = ref(
+const savedStation = props.embedded ? null : sessionStorage.getItem(STATION_KEY)
+const localStation = ref(
   STATIONS.some((s) => s.id === savedStation) ? (savedStation as string) : store.primaryStationId,
 )
-watch(stationId, (v) => sessionStorage.setItem(STATION_KEY, v))
+if (!props.embedded) watch(localStation, (v) => sessionStorage.setItem(STATION_KEY, v))
+const stationId = computed<string>({
+  get: () => props.stationId ?? localStation.value,
+  set: (v) => {
+    localStation.value = v
+    emit('update:stationId', v)
+  },
+})
 
 const viewStatus = computed(() => statusByStation.value[stationId.value] ?? null)
 const viewStationName = computed(() => stationName(stationId.value))
 
 // Freshness chip in the sticky controls: how old the newest measurement for
-// the viewed station is. Ticks with the 30 s clock, flips to the stale style
-// past the app-wide freshness window (same logic as the status hero).
-const freshness = computed(() => {
-  const s = viewStatus.value
-  if (!s || s.lastObservedAt === null) return null
-  const { hours, minutes } = splitDuration(Math.max(0, now.value - s.lastObservedAt))
-  const duration =
-    hours > 0 ? t('common.agoHoursMinutes', { hours, minutes }) : t('common.agoMinutes', { minutes })
-  return {
-    fresh: s.dataFresh,
-    text: s.dataFresh ? t('verdict.freshFresh', { duration }) : t('verdict.freshStale', { duration }),
-    // Narrow screens: just the age, so the chip leaves room for the now-strip.
-    short:
-      hours > 0
-        ? t('common.agoHoursMinutesShort', { hours, minutes })
-        : t('common.agoMinutesShort', { minutes }),
-  }
-})
+// the viewed station is, doubling as a refresh button.
+const { freshness, checkedNoNew, chipRefreshing, checkForNew, refreshNow } = useFreshness(viewStatus, now)
 
 // The now-strip in the sticky controls: current level + trend for the viewed
 // station. Rising vs falling is the heart of the safety model, and this is
@@ -63,44 +65,11 @@ const nowInfo = computed(() => {
 
 // Pull-to-refresh for phones (incl. installed standalone PWA, where there is
 // no browser reload UI). Refetches data — no page reload. Shares the
-// "checked, nothing new" feedback with the chip below.
-const { pullPx, ready, refreshing } = usePullToRefresh(checkForNew)
-
-// After a refresh that found nothing newer, the chip's age text wouldn't
-// change — indistinguishable from a refresh that silently failed. Show
-// "checked just now · nothing new" for a few seconds so the outcome is
-// visible either way (new data updates the age text by itself).
-const checkedNoNew = ref(false)
-let checkedTimer: ReturnType<typeof setTimeout> | undefined
-async function checkForNew(): Promise<void> {
-  const before = viewStatus.value?.lastObservedAt ?? null
-  // `fresh` skips the edge cache: this is an explicit user gesture, and without
-  // it "checked · nothing new" could really mean "the cache hasn't rolled over".
-  await store.refresh({ fresh: true })
-  const after = viewStatus.value?.lastObservedAt ?? null
-  if (before !== null && after === before) {
-    checkedNoNew.value = true
-    clearTimeout(checkedTimer)
-    checkedTimer = setTimeout(() => (checkedNoNew.value = false), 6000)
-  }
-}
-onBeforeUnmount(() => clearTimeout(checkedTimer))
-
-// The freshness chip doubles as a refresh button — pull-to-refresh only
-// works from the very top of the page, and the chip is what stays in view
-// (sticky) when someone is deep in the day table.
-const chipRefreshing = ref(false)
-async function refreshNow(): Promise<void> {
-  if (chipRefreshing.value) return
-  chipRefreshing.value = true
-  const started = Date.now()
-  try {
-    await checkForNew()
-  } finally {
-    // Keep the spin visible long enough to register as feedback.
-    setTimeout(() => (chipRefreshing.value = false), Math.max(0, 400 - (Date.now() - started)))
-  }
-}
+// "checked, nothing new" feedback with the freshness chip. The prototype
+// shell runs its own when this page is embedded.
+const { pullPx, ready, refreshing } = props.embedded
+  ? { pullPx: ref(0), ready: ref(false), refreshing: ref(false) }
+  : usePullToRefresh(checkForNew)
 
 // Observations as a sortable curve we can sample at arbitrary ticks.
 const observedPoints = computed(() =>
@@ -132,21 +101,29 @@ const DAY_OFFSETS = [-1, 0, 1, 2, 3, 4, 5]
 const DAY_KEY = 'dataPage.day'
 const SCROLL_KEY = 'dataPage.scroll'
 
-const savedDay = Number(sessionStorage.getItem(DAY_KEY))
-const selectedOffset = ref(DAY_OFFSETS.includes(savedDay) ? savedDay : 0)
-watch(selectedOffset, (v) => sessionStorage.setItem(DAY_KEY, String(v)))
+const savedDay = props.embedded ? 0 : Number(sessionStorage.getItem(DAY_KEY))
+const localOffset = ref(DAY_OFFSETS.includes(savedDay) ? savedDay : 0)
+if (!props.embedded) watch(localOffset, (v) => sessionStorage.setItem(DAY_KEY, String(v)))
+const selectedOffset = computed<number>({
+  get: () => props.dayOffset ?? localOffset.value,
+  set: (v) => {
+    localOffset.value = v
+    emit('update:dayOffset', v)
+  },
+})
 
 // Capture the saved position before any scroll listener runs — the browser
 // fires a scroll event at 0 during boot, which would clobber it.
-const initialScroll = sessionStorage.getItem(SCROLL_KEY)
+const initialScroll = props.embedded ? null : sessionStorage.getItem(SCROLL_KEY)
 
 function saveScroll() {
   sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY)))
 }
 onMounted(() => {
-  history.scrollRestoration = 'manual'
+  if (!props.embedded) history.scrollRestoration = 'manual'
 })
 onBeforeUnmount(() => {
+  if (props.embedded) return
   window.removeEventListener('scroll', saveScroll)
   history.scrollRestoration = 'auto'
 })
@@ -510,14 +487,16 @@ watch(
     await nextTick()
     if (initialScroll !== null) window.scrollTo(0, Number(initialScroll))
     else jumpToNow(false)
-    window.addEventListener('scroll', saveScroll, { passive: true })
+    if (!props.embedded) window.addEventListener('scroll', saveScroll, { passive: true })
   },
   { immediate: true },
 )
+
+defineExpose({ jumpToNow })
 </script>
 
 <template>
-  <div class="page">
+  <div class="page" :class="{ embedded }">
     <div
       v-if="pullPx > 0 || refreshing"
       class="ptr"
@@ -528,22 +507,24 @@ watch(
       <span class="ptr-icon" :class="{ spin: refreshing, ready }" aria-hidden="true">⟳</span>
     </div>
 
-    <header class="top">
-      <div>
-        <h1 class="brand">{{ t('app.title') }}</h1>
-        <span class="brand-sub">{{ t('app.subtitle') }}</span>
-      </div>
-      <LangSwitcher />
-    </header>
+    <template v-if="!embedded">
+      <header class="top">
+        <div>
+          <h1 class="brand">{{ t('app.title') }}</h1>
+          <span class="brand-sub">{{ t('app.subtitle') }}</span>
+        </div>
+        <LangSwitcher />
+      </header>
 
-    <p class="secondary intro">{{ t('data.intro', { station: viewStationName }) }}</p>
+      <p class="secondary intro">{{ t('data.intro', { station: viewStationName }) }}</p>
 
-    <FirstVisitNotice />
+      <FirstVisitNotice />
+    </template>
 
     <div v-if="loading && !status" class="card skeleton" aria-busy="true"></div>
 
     <template v-else>
-      <div ref="controlsEl" class="controls">
+      <div v-if="!embedded" ref="controlsEl" class="controls">
         <div class="ctl-row">
           <div class="seg" role="group" :aria-label="t('data.stationLabel')">
             <button
@@ -620,7 +601,7 @@ watch(
 
       <p v-if="rows.length === 0" class="card none">{{ t('data.noData') }}</p>
 
-      <div v-if="rows.length > 0" class="axis" :style="{ top: controlsH + 'px' }">
+      <div v-if="rows.length > 0" class="axis" :style="{ top: (embedded ? 0 : controlsH) + 'px' }">
         <span></span>
         <div class="axis-track">
           <div class="axis-tag-wrap" :style="{ left: roadPct + '%' }">
@@ -738,7 +719,7 @@ watch(
         </ul>
       </footer>
 
-      <footer class="site-footer">
+      <footer v-if="!embedded" class="site-footer">
         <p class="muted">{{ t('footer.disclaimer') }}</p>
         <p class="muted">{{ t('footer.source', { station: viewStationName }) }}</p>
         <p class="muted">
@@ -762,6 +743,9 @@ watch(
 </template>
 
 <style scoped>
+.page.embedded {
+  padding: 0;
+}
 .top {
   display: flex;
   justify-content: space-between;

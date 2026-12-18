@@ -18,6 +18,12 @@ const router = createRouter({
       component: () => import('@/pages/HomePage.vue'),
     },
     {
+      // Prototype: bottom-dock layout with Now / Day / Week views.
+      path: '/next',
+      name: 'next',
+      component: () => import('@/pages/NextPage.vue'),
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/pages/LoginPage.vue'),
