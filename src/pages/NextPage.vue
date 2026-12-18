@@ -1070,4 +1070,73 @@ a.fresh.is-offline {
 .state-dot.is-unsafe {
   background: var(--verdict-unsafe-accent);
 }
+/* --- Press feedback for the dock and "continue" buttons ---
+   Press: the button shrinks a little and darkens, quickly.
+   Release: it springs back with a slight overshoot.
+   (iOS only applies :active when a touchstart listener sits on an
+   ancestor; .shell has one for the swipe.) */
+.now,
+.fresh,
+.day-pick,
+.day,
+.continue {
+  transition:
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease;
+}
+.now:active,
+.fresh:active,
+.day-pick:active,
+.day:active,
+.continue:active {
+  transform: scale(0.94);
+  transition:
+    transform 0.08s ease-out,
+    background-color 0.08s ease-out;
+}
+.continue:active {
+  transform: scale(0.98);
+}
+.now:active,
+.continue:active {
+  background: color-mix(in srgb, var(--grid), var(--text-primary) 12%);
+}
+.fresh:active {
+  background: color-mix(in srgb, var(--surface), var(--text-primary) 10%);
+}
+.day:not(.active):active {
+  background: var(--grid);
+}
+.day-pick::before {
+  transition: background-color 0.2s ease;
+}
+.day-pick:active::before {
+  background: color-mix(in srgb, var(--grid), var(--text-primary) 12%);
+  transition-duration: 0.08s;
+}
+
+/* The site-wide select:focus outline: not on the day picker. While its
+   picker is open the pill stays a shade darker instead. */
+.day-pick select:focus {
+  outline: none;
+}
+.day-pick:focus-within::before {
+  background: color-mix(in srgb, var(--grid), var(--text-primary) 8%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .now,
+  .fresh,
+  .day-pick,
+  .day,
+  .continue {
+    transition: background-color 0.1s;
+  }
+  .now:active,
+  .fresh:active,
+  .day-pick:active,
+  .day:active,
+  .continue:active {
+    transform: none;
+  }
+}
 </style>
