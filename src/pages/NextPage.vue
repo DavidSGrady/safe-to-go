@@ -21,7 +21,13 @@ import DataPage from '@/pages/DataPage.vue'
 // `compact` (/next2): the dock is one row — freshness chip (left), a day
 // dropdown showing the selected day (middle), "now" button (right) — instead
 // of a row of day buttons. Swiping and the end-of-day button work as on /next.
-const props = withDefaults(defineProps<{ compact?: boolean }>(), { compact: false })
+// `tinted` (/next3, with compact): "now" takes the safety colour as its
+// whole pill, refresh loses its dot (it turns amber when the data is old),
+// and refresh + day picker share one quiet filled style.
+const props = withDefaults(defineProps<{ compact?: boolean; tinted?: boolean }>(), {
+  compact: false,
+  tinted: false,
+})
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -325,12 +331,16 @@ const nowInfo = computed(() => {
   const v = Math.round(s.currentLevelCm)
   return { text: `${v > 0 ? '+' : ''}${v}`, rising: s.rising, state: s.state }
 })
+const nowTone = computed(() => {
+  const st = nowInfo.value?.state
+  return st === 'safe' ? 'safe' : st === 'unsafe' ? 'unsafe' : st === 'caution' || st === 'approaching' ? 'caution' : 'unknown'
+})
 </script>
 
 <template>
   <div
     class="shell"
-    :class="{ compact: props.compact }"
+    :class="{ compact: props.compact, tinted: props.tinted }"
     @touchstart.passive="onTouchStart"
     @touchmove="onTouchMove"
     @touchend.passive="onTouchEnd"
@@ -441,8 +451,15 @@ const nowInfo = computed(() => {
         </Transition>
       </div>
       <div class="ctx" :class="{ swapped: props.compact }">
-        <button v-if="nowInfo" type="button" class="now" :aria-label="t('data.jumpToNow')" @click="jumpToNow()">
-          <span class="state-dot" :class="'is-' + nowInfo.state" aria-hidden="true"></span>
+        <button
+          v-if="nowInfo"
+          type="button"
+          class="now"
+          :class="props.tinted ? 'tone-' + nowTone : undefined"
+          :aria-label="t('data.jumpToNow')"
+          @click="jumpToNow()"
+        >
+          <span v-if="!props.tinted" class="state-dot" :class="'is-' + nowInfo.state" aria-hidden="true"></span>
           <span class="now-lbl">{{ t('data.nowLabel') }}</span>
           <span class="mono now-level">{{ nowInfo.text }}</span>
           <span class="now-unit">cm</span>
@@ -481,7 +498,7 @@ const nowInfo = computed(() => {
           :aria-busy="chipBusy"
           @click="onChip()"
         >
-          <span class="fresh-dot" aria-hidden="true"></span>
+          <span v-if="!props.tinted" class="fresh-dot" aria-hidden="true"></span>
           <span class="fresh-age">{{ freshness.short }}</span>
           <svg ref="freshIconEl" class="fresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v4.5h-4.5" /></svg>
           <span class="visually-hidden">{{ t('common.refresh') }}</span>
@@ -1138,5 +1155,54 @@ a.fresh.is-offline {
   .continue:active {
     transform: none;
   }
+}
+/* --- /next3 (tinted) --- */
+/* Refresh: same quiet filled pill as the day picker; amber when old. */
+.shell.tinted .fresh {
+  background: var(--grid);
+  border-color: transparent;
+}
+.shell.tinted .fresh.stale {
+  background: var(--verdict-caution-bg);
+  border-color: var(--verdict-caution-bd);
+  color: var(--verdict-caution-fg);
+}
+.shell.tinted .fresh:active {
+  background: color-mix(in srgb, var(--grid), var(--text-primary) 12%);
+}
+.shell.tinted .fresh.stale:active {
+  background: color-mix(in srgb, var(--verdict-caution-bg), var(--verdict-caution-fg) 14%);
+}
+/* "Now": the whole pill carries the safety colour. */
+.shell.tinted .now {
+  --tone-bg: var(--verdict-unknown-bg);
+  --tone-bd: var(--verdict-unknown-bd);
+  --tone-fg: var(--verdict-unknown-fg);
+  background: var(--tone-bg);
+  box-shadow: inset 0 0 0 1px var(--tone-bd);
+  color: var(--tone-fg);
+}
+.shell.tinted .now.tone-safe {
+  --tone-bg: var(--verdict-safe-bg);
+  --tone-bd: var(--verdict-safe-bd);
+  --tone-fg: var(--verdict-safe-fg);
+}
+.shell.tinted .now.tone-caution {
+  --tone-bg: var(--verdict-caution-bg);
+  --tone-bd: var(--verdict-caution-bd);
+  --tone-fg: var(--verdict-caution-fg);
+}
+.shell.tinted .now.tone-unsafe {
+  --tone-bg: var(--verdict-unsafe-bg);
+  --tone-bd: var(--verdict-unsafe-bd);
+  --tone-fg: var(--verdict-unsafe-fg);
+}
+.shell.tinted .now .now-lbl,
+.shell.tinted .now .now-unit {
+  color: inherit;
+  opacity: 0.8;
+}
+.shell.tinted .now:active {
+  background: color-mix(in srgb, var(--tone-bg), var(--tone-fg) 14%);
 }
 </style>

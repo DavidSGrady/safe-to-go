@@ -31,6 +31,14 @@ const router = createRouter({
       props: { compact: true },
     },
     {
+      // Prototype variant: /next2 with "now" in the safety colour and quieter
+      // refresh + day picker.
+      path: '/next3',
+      name: 'next3',
+      component: () => import('@/pages/NextPage.vue'),
+      props: { compact: true, tinted: true },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/pages/LoginPage.vue'),
