@@ -270,16 +270,31 @@ async function checkWithToast(): Promise<void> {
   else showToast(t('data.checkedNoNew'), 'same')
 }
 
+// The icon turns one full, eased revolution per tap. If the check takes
+// longer it keeps turning, and when it's done it finishes the turn it's on,
+// so it always comes to rest upright instead of snapping back.
 const chipBusy = ref(false)
+const freshIconEl = ref<SVGSVGElement | null>(null)
+const SPIN_MS = 750
 async function onChip(): Promise<void> {
   if (chipBusy.value) return
   chipBusy.value = true
-  const started = Date.now()
+  const spin = reduceMotion
+    ? null
+    : freshIconEl.value?.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], {
+        duration: SPIN_MS,
+        iterations: Infinity,
+        easing: 'cubic-bezier(0.45, 0, 0.25, 1)',
+      })
   try {
     await checkWithToast()
   } finally {
-    // Keep the spin visible long enough to register as feedback.
-    setTimeout(() => (chipBusy.value = false), Math.max(0, 400 - (Date.now() - started)))
+    if (spin) {
+      const elapsed = Number(spin.currentTime ?? 0)
+      spin.effect?.updateTiming({ iterations: Math.max(1, Math.ceil(elapsed / SPIN_MS)) })
+      await spin.finished.catch(() => {})
+    }
+    chipBusy.value = false
   }
 }
 
@@ -322,7 +337,7 @@ const nowInfo = computed(() => {
     @touchcancel.passive="settleBack"
   >
     <div v-if="pullPx > 0 || refreshing" class="ptr" :style="{ height: pullPx + 'px' }" role="status">
-      <span class="ptr-icon" :class="{ spin: refreshing, ready }" aria-hidden="true">⟳</span>
+      <svg class="ptr-icon" :class="{ spin: refreshing, ready }" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v4.5h-4.5" /></svg>
     </div>
 
     <header class="top">
@@ -455,7 +470,7 @@ const nowInfo = computed(() => {
         >
           <span class="fresh-dot" aria-hidden="true"></span>
           <span class="fresh-age">{{ freshness.short }}</span>
-          <span class="fresh-icon" :class="{ spin: chipBusy }" aria-hidden="true">⟳</span>
+          <svg ref="freshIconEl" class="fresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v4.5h-4.5" /></svg>
           <span class="visually-hidden">{{ t('common.refresh') }}</span>
         </button>
       </div>
@@ -485,11 +500,11 @@ const nowInfo = computed(() => {
   max-width: 640px;
   margin: 0 auto;
   /* Room for the dock (now/freshness row + day buttons) so nothing hides under it. */
-  padding: 12px 16px calc(124px + env(safe-area-inset-bottom));
+  padding: 12px 16px calc(120px + env(safe-area-inset-bottom));
   min-height: 100vh;
 }
 .shell.compact {
-  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
 }
 
 
@@ -666,8 +681,22 @@ const nowInfo = computed(() => {
   justify-content: center;
   overflow: hidden;
 }
+/* Drawn arrow (not the ⟳ character, whose glyph isn't centred in its
+   box and so wobbled when rotated): it turns about its own centre. */
+.ptr-icon,
+.fresh-icon {
+  display: block;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 50% 50%;
+}
 .ptr-icon {
-  font-size: 1.2rem;
+  width: 20px;
+  height: 20px;
   color: var(--text-muted);
   transition: transform 0.15s;
 }
@@ -675,8 +704,7 @@ const nowInfo = computed(() => {
   transform: rotate(180deg);
   color: var(--accent);
 }
-.ptr-icon.spin,
-.fresh-icon.spin {
+.ptr-icon.spin {
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin {
@@ -703,7 +731,8 @@ const nowInfo = computed(() => {
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
   padding-top: 2px;
-  padding-bottom: env(safe-area-inset-bottom);
+  /* The home-indicator inset is generous; the dock can sit partly in it. */
+  padding-bottom: max(2px, calc(env(safe-area-inset-bottom) - 16px));
 }
 .ctx,
 .days {
@@ -722,7 +751,7 @@ const nowInfo = computed(() => {
    row alone fills the dock. */
 .ctx.swapped {
   flex-direction: row-reverse;
-  padding: 10px 12px;
+  padding: 8px 12px 6px;
 }
 .ctx.swapped .now,
 .ctx.swapped .fresh {
@@ -848,7 +877,8 @@ const nowInfo = computed(() => {
   font-variant-numeric: tabular-nums;
 }
 .fresh-icon {
-  display: inline-block;
+  width: 14px;
+  height: 14px;
 }
 
 /* --- Refresh toast: floats just above the dock, never moves it --- */
@@ -918,7 +948,7 @@ const nowInfo = computed(() => {
   grid-auto-flow: column;
   grid-auto-columns: minmax(44px, 1fr);
   gap: 4px;
-  padding: 2px 8px 8px;
+  padding: 2px 8px 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
