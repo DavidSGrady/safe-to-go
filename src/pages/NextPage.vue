@@ -341,7 +341,7 @@ const nowInfo = computed(() => {
       }"
       aria-hidden="true"
     >
-      <span class="swipe-arrow">‹</span>{{ prevHint }}
+      <svg class="swipe-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg><span>{{ prevHint }}</span>
     </div>
     <div
       v-if="nextHint"
@@ -353,7 +353,7 @@ const nowInfo = computed(() => {
       }"
       aria-hidden="true"
     >
-      {{ nextHint }}<span class="swipe-arrow">›</span>
+      <span>{{ nextHint }}</span><svg class="swipe-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
     </div>
 
     <nav class="dock" :aria-label="t('next.dockLabel')">
@@ -513,6 +513,7 @@ const nowInfo = computed(() => {
   padding: 10px 14px;
   font-size: 0.95rem;
   font-weight: 700;
+  line-height: 1.2;
   white-space: nowrap;
   color: var(--text-primary);
   background: var(--surface);
@@ -538,8 +539,15 @@ const nowInfo = computed(() => {
   scale: 1.08;
 }
 .swipe-arrow {
-  font-size: 1.3rem;
-  line-height: 1;
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .foot {
@@ -605,16 +613,23 @@ const nowInfo = computed(() => {
 }
 
 /* --- Dock --- */
+/* Same colour as the page background, which is what the browser's own
+   bottom bar takes (and the dark theme-color), so the dock runs into it.
+   Rounded top corners and a soft shadow keep its edge readable over rows. */
 .dock {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border);
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
+  padding-top: 2px;
   padding-bottom: env(safe-area-inset-bottom);
 }
 .ctx,
