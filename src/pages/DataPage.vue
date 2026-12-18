@@ -761,9 +761,12 @@ defineExpose({ jumpToNow })
   flex-wrap: wrap;
 }
 
+/* Design menu on the left, language at the right edge. */
 .top-right {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 

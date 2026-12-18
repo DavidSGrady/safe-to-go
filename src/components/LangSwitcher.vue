@@ -11,7 +11,6 @@ function onChange(event: Event): void {
 
 <template>
   <label class="lang">
-    <span aria-hidden="true">🌐</span>
     <select :value="locale" aria-label="Language" @change="onChange">
       <option v-for="l in SUPPORTED_LOCALES" :key="l.code" :value="l.code">
         {{ l.label }}

@@ -585,11 +585,13 @@ const nowTone = computed(() => {
   /* Never broken over lines; on very narrow screens the badge moves below. */
   white-space: nowrap;
 }
+/* Design menu on the left, language at the right edge. */
 .top-right {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  flex-shrink: 0;
+  align-self: stretch;
 }
 .proto {
   font-size: 0.68rem;
