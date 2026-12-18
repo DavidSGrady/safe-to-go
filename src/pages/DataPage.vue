@@ -761,13 +761,24 @@ defineExpose({ jumpToNow })
   flex-wrap: wrap;
 }
 
-/* Design menu on the left, language at the right edge. */
+/* Phones (row wrapped under the title): Design menu on the left, language
+   at the right edge. Wider screens (row beside the title): both together
+   at the right. */
 .top-right {
   flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+@media (min-width: 560px) {
+  .top {
+    flex-wrap: nowrap;
+  }
+  .top-right {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+  }
 }
 
 .brand {

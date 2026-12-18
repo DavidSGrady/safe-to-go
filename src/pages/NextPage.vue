@@ -553,6 +553,10 @@ const nowTone = computed(() => {
 .shell {
   max-width: 640px;
   margin: 0 auto;
+  /* The rows slide sideways on a day change or swipe. Without clipping, the
+     part pushed past the screen edge widens the page and phones zoom out
+     for a moment. `clip`, not `hidden`, so the sticky axis keeps working. */
+  overflow-x: clip;
   /* Room for the dock (now/freshness row + day buttons) so nothing hides under it. */
   padding: 12px 16px calc(120px + env(safe-area-inset-bottom));
   min-height: 100vh;
@@ -585,13 +589,25 @@ const nowTone = computed(() => {
   /* Never broken over lines; on very narrow screens the badge moves below. */
   white-space: nowrap;
 }
-/* Design menu on the left, language at the right edge. */
+/* Phones: Design menu on the left, language at the right edge, on the line
+   under the title. Wider screens: title left, both menus together right. */
 .top-right {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   align-self: stretch;
+}
+@media (min-width: 560px) {
+  .top {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .top-right {
+    align-self: auto;
+    justify-content: flex-end;
+  }
 }
 .proto {
   font-size: 0.68rem;
