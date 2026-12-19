@@ -658,8 +658,36 @@ test('swipe: a quick short flick does not change day', async () => {
   assert((await selectedDay()) === 'I dag', `day changed to ${await selectedDay()}`)
   // A deliberate swipe of the same speed that does reach the arm distance
   // still switches.
-  await drag(300, 180, 420, { steps: 4 }) // 120 px in ~64 ms
+  await drag(320, 150, 420, { steps: 4 }) // 170 px in ~64 ms
   await waitFor(`document.querySelector('.day-pick select').selectedOptions[0].text === 'I morgen'`, 'fast long swipe to tomorrow')
+})
+
+test('swipe: a long way to the switch point, the label shows progress, dragging back cancels', async () => {
+  await reset('/', { design: 'new' })
+  await waitNudge()
+  const y = 420
+  const hint = () => evaluate(`const h = document.querySelector('.swipe-hint.next'); return {
+    op: parseFloat(h.style.opacity || '0'),
+    fill: parseFloat((h.querySelector('.swipe-fill').style.transform.match(/scaleX\\(([\\d.]+)/) ?? [])[1] ?? 'NaN'),
+    armed: h.classList.contains('armed'),
+  }`)
+  const moveTo = async (x) => { await touch('touchMove', x, y); await sleep(30) }
+  await touch('touchStart', 340, y)
+  for (const x of [330, 315, 300, 285, 270, 255, 240]) await moveTo(x) // 100 px of finger
+  const early = await hint()
+  // 100 − 24 dead zone = 76 of 120: label readable, fill part-way, not armed.
+  assert(early.op === 1, `label not fully shown after 100 px: opacity ${early.op}`)
+  assert(!early.armed, 'armed after only 100 px')
+  assert(early.fill > 0.5 && early.fill < 0.75, `fill ${early.fill}, expected ~0.63`)
+  for (const x of [225, 210, 195, 185]) await moveTo(x) // 155 px
+  const ready = await hint()
+  assert(ready.armed && ready.fill === 1, `not armed after 155 px: ${JSON.stringify(ready)}`)
+  for (const x of [200, 220, 240]) await moveTo(x) // back to 100 px
+  const back = await hint()
+  assert(!back.armed && back.fill < 0.75, `dragging back did not disarm: ${JSON.stringify(back)}`)
+  await touch('touchEnd', 240, y)
+  await sleep(400)
+  assert((await selectedDay()) === 'I dag', `released after dragging back, but day changed to ${await selectedDay()}`)
 })
 
 test('swipe: a diagonal scroll does not move the rows sideways', async () => {

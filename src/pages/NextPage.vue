@@ -161,7 +161,10 @@ watch(dayOffset, () =>
 // sideways travel (nobody scrolls in a perfectly straight line).
 // Only a drag that reaches the arm distance switches, however fast: a quick
 // short flick used to count too and changed the day by accident. ---
-const SWIPE_ARM_PX = 72
+// Travel past the dead zone before letting go switches day: 120 + 24 = 144 px
+// of finger, about 40 % of a phone's width. Long on purpose, so there is
+// room to read the edge label, watch it fill, and drag back to cancel.
+const SWIPE_ARM_PX = 120
 // A drag counts as sideways only when it is clearly sideways: at least this
 // many times further across than up or down. A diagonal thumb scroll stays
 // a scroll.
@@ -182,6 +185,9 @@ const dragAllowed = computed(() => {
 })
 const dragProgress = computed(() => (dragAllowed.value ? Math.min(1, Math.abs(dragX.value) / SWIPE_ARM_PX) : 0))
 const armed = computed(() => dragProgress.value >= 1)
+// The edge label is fully in view by a third of the way, so it can be read
+// well before letting go would do anything; its fill then shows how close.
+const hintIn = computed(() => Math.min(1, dragProgress.value * 3))
 // The rows move with the finger, damped; much more damped where there's no day.
 const shownX = computed(() => dragX.value * (dragAllowed.value || dragX.value === 0 ? 0.55 : 0.15))
 
@@ -259,7 +265,7 @@ let nudged = false
 function nudge(): void {
   if (nudged || reduceMotion || dayOffset.value >= DAY_MAX) return
   nudged = true
-  const peak = -SWIPE_ARM_PX * 0.7
+  const peak = -SWIPE_ARM_PX * 0.45 // label in view, fill under half: a hint, not a near-switch
   const t0 = performance.now()
   const step = (t: number) => {
     if (tracking) return void (dragX.value = 0) // the user got there first
@@ -477,11 +483,12 @@ const iosSafari =
       class="swipe-hint prev"
       :class="{ armed: armed && dragDir === -1 }"
       :style="{
-        opacity: dragDir === -1 ? dragProgress : 0,
-        transform: `translate(${(dragDir === -1 ? dragProgress - 1 : -1) * 40}px, -50%)`,
+        opacity: dragDir === -1 ? hintIn : 0,
+        transform: `translate(${(dragDir === -1 ? hintIn - 1 : -1) * 40}px, -50%)`,
       }"
       aria-hidden="true"
     >
+      <span class="swipe-fill" :style="{ transform: `scaleX(${dragDir === -1 ? dragProgress : 0})` }"></span>
       <svg class="swipe-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg><span>{{ prevHint }}</span>
     </div>
     <div
@@ -489,11 +496,12 @@ const iosSafari =
       class="swipe-hint next"
       :class="{ armed: armed && dragDir === 1 }"
       :style="{
-        opacity: dragDir === 1 ? dragProgress : 0,
-        transform: `translate(${(dragDir === 1 ? 1 - dragProgress : 1) * 40}px, -50%)`,
+        opacity: dragDir === 1 ? hintIn : 0,
+        transform: `translate(${(dragDir === 1 ? 1 - hintIn : 1) * 40}px, -50%)`,
       }"
       aria-hidden="true"
     >
+      <span class="swipe-fill" :style="{ transform: `scaleX(${dragDir === 1 ? dragProgress : 0})` }"></span>
       <span>{{ nextHint }}</span><svg class="swipe-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
     </div>
 
@@ -726,6 +734,8 @@ const iosSafari =
   border-radius: 999px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
   pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
   transition:
     background-color 0.12s,
     color 0.12s,
@@ -736,6 +746,22 @@ const iosSafari =
 }
 .swipe-hint.next {
   right: 10px;
+}
+/* Fills from the side you're dragging towards as the drag nears the switch
+   point; drag back and it empties again. */
+.swipe-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  opacity: 0.2;
+  transform-origin: right center;
+}
+.swipe-hint.prev .swipe-fill {
+  transform-origin: left center;
+}
+.swipe-hint.armed .swipe-fill {
+  opacity: 0;
 }
 .swipe-hint.armed {
   background: var(--accent);
