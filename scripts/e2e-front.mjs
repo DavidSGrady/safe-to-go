@@ -537,16 +537,6 @@ test('dock: pills drawn 40 px, tap area 44 px', async () => {
   assert(near(sel.height - 2 * pill, 40, 0.5), `day picker pill drawn ${sel.height - 2 * pill}px`)
 })
 
-test('dock: little space below the buttons (Safari adds its own)', async () => {
-  await reset('/', { design: 'new' })
-  const d = await rect('.dock')
-  const n = await rect('.ctx .now')
-  const above = n.top - d.top
-  const below = d.bottom - n.bottom
-  assert(below <= 5, `space below buttons ${below}px`)
-  assert(above >= 9 && above <= 13, `space above buttons ${above}px`)
-})
-
 test('dock: text in it cannot be selected', async () => {
   await reset('/', { design: 'new' })
   const us = await evaluate(`const c = getComputedStyle(document.querySelector('.dock')); return c.userSelect || c.webkitUserSelect`)
@@ -856,38 +846,63 @@ test('press feedback: button shrinks while pressed, springs back', async () => {
   assert(near(scale(released), 1, 0.01), `not back after release: ${released}`)
 })
 
-test('home-screen app: dock buttons clear the home indicator; in Safari unchanged', async () => {
-  // Emulates an iPhone with a 34 px home-indicator inset. In the browser the
-  // dock keeps no bottom padding (Safari's own strip sits below it); as a
-  // home-screen app there is no strip, so the dock must lift the buttons.
-  const gapBelow = async () => {
+test('dock bottom padding: none in Safari, even elsewhere, clear of the indicator at home', async () => {
+  // Emulates an iPhone with a 34 px home-indicator inset, in different
+  // browsers. Safari puts a strip of the page's colour under the page, so the
+  // dock has no bottom padding there. Other browsers put their own toolbar
+  // there: the space under the buttons must match the space above. As a
+  // home-screen app there is no strip, so the dock must clear the indicator.
+  const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)'
+  const UA = {
+    safari: `${IOS} Version/18.5 Mobile/15E148 Safari/604.1`,
+    ipadSafari: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15',
+    chrome: `${IOS} CriOS/138.0.7204.156 Mobile/15E148 Safari/604.1`,
+    firefox: `${IOS} FxiOS/140.0 Mobile/15E148 Safari/605.1.15`,
+    edge: `${IOS} Version/18.0 EdgiOS/138.0.3351.83 Mobile/15E148 Safari/605.1.15`,
+    homeScreen: `${IOS} Mobile/15E148`,
+  }
+  const { userAgent: original } = await cdp.send('Browser.getVersion')
+  const measure = async (ua, inset = 0) => {
+    await cdp.send('Emulation.setUserAgentOverride', { userAgent: ua })
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: inset } })
     await reset('/', { design: 'new' })
     const dock = await rect('.dock')
     const now = await rect('.ctx .now')
     const pad = await evaluate(`return getComputedStyle(document.querySelector('.dock')).paddingBottom`)
-    return { gap: dock.bottom - now.bottom, pad, atEdge: near(dock.bottom, 812, 1) }
+    return { above: now.top - dock.top, below: dock.bottom - now.bottom, pad, atEdge: near(dock.bottom, 812, 1) }
   }
   let script = null
-  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } })
   try {
-    const browser = await gapBelow()
-    assert(browser.atEdge, 'dock not at the bottom edge')
-    assert(browser.pad === '0px', `Safari: dock padding ${browser.pad}, expected 0px`)
+    for (const name of ['safari', 'ipadSafari']) {
+      const m = await measure(UA[name], 34)
+      assert(m.atEdge, `${name}: dock not at the bottom edge`)
+      assert(m.pad === '0px', `${name}: dock padding ${m.pad}, expected 0px`)
+      assert(m.below <= 5, `${name}: ${m.below}px below the buttons`)
+      assert(m.above >= 9 && m.above <= 13, `${name}: ${m.above}px above the buttons`)
+    }
+    for (const name of ['chrome', 'firefox', 'edge']) {
+      const m = await measure(UA[name])
+      assert(m.pad === '6px', `${name}: dock padding ${m.pad}, expected 6px`)
+      assert(near(m.above, m.below, 1), `${name}: ${m.above}px above the buttons, ${m.below}px below`)
+    }
     // Chrome can't emulate `display-mode: standalone`, so set the iPhone's own
     // home-screen flag before the page's scripts run.
     const { identifier } = await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true })`,
     })
     script = identifier
-    const app = await gapBelow()
-    assert(await evaluate(`return navigator.standalone === true`), 'home-screen flag not set')
-    assert(app.pad === '26px', `home-screen: dock padding ${app.pad}, expected 26px (34 inset − 8)`)
-    // The indicator sits in the bottom ~13 px; the 44 px tap area reaches 2 px
-    // below the drawn button, so the button must end well above it.
-    assert(app.gap >= 26, `home-screen: only ${app.gap}px under the buttons`)
+    for (const name of ['homeScreen', 'safari']) {
+      const app = await measure(UA[name], 34)
+      assert(await evaluate(`return navigator.standalone === true`), 'home-screen flag not set')
+      assert(app.pad === '26px', `home-screen (${name} UA): dock padding ${app.pad}, expected 26px (34 inset − 8)`)
+      // The indicator sits in the bottom ~13 px; the 44 px tap area reaches
+      // 2 px below the drawn button, so the button must end well above it.
+      assert(app.below >= 26, `home-screen: only ${app.below}px under the buttons`)
+    }
   } finally {
     if (script) await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: script })
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: {} })
+    await cdp.send('Emulation.setUserAgentOverride', { userAgent: original })
   }
 })
 

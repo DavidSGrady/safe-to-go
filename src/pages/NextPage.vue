@@ -367,12 +367,23 @@ const nowTone = computed(() => verdictTone(nowInfo.value?.state))
 const homeScreen =
   (navigator as Navigator & { standalone?: boolean }).standalone === true ||
   window.matchMedia('(display-mode: standalone)').matches
+// Safari on iPhone/iPad, in a browser tab. Only Safari puts a strip of the
+// page's own colour under the page, which reads as the dock's bottom padding.
+// Chrome, Firefox and Edge on iOS use the same engine and a "Safari" token,
+// but no "Version/" (Edge has one, so it is excluded by name), and put their
+// own toolbar there instead. iPadOS reports a Mac, so check touch too.
+const ua = navigator.userAgent
+const iosSafari =
+  !homeScreen &&
+  (/iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) &&
+  /Version\/[\d.]+.*Safari\//.test(ua) &&
+  !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua)
 </script>
 
 <template>
   <div
     class="shell"
-    :class="{ compact: props.compact, tinted: props.tinted, 'home-screen': homeScreen }"
+    :class="{ compact: props.compact, tinted: props.tinted, 'home-screen': homeScreen, 'ios-safari': iosSafari }"
     @touchstart.passive="onTouchStart"
     @touchmove="onTouchMove"
     @touchend.passive="onTouchEnd"
@@ -859,10 +870,19 @@ const homeScreen =
   flex-direction: row-reverse;
   padding: 6px 12px 2px;
 }
-/* Almost no space under the buttons: Safari puts its own strip below the
-   page, which already reads as the bottom padding. Equal padding here made
-   the space below look bigger than above. */
+/* Bottom padding depends on what sits under the page:
+   - Safari (iOS, in a tab): its own strip in the page's colour, which already
+     reads as padding. Equal padding here made the space below look bigger
+     than above, so none.
+   - Any other browser (Chrome/Firefox on iOS, Android, desktop): their own
+     toolbar or the window edge, often with rounded corners. Pad the same as
+     above the buttons (2 px dock + 6 px row on top, 6 px + 2 px row below),
+     plus the inset if the toolbar hides on scroll.
+   - Home-screen app: the home indicator, below. */
 .shell.compact .dock {
+  padding-bottom: max(6px, calc(env(safe-area-inset-bottom) - 8px));
+}
+.shell.compact.ios-safari .dock {
   padding-bottom: 0;
 }
 /* Home-screen app (iPhone "Add to Home Screen"): there is no Safari strip, so
