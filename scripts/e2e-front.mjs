@@ -689,6 +689,50 @@ test('swipe: a diagonal scroll does not move the rows sideways', async () => {
   assert((await selectedDay()) === 'I dag', `day changed to ${await selectedDay()}`)
 })
 
+test('swipe: a scroll that drifts sideways at first does not start a swipe', async () => {
+  // A real thumb scroll: the first ~20 px go mostly sideways, then it heads
+  // down. The old 10 px decision locked that as a swipe.
+  await reset('/', { design: 'new' })
+  await waitNudge()
+  const path = [[-8, -3], [-14, -5], [-20, -7], [-23, -16], [-26, -40], [-28, -80], [-30, -130], [-32, -180]]
+  // Count touchmoves the page cancels (a cancelled one stops the browser's
+  // scroll). Measuring scrollY doesn't work here: desktop Chrome rails a
+  // touch scroll to its first direction, which this path starts sideways.
+  await evaluate(`window.__blocked = 0; window.addEventListener('touchmove', (e) => { if (e.defaultPrevented) window.__blocked++ })`)
+  await touch('touchStart', 300, 600)
+  const moved = []
+  for (const [dx, dy] of path) {
+    await touch('touchMove', 300 + dx, 600 + dy)
+    await sleep(16)
+    moved.push(await evaluate(`return document.querySelector('.views').style.transform`))
+  }
+  await touch('touchEnd', 268, 420)
+  await sleep(400)
+  assert(moved.every((t) => !t), `rows moved sideways: ${moved.filter(Boolean)[0]}`)
+  assert((await selectedDay()) === 'I dag', `day changed to ${await selectedDay()}`)
+  const blocked = await evaluate(`return window.__blocked`)
+  assert(blocked === 0, `the page blocked the scroll on ${blocked} touchmoves`)
+})
+
+test('swipe: the rows stay put inside the dead zone, then follow without a jump', async () => {
+  await reset('/', { design: 'new' })
+  await waitNudge()
+  await touch('touchStart', 300, 420)
+  const xs = []
+  for (const dx of [8, 16, 22, 30, 40]) {
+    await touch('touchMove', 300 - dx, 420)
+    await sleep(16)
+    xs.push(await evaluate(`return document.querySelector('.views').style.transform`))
+  }
+  await touch('touchEnd', 260, 420)
+  await sleep(400)
+  assert(xs.slice(0, 3).every((t) => !t), `rows moved inside the dead zone: ${xs.slice(0, 3)}`)
+  const px = (t) => Math.abs(parseFloat((t.match(/translateX\((-?[\d.]+)px/) ?? [])[1] ?? 'NaN'))
+  // 30 px of finger travel = 6 px past the dead zone; damped, so a few px.
+  assert(px(xs[3]) > 0 && px(xs[3]) < 8, `rows jumped when the swipe started: ${xs[3]}`)
+  assert((await selectedDay()) === 'I dag', `day changed to ${await selectedDay()}`)
+})
+
 test('swipe: vertical scrolling does not change day', async () => {
   await reset('/', { design: 'new' })
   await waitNudge()

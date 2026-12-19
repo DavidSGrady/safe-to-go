@@ -156,7 +156,9 @@ watch(dayOffset, () =>
 // finger, and a label at the screen edge names the day you'd land on; it
 // fills in once letting go will switch. Past the first/last day the rows
 // only stretch a little (rubber band) and no label shows. Vertical
-// scrolling and taps are left alone: the direction locks after ~10 px.
+// scrolling and taps are left alone: any real up/down movement locks the
+// gesture to scrolling, and a swipe starts only after a dead zone of clearly
+// sideways travel (nobody scrolls in a perfectly straight line).
 // Only a drag that reaches the arm distance switches, however fast: a quick
 // short flick used to count too and changed the day by accident. ---
 const SWIPE_ARM_PX = 72
@@ -164,6 +166,12 @@ const SWIPE_ARM_PX = 72
 // many times further across than up or down. A diagonal thumb scroll stays
 // a scroll.
 const SIDEWAYS_RATIO = 2
+// Sideways travel before a swipe starts. The rows don't move inside it, and
+// they start from 0 once past it, so nothing jumps.
+const SWIPE_DEAD_PX = 24
+// Up/down travel that makes the gesture a scroll, unless it is already
+// clearly sideways.
+const SCROLL_LOCK_PX = 10
 const dragX = ref(0) // finger travel; + = towards the previous day
 const dragging = ref(false)
 
@@ -214,15 +222,19 @@ function onTouchMove(e: TouchEvent): void {
   if (!tracking || e.touches.length !== 1) return
   const dx = e.touches[0].clientX - sx
   const dy = e.touches[0].clientY - sy
+  const ax = Math.abs(dx)
+  const ay = Math.abs(dy)
   if (lock === null) {
-    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return
-    lock = Math.abs(dx) >= Math.abs(dy) * SIDEWAYS_RATIO ? 'x' : 'y'
+    const sideways = ax >= ay * SIDEWAYS_RATIO
+    if (ay >= SCROLL_LOCK_PX && !sideways) lock = 'y'
+    else if (ax >= SWIPE_DEAD_PX && sideways) lock = 'x'
+    else return // still inside the dead zone: undecided
     if (lock === 'y') return
   }
   if (lock !== 'x') return
   if (e.cancelable) e.preventDefault() // no vertical scroll while dragging sideways
   dragging.value = true
-  dragX.value = dx
+  dragX.value = Math.sign(dx) * Math.max(0, ax - SWIPE_DEAD_PX)
   if (armed.value && !wasArmed) navigator.vibrate?.(8)
   wasArmed = armed.value
 }
