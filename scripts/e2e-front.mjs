@@ -781,6 +781,41 @@ test('press feedback: button shrinks while pressed, springs back', async () => {
   assert(near(scale(released), 1, 0.01), `not back after release: ${released}`)
 })
 
+test('home-screen app: dock buttons clear the home indicator; in Safari unchanged', async () => {
+  // Emulates an iPhone with a 34 px home-indicator inset. In the browser the
+  // dock keeps no bottom padding (Safari's own strip sits below it); as a
+  // home-screen app there is no strip, so the dock must lift the buttons.
+  const gapBelow = async () => {
+    await reset('/', { design: 'new' })
+    const dock = await rect('.dock')
+    const now = await rect('.ctx .now')
+    const pad = await evaluate(`return getComputedStyle(document.querySelector('.dock')).paddingBottom`)
+    return { gap: dock.bottom - now.bottom, pad, atEdge: near(dock.bottom, 812, 1) }
+  }
+  let script = null
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } })
+  try {
+    const browser = await gapBelow()
+    assert(browser.atEdge, 'dock not at the bottom edge')
+    assert(browser.pad === '0px', `Safari: dock padding ${browser.pad}, expected 0px`)
+    // Chrome can't emulate `display-mode: standalone`, so set the iPhone's own
+    // home-screen flag before the page's scripts run.
+    const { identifier } = await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true })`,
+    })
+    script = identifier
+    const app = await gapBelow()
+    assert(await evaluate(`return navigator.standalone === true`), 'home-screen flag not set')
+    assert(app.pad === '26px', `home-screen: dock padding ${app.pad}, expected 26px (34 inset − 8)`)
+    // The indicator sits in the bottom ~13 px; the 44 px tap area reaches 2 px
+    // below the drawn button, so the button must end well above it.
+    assert(app.gap >= 26, `home-screen: only ${app.gap}px under the buttons`)
+  } finally {
+    if (script) await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: script })
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: {} })
+  }
+})
+
 // ---- Offline test mode ----
 
 test('offline test: labelled, and tapping the chip exits it', async () => {

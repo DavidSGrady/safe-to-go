@@ -347,12 +347,19 @@ const nowInfo = computed(() => {
   return { text: `${v > 0 ? '+' : ''}${v}`, rising: s.rising, state: s.state }
 })
 const nowTone = computed(() => verdictTone(nowInfo.value?.state))
+
+// Opened from the home screen ("Add to Home Screen"), not in the browser.
+// `navigator.standalone` is the iPhone's own flag; the media query covers
+// Android and desktop installs. Read once: it can't change while open.
+const homeScreen =
+  (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+  window.matchMedia('(display-mode: standalone)').matches
 </script>
 
 <template>
   <div
     class="shell"
-    :class="{ compact: props.compact, tinted: props.tinted }"
+    :class="{ compact: props.compact, tinted: props.tinted, 'home-screen': homeScreen }"
     @touchstart.passive="onTouchStart"
     @touchmove="onTouchMove"
     @touchend.passive="onTouchEnd"
@@ -844,6 +851,13 @@ const nowTone = computed(() => verdictTone(nowInfo.value?.state))
    the space below look bigger than above. */
 .shell.compact .dock {
   padding-bottom: 0;
+}
+/* Home-screen app (iPhone "Add to Home Screen"): there is no Safari strip, so
+   the dock reaches the screen edge and the buttons would sit on the home
+   indicator. Clear it there. The inset (34 px on Face ID iPhones) is more than
+   the indicator needs; 8 px of it can sit behind the buttons. */
+.shell.compact.home-screen .dock {
+  padding-bottom: max(8px, calc(env(safe-area-inset-bottom) - 8px));
 }
 .ctx.swapped .now {
   padding: 4px 12px;
