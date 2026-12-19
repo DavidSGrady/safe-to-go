@@ -658,6 +658,37 @@ test('swipe: a short slow drag springs back without changing day', async () => {
   assert(!t, `rows left displaced: ${t}`)
 })
 
+test('swipe: a quick short flick does not change day', async () => {
+  // The accident a user hit: a fast ~50 px slide. It never reaches the arm
+  // distance, so it must spring back however fast it is.
+  await reset('/', { design: 'new' })
+  await waitNudge()
+  await drag(300, 245, 420, { steps: 4 }) // 55 px in ~64 ms
+  await sleep(400)
+  assert((await selectedDay()) === 'I dag', `day changed to ${await selectedDay()}`)
+  // A deliberate swipe of the same speed that does reach the arm distance
+  // still switches.
+  await drag(300, 180, 420, { steps: 4 }) // 120 px in ~64 ms
+  await waitFor(`document.querySelector('.day-pick select').selectedOptions[0].text === 'I morgen'`, 'fast long swipe to tomorrow')
+})
+
+test('swipe: a diagonal scroll does not move the rows sideways', async () => {
+  // 3 px across for every 2 px down: more sideways than not, but not
+  // clearly sideways, so it must stay a scroll.
+  await reset('/', { design: 'new' })
+  await waitNudge()
+  await touch('touchStart', 320, 600)
+  for (let i = 1; i <= 12; i++) {
+    await touch('touchMove', 320 - i * 12, 600 - i * 8)
+    await sleep(16)
+  }
+  const t = await evaluate(`return document.querySelector('.views').style.transform`)
+  await touch('touchEnd', 176, 504)
+  await sleep(400)
+  assert(!t, `rows moved sideways during a diagonal scroll: ${t}`)
+  assert((await selectedDay()) === 'I dag', `day changed to ${await selectedDay()}`)
+})
+
 test('swipe: vertical scrolling does not change day', async () => {
   await reset('/', { design: 'new' })
   await waitNudge()

@@ -156,8 +156,14 @@ watch(dayOffset, () =>
 // finger, and a label at the screen edge names the day you'd land on; it
 // fills in once letting go will switch. Past the first/last day the rows
 // only stretch a little (rubber band) and no label shows. Vertical
-// scrolling and taps are left alone: the direction locks after ~10 px. ---
+// scrolling and taps are left alone: the direction locks after ~10 px.
+// Only a drag that reaches the arm distance switches, however fast: a quick
+// short flick used to count too and changed the day by accident. ---
 const SWIPE_ARM_PX = 72
+// A drag counts as sideways only when it is clearly sideways: at least this
+// many times further across than up or down. A diagonal thumb scroll stays
+// a scroll.
+const SIDEWAYS_RATIO = 2
 const dragX = ref(0) // finger travel; + = towards the previous day
 const dragging = ref(false)
 
@@ -180,7 +186,6 @@ const nextHint = computed(() => hintFor(1))
 
 let sx = 0
 let sy = 0
-let st = 0
 let tracking = false
 let lock: 'x' | 'y' | null = null
 let wasArmed = false
@@ -204,7 +209,6 @@ function onTouchStart(e: TouchEvent): void {
   wasArmed = false
   sx = e.touches[0].clientX
   sy = e.touches[0].clientY
-  st = Date.now()
 }
 function onTouchMove(e: TouchEvent): void {
   if (!tracking || e.touches.length !== 1) return
@@ -212,7 +216,7 @@ function onTouchMove(e: TouchEvent): void {
   const dy = e.touches[0].clientY - sy
   if (lock === null) {
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return
-    lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'
+    lock = Math.abs(dx) >= Math.abs(dy) * SIDEWAYS_RATIO ? 'x' : 'y'
     if (lock === 'y') return
   }
   if (lock !== 'x') return
@@ -222,14 +226,11 @@ function onTouchMove(e: TouchEvent): void {
   if (armed.value && !wasArmed) navigator.vibrate?.(8)
   wasArmed = armed.value
 }
-function onTouchEnd(e: TouchEvent): void {
+function onTouchEnd(): void {
   if (!tracking) return
   tracking = false
   if (lock !== 'x') return
-  const dx = e.changedTouches[0].clientX - sx
-  // A quick flick counts too, even if it didn't reach the arm distance.
-  const flick = Date.now() - st < 250 && Math.abs(dx) > 40
-  if (dragAllowed.value && (armed.value || flick)) {
+  if (dragAllowed.value && armed.value) {
     const dir = dragDir.value
     dragging.value = false
     dragX.value = 0
