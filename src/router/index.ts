@@ -19,27 +19,35 @@ const router = createRouter({
       name: 'status',
       component: () => import('@/pages/HomePage.vue'),
     },
-    {
-      // Prototype: day view with the controls in a bottom dock (day buttons).
-      path: '/next',
-      name: 'next',
-      component: () => import('@/pages/NextPage.vue'),
-    },
-    {
-      // Prototype variant: same, but the dock holds only refresh + "now".
-      path: '/next2',
-      name: 'next2',
-      component: () => import('@/pages/NextPage.vue'),
-      props: { compact: true },
-    },
-    {
-      // Prototype variant: /next2 with "now" in the safety colour and quieter
-      // refresh + day picker.
-      path: '/next3',
-      name: 'next3',
-      component: () => import('@/pages/NextPage.vue'),
-      props: { compact: true, tinted: true },
-    },
+    // Prototype pages: only in `npm run dev`, never on the live site (there the
+    // catch-all below sends them to `/`). Visitors reach the new design through
+    // the Design menu instead. They stay locally for comparing variants and for
+    // the offline test (`/next3?offline=1`), which the e2e suite uses.
+    ...(import.meta.env.DEV
+      ? [
+          {
+            // Day view with the controls in a bottom dock (day buttons).
+            path: '/next',
+            name: 'next',
+            component: () => import('@/pages/NextPage.vue'),
+          },
+          {
+            // Same, but the dock holds only refresh + "now".
+            path: '/next2',
+            name: 'next2',
+            component: () => import('@/pages/NextPage.vue'),
+            props: { compact: true },
+          },
+          {
+            // /next2 with "now" in the safety colour and quieter refresh +
+            // day picker: the design offered in the Design menu.
+            path: '/next3',
+            name: 'next3',
+            component: () => import('@/pages/NextPage.vue'),
+            props: { compact: true, tinted: true },
+          },
+        ]
+      : []),
     {
       path: '/login',
       name: 'login',
