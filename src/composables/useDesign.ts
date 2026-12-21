@@ -26,6 +26,8 @@ const design = ref<Design>(read())
 export function useDesign() {
   function setDesign(d: Design): void {
     design.value = d
+    // Pads the static FAQ below #app clear of the new design's bottom dock.
+    document.documentElement.classList.toggle('design-new', d === 'new')
     try {
       localStorage.setItem(KEY, d)
     } catch {

@@ -36,7 +36,7 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <title>Kan man køre til Mandø nu? Vandstand på Låningsvejen</title>
+    <title>Kan man køre til Mandø nu? Tidevand og vandstand</title>
 
     <!-- Link previews (Messenger/Facebook is the main sharing channel here).
          og:image is the 512px square app icon, so previews render a small
@@ -54,7 +54,7 @@
     <meta property="og:image:type" content="image/png" />
     <meta
       property="og:title"
-      content="Kan man køre til Mandø nu? Vandstand på Låningsvejen"
+      content="Kan man køre til Mandø nu? Tidevand og vandstand"
     />
     <meta
       property="og:description"
@@ -63,7 +63,7 @@
     <meta name="twitter:card" content="summary" />
     <meta
       name="twitter:title"
-      content="Kan man køre til Mandø nu? Vandstand på Låningsvejen"
+      content="Kan man køre til Mandø nu? Tidevand og vandstand"
     />
     <meta
       name="twitter:description"
@@ -73,9 +73,50 @@
       name="twitter:image"
       content="https://www.xn--krtilmand-l8ai.dk/icon-512.png"
     />
+    <!-- Crawlable FAQ (seo/plugin.ts): structured data, same text as #seo-info. -->
+    <!--seo-jsonld-->
+    <!-- Before first paint: hide the static FAQ off the public front page
+         (kiosk, admin, login, parked /status) and pad it clear of the new
+         design's bottom dock. The router keeps the first class in sync on
+         SPA navigation, useDesign the second. -->
+    <script>
+      (function () {
+        var c = document.documentElement.classList
+        var p = location.pathname
+        if (p !== '/' && p !== '/data') c.add('seo-hide')
+        try {
+          if (localStorage.getItem('design') === 'new') c.add('design-new')
+        } catch (e) {}
+      })()
+    </script>
+    <style>
+      /* Reserve a viewport so the static FAQ below #app can never show
+         above the fold before the app mounts. */
+      #app { min-height: 100vh; }
+      .seo-hide #seo-info { display: none; }
+      #seo-info {
+        box-sizing: border-box;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 8px 16px 32px;
+        font-family: 'IBM Plex Sans', system-ui, sans-serif;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--text-secondary, #4c5c56);
+        border-top: 1px solid var(--border, #e2e6e1);
+      }
+      .design-new #seo-info {
+        padding-bottom: calc(124px + env(safe-area-inset-bottom));
+      }
+      #seo-info h2 { font-size: 16px; margin: 20px 0 6px; color: var(--text-primary, inherit); }
+      #seo-info h3 { font-size: 14px; margin: 14px 0 2px; color: var(--text-primary, inherit); }
+      #seo-info p { margin: 0 0 8px; }
+    </style>
   </head>
   <body>
     <div id="app"></div>
+    <!-- Static, crawlable intro + FAQ (seo/plugin.ts, from seo/about.da.json). -->
+    <!--seo-section-->
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -83,6 +83,8 @@ router.beforeEach(async (to) => {
 // navigates. recordPageview() no-ops outside production and in demo mode, and
 // only counts the routes in its whitelist.
 router.afterEach((to, from) => {
+  // The static FAQ below #app (index.html) belongs to the public front page only.
+  document.documentElement.classList.toggle('seo-hide', to.name !== 'home')
   // Compare `path`, not `fullPath`, so a query-only change is not a second
   // pageview. `from === START_LOCATION` is the first load, which does count.
   if (from !== START_LOCATION && to.path === from.path) return
