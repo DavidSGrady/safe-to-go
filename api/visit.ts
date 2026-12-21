@@ -51,7 +51,13 @@ const RPC_TIMEOUT_MS = 2000
  * referrer breakdown stays readable and its row cap is never the binding limit.
  * Matched against the hostname with any leading "www." stripped.
  */
+// Order matters: first match wins. AI assistants on a search engine's domain
+// (gemini.google.com) come BEFORE that engine, so AI referrals are not counted
+// as organic search: the SEO KPIs report the two channels separately. Copilot
+// inside bing.com cannot be told apart from Bing search and stays 'bing'.
 const REFERRER_BUCKETS: Array<[RegExp, string]> = [
+  [/(^|\.)gemini\.google\.com$|(^|\.)bard\.google\.com$/, 'gemini'],
+  [/(^|\.)copilot\.microsoft\.com$/, 'copilot'],
   [/(^|\.)google\./, 'google'],
   [/(^|\.)bing\./, 'bing'],
   [/(^|\.)duckduckgo\./, 'duckduckgo'],
@@ -63,6 +69,7 @@ const REFERRER_BUCKETS: Array<[RegExp, string]> = [
   [/(^|\.)(chatgpt\.com|chat\.openai\.com)$/, 'chatgpt'],
   [/(^|\.)claude\.ai$/, 'claude'],
   [/(^|\.)perplexity\./, 'perplexity'],
+  [/(^|\.)you\.com$/, 'you'],
   [/(^|\.)t\.co$|(^|\.)x\.com$|(^|\.)twitter\./, 'twitter'],
   [/(^|\.)linkedin\./, 'linkedin'],
   [/(^|\.)reddit\./, 'reddit'],
