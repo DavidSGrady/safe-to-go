@@ -180,6 +180,7 @@
     "legendCaution": "too late to set out",
     "legendFlooded": "above the limit",
     "lastSafeStart": "Calculated last departure",
+    "opensAt": "Passable from",
     "estimateNote": "An estimate — use your own judgement",
     "caution": {
       "title": "Do not start crossing",

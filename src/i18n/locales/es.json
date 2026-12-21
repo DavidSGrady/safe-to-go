@@ -170,6 +170,7 @@
     "legendCaution": "demasiado tarde para salir",
     "legendFlooded": "por encima del límite",
     "lastSafeStart": "Última salida calculada",
+    "opensAt": "Transitable desde",
     "estimateNote": "Una estimación — use su propio criterio",
     "caution": {
       "title": "No salgas ahora",

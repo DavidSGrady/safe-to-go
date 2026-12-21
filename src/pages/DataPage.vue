@@ -287,6 +287,22 @@ const deadlineByRowT = computed<Map<number, string>>(() => {
   return map
 })
 
+// "Passable from": the moment a window opens (e.g. after high water),
+// marked like the last departure. Placed above the first row at or after
+// the opening, i.e. the first green row. A window already open at midnight
+// opened the day before, so it gets no marker here.
+const opensBeforeRowT = computed<Map<number, string>>(() => {
+  const map = new Map<number, string>()
+  const rs = rows.value
+  if (rs.length === 0) return map
+  for (const w of dayWindows.value) {
+    if (w.deadline <= w.start || w.start <= rs[0].t) continue
+    const row = rs.find((r) => r.t >= w.start)
+    if (row) map.set(row.t, fmtTime(w.start, locale.value))
+  }
+  return map
+})
+
 // Amber-row explainer: tapping an amber bar says *why* starting a crossing
 // is unsafe at that time (same popover pattern as the Δ chips).
 const cautionOpenT = ref<number | null>(null)
@@ -669,6 +685,18 @@ defineExpose({ jumpToNow, scrollToTime })
 
       <ol v-if="rows.length > 0" class="rows" :aria-label="t('data.title')">
         <template v-for="r in rows" :key="r.t">
+          <li v-if="opensBeforeRowT.has(r.t)" class="deadline-row opens-row" role="note">
+            <span class="deadline-body">
+              <span class="deadline-main">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2 6h7.5M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                {{ t('data.opensAt') }}
+                <span class="deadline-time mono">{{ opensBeforeRowT.get(r.t) }}</span>
+              </span>
+              <span class="deadline-note">{{ t('data.estimateNote') }}</span>
+            </span>
+          </li>
           <li
             class="row"
             :class="{ 'is-now': r.t === nowRowT, hour: r.time.endsWith('00'), flash: r.t === flashT }"
@@ -1398,6 +1426,16 @@ defineExpose({ jumpToNow, scrollToTime })
   border-radius: 999px;
   padding: 0 8px;
   font-size: 11.5px;
+}
+/* The window opens: same line as the last departure, in the safe colour. */
+.opens-row {
+  color: var(--verdict-safe-accent);
+  background: color-mix(in srgb, var(--verdict-safe-accent) 10%, transparent);
+}
+.opens-row::before,
+.opens-row::after,
+.opens-row .deadline-time {
+  background: var(--verdict-safe-accent);
 }
 
 /* Where measurements hand over to forecast. */

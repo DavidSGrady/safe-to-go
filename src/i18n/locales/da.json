@@ -180,6 +180,7 @@
     "legendCaution": "for sent at køre ud",
     "legendFlooded": "over grænsen",
     "lastSafeStart": "Beregnet sidste afgang",
+    "opensAt": "Kan køres fra",
     "estimateNote": "Estimat — brug egen dømmekraft",
     "caution": {
       "title": "Kør ikke ud nu",
