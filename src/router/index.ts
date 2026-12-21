@@ -48,6 +48,27 @@ const router = createRouter({
           },
         ]
       : []),
+    // Proposals for returning visitors, live so they can be tried on a real
+    // phone. Linked from nowhere, kept out of search by an X-Robots-Tag header
+    // (vercel.json), not counted as visits.
+    {
+      // The answer now + the week as a timetable.
+      path: '/next-v2',
+      name: 'next-v2',
+      component: () => import('@/pages/NextV2Page.vue'),
+    },
+    {
+      // The tide as a timeline you drag.
+      path: '/next-v3',
+      name: 'next-v3',
+      component: () => import('@/pages/NextV3Page.vue'),
+    },
+    {
+      // Your own trip, remembered and checked against the newest forecast.
+      path: '/next-v4',
+      name: 'next-v4',
+      component: () => import('@/pages/NextV4Page.vue'),
+    },
     {
       path: '/login',
       name: 'login',
