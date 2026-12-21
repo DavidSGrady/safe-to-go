@@ -1,0 +1,58 @@
+/* Colours for the /next-v* proposals: the site's own three verdict hues, taken
+   to full strength so a whole field can carry the answer. White text on every
+   field is at least 5:1. */
+.nv {
+  --go: #17683f;
+  --go-ink: #17683f;
+  --go-block: #17683f;
+  --wait: #8c5a08;
+  --wait-ink: #8a5806;
+  --wait-block: #dba63a;
+  --stop: #9b2f25;
+  --stop-ink: #9b2f25;
+  --unknown: #4a5a55;
+  --unknown-ink: #4a5a55;
+  --on: #fff;
+  --on-soft: rgba(255, 255, 255, 0.82);
+  --on-line: rgba(255, 255, 255, 0.28);
+  --lane: #e7ebe6;
+  min-height: 100dvh;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  .nv {
+    --go: #14573a;
+    --go-ink: #6fd19c;
+    --go-block: #34a06c;
+    --wait: #6f4808;
+    --wait-ink: #e8b859;
+    --wait-block: #b98425;
+    --stop: #7c281f;
+    --stop-ink: #f0897b;
+    --unknown: #37443f;
+    --unknown-ink: #b9c6c0;
+    --lane: #232c28;
+  }
+}
+.nv button {
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.nv p {
+  margin: 0;
+}
+.nv h1,
+.nv h2 {
+  margin: 0;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+}
+.nv :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.nv .tone-go { --tone: var(--go); --tone-ink: var(--go-ink); }
+.nv .tone-wait { --tone: var(--wait); --tone-ink: var(--wait-ink); }
+.nv .tone-stop { --tone: var(--stop); --tone-ink: var(--stop-ink); }
+.nv .tone-unknown { --tone: var(--unknown); --tone-ink: var(--unknown-ink); }
