@@ -6,8 +6,8 @@ import { useFreshness } from '@/composables/useFreshness'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
 import type { Crossings } from './useCrossings'
 
-/** Top bar of every proposal: station on the left, age of the measurement (tap to refresh) on the right. */
-const props = defineProps<{ model: Crossings; onColor?: boolean }>()
+/** Which gauge the times come from, on the left; age of the measurement (tap to refresh) on the right. */
+const props = defineProps<{ model: Crossings }>()
 const { t } = useI18n()
 const { stationId, status, now, time } = props.model
 const { freshness, checkedNoNew, chipRefreshing, checkForNew, refreshNow } = useFreshness(status, now)
@@ -17,8 +17,9 @@ const spinning = computed(() => chipRefreshing.value || refreshing.value)
 
 <template>
   <div v-if="pullPx > 0" class="pull" :class="{ ready }" :style="{ height: pullPx + 'px' }" aria-hidden="true"></div>
-  <div class="bar" :class="{ 'on-color': onColor }">
+  <div class="bar">
     <div class="seg" role="group" :aria-label="t('nv.station')">
+      <span class="gauge" aria-hidden="true">{{ t('nv.gauge') }}</span>
       <button
         v-for="s in STATIONS"
         :key="s.id"
@@ -46,18 +47,21 @@ const spinning = computed(() => chipRefreshing.value || refreshing.value)
   opacity: 0.18;
 }
 .bar {
-  --line: var(--border-strong);
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
-}
-.bar.on-color {
-  --line: var(--on-line);
+  gap: 0 8px;
 }
 .seg {
   display: flex;
-  gap: 18px;
+  align-items: center;
+  gap: 10px;
+}
+.gauge {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  white-space: nowrap;
 }
 .seg button {
   position: relative;
@@ -105,6 +109,19 @@ const spinning = computed(() => chipRefreshing.value || refreshing.value)
 }
 .spin {
   animation: spin 0.8s linear infinite;
+}
+@media (max-width: 385px) {
+  .seg {
+    gap: 8px;
+  }
+  .seg button {
+    font-size: 0.86rem;
+  }
+  .gauge,
+  .age {
+    font-size: 0.82rem;
+    gap: 4px;
+  }
 }
 @keyframes spin {
   to {

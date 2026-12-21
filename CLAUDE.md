@@ -95,13 +95,13 @@ here are written to be backward-compatible so either order is safe, but keep thi
 - `src/pages/` — `DataPage` (**the public front page at `/`**; `/data` redirects there),
   `HomePage` (the verdict page, parked at `/status` while it's iterated on with users),
   `DisplayPage` (`/display`, shop kiosk), `AdminPage` (threshold tuning, gated), `LoginPage`.
-- `/next-v2`, `/next-v3`, `/next-v4` (`NextV2Page` … `NextV4Page`, shared code in `src/next/`) —
-  **proposals for returning visitors**, live but linked from nowhere and `noindex` via `vercel.json`:
-  the week as a timetable, the tide as a draggable timeline, and a saved there-and-back trip.
-  `src/next/useCrossings.ts` runs the same `findWindows()` over the same curve as the front page's
-  rows, so times must match `/` exactly. Their words live in `src/next/messages.ts` (da + en only)
-  so the public bundle doesn't carry them. v4 stores a trip in localStorage only when the visitor
-  taps save. Delete the ones that aren't chosen.
+- `/next-v5`, `/next-v6` (`NextV5Page`, `NextV6Page`, shared code in `src/next/`) — **proposals for
+  returning visitors**, live but linked from nowhere and `noindex` via `vercel.json`. Both open with one
+  plain instruction (`useAnswer.ts`); v5 then lists earliest/latest departure under a picture of the road
+  (`RoadScene.vue`), v6 shows the week as a calendar. v2–v4 were dropped as confusing and redirect to v5:
+  keep these to few marks and full sentences. `src/next/useCrossings.ts` runs the same `findWindows()`
+  over the same curve as the front page's rows, so times must match `/` exactly. Their words live in
+  `src/next/messages.ts` (da + en only) so the public bundle doesn't carry them.
 - `src/components/` — `StatusHero`/`StickyVerdict` (verdict), `RoadCrossSection` (road sim),
   `WindowsList`, `ReturnBanner`, `DiveDeeper`, `AdminPreviewBar`.
 - `src/i18n/locales/*.json` — 7 locales (da, en, de, nl, fr, es, zh). `fallbackLocale: 'en'`.
