@@ -341,6 +341,12 @@
       "chipTest": "Offline test ✕"
     },
     "continueTo": "Continue to",
+    "stop": {
+      "from": "From",
+      "latest": "Latest",
+      "fromAria": "Jump to the next crossing window: open from {when}",
+      "latestAria": "Jump to the calculated last departure: {when}"
+    },
     "toast": {
       "updated": "Updated · measured {age} ago",
       "failed": "Couldn't refresh. Showing the data already on your phone."

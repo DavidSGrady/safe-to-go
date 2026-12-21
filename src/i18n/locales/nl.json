@@ -254,6 +254,12 @@
     "backToCurrent": "Terug naar de huidige voorpagina",
     "tryOffline": "Probeer de offline-weergave",
     "continueTo": "Verder naar",
+    "stop": {
+      "from": "Vanaf",
+      "latest": "Uiterlijk",
+      "fromAria": "Naar het volgende oversteekvenster: open vanaf {when}",
+      "latestAria": "Naar het berekende laatste vertrek: {when}"
+    },
     "offline": {
       "title": "Offline.",
       "body": "Gegevens opgehaald om {time}. De vensters komen nog steeds uit de voorspelling die al op je telefoon staat; de waterstand \"nu\" is de voorspelling, geen meting.",

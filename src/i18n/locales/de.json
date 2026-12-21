@@ -254,6 +254,12 @@
     "backToCurrent": "Zurück zur aktuellen Startseite",
     "tryOffline": "Offline-Ansicht testen",
     "continueTo": "Weiter zu",
+    "stop": {
+      "from": "Ab",
+      "latest": "Spätestens",
+      "fromAria": "Zum nächsten Überfahrtsfenster: befahrbar ab {when}",
+      "latestAria": "Zur berechneten letzten Abfahrt: {when}"
+    },
     "offline": {
       "title": "Offline.",
       "body": "Daten abgerufen um {time}. Die Zeitfenster stammen weiterhin aus der Prognose, die bereits auf Ihrem Telefon ist; der Wasserstand „jetzt“ ist die Prognose, keine Messung.",

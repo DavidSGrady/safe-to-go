@@ -5,7 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import { useStatusStore } from '@/stores/status'
 import { isDemoMode } from '@/lib/supabase'
-import { fmtTime } from '@/lib/format'
+import { fmtTime, localTimeMs, startOfNextLocalDay } from '@/lib/format'
+import { findWindows } from '@/lib/tide'
 import { STATIONS } from '@/lib/stations'
 import { useFreshness } from '@/composables/useFreshness'
 import { verdictTone } from '@/lib/verdictTone'
@@ -127,6 +128,8 @@ function goToDay(offset: number): void {
     return
   }
   dayOffset.value = next
+  // "Next" then means the first one on the day you moved to.
+  stopFrom.value = next === 0 ? null : localTimeMs(now.value + next * DAY_MS, 0) - 1
   void nextTick(() => {
     if (next === 0) dayRef.value?.jumpToNow(false)
     else scrollToRows()
@@ -142,8 +145,99 @@ function goToDay(offset: number): void {
 }
 
 function jumpToNow(): void {
+  stopFrom.value = null
   dayOffset.value = 0
   void nextTick(() => dayRef.value?.jumpToNow(true))
+}
+
+// --- "Next crossing": the moments people most often scroll to, one tap
+// away: when the road opens ("from") and the calculated last departure
+// ("latest"). Each tap moves on to the following one; "now" starts over from
+// the present. The windows come from the same engine as the coloured rows. ---
+type Stop = { t: number; kind: 'from' | 'latest' }
+const stops = computed<Stop[]>(() => {
+  const s = viewStatus.value
+  const r = rules.value
+  if (!s || !r) return []
+  const to = startOfNextLocalDay(now.value + DAY_MAX * DAY_MS)
+  // A window already open now has its start in the past, so only its
+  // deadline counts as "next". Scan past the last day so a window spanning
+  // midnight gets its real deadline.
+  // Same curve as the rows (measured first, then forecast), so the time on
+  // the button is the time the table shows.
+  const obs = (readingsByStation.value[stationId.value] ?? [])
+    .map((x) => ({ t: Date.parse(x.observedAt), v: x.levelCm }))
+    .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v))
+    .sort((a, b) => a.t - b.t)
+  const observed = (t: number): number | null => {
+    if (obs.length === 0 || t < obs[0].t || t > obs[obs.length - 1].t) return null
+    const i = obs.findIndex((p) => p.t >= t)
+    if (obs[i].t === t || i === 0) return obs[i].v
+    const a = obs[i - 1]
+    const b = obs[i]
+    return a.v + ((b.v - a.v) * (t - a.t)) / (b.t - a.t)
+  }
+  const levelFn = (t: number) => observed(t) ?? s.levelAt(t)
+  const out: Stop[] = []
+  for (const w of findWindows(levelFn, r, localTimeMs(now.value, 0), to + 8 * 60 * 60_000)) {
+    if (w.deadline <= w.start) continue
+    out.push({ t: w.start, kind: 'from' }, { t: w.deadline, kind: 'latest' })
+  }
+  return out.filter((x) => x.t > now.value && x.t <= to).sort((x, y) => x.t - y.t)
+})
+// Jump to the first stop after this time; null = after "now".
+const stopFrom = ref<number | null>(null)
+const nextStop = computed<Stop | null>(() => {
+  const after = stopFrom.value ?? now.value
+  return stops.value.find((x) => x.t > after) ?? null
+})
+// Another station has other windows: start over from now.
+watch(stationId, () => (stopFrom.value = null))
+
+function localDayOffset(t: number): number {
+  const ymd = (ms: number) =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Copenhagen' }).format(ms).split('-').map(Number)
+  const [a, b] = [ymd(now.value), ymd(t)]
+  return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / DAY_MS)
+}
+
+const nextStopLabel = computed(() => {
+  const x = nextStop.value
+  if (x === null) return null
+  const time = fmtTime(x.t, locale.value)
+  const o = localDayOffset(x.t)
+  const day = o === 0 ? t('common.today') : o === 1 ? t('common.tomorrow') : fmtDay(o, { weekday: 'long' })
+  // Another day than the one on screen: say which, briefly.
+  const short = o === dayOffset.value ? null : o === 1 ? t('common.tomorrow') : fmtDay(o, { weekday: 'short' }).replace(/\.$/, '')
+  return {
+    kind: x.kind,
+    time,
+    day: short,
+    aria: t(x.kind === 'from' ? 'next.stop.fromAria' : 'next.stop.latestAria', { when: `${day} ${time}` }),
+  }
+})
+
+function jumpToStop(): void {
+  const x = nextStop.value
+  if (x === null) return
+  const t = x.t
+  const o = Math.min(DAY_MAX, Math.max(DAY_MIN, localDayOffset(t)))
+  stopFrom.value = t
+  if (o !== dayOffset.value) {
+    const delta = o - dayOffset.value
+    dayOffset.value = o
+    if (!reduceMotion)
+      void nextTick(() =>
+        mainEl.value?.animate(
+          [
+            { transform: `translateX(${delta > 0 ? 48 : -48}px)`, opacity: 0 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+        ),
+      )
+  }
+  void nextTick(() => dayRef.value?.scrollToTime(t, !reduceMotion))
 }
 
 // Keep the active day button in view if the strip ever overflows.
@@ -519,6 +613,27 @@ const iosSafari =
           </div>
         </Transition>
       </div>
+      <!-- Floats above the dock on the right, so the dock row keeps its room;
+           steps aside while a refresh toast is showing. -->
+      <div class="stop-slot">
+        <Transition name="toast">
+          <button
+            v-if="nextStopLabel && !toast"
+            type="button"
+            class="stop"
+            :class="'is-' + nextStopLabel.kind"
+            :aria-label="nextStopLabel.aria"
+            :title="nextStopLabel.aria"
+            @click="jumpToStop()"
+          >
+            <svg v-if="nextStopLabel.kind === 'from'" class="stop-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg>
+            <svg v-else class="stop-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M8 5v3l2 1.4" /></svg>
+            <span class="stop-lbl">{{ t(nextStopLabel.kind === 'from' ? 'next.stop.from' : 'next.stop.latest') }}</span>
+            <span v-if="nextStopLabel.day" class="stop-day">{{ nextStopLabel.day }}</span>
+            <span class="mono stop-time">{{ nextStopLabel.time }}</span>
+          </button>
+        </Transition>
+      </div>
       <div class="ctx" :class="{ swapped: props.compact }">
         <button
           v-if="nowInfo"
@@ -537,6 +652,7 @@ const iosSafari =
           }}</span>
         </button>
         <span v-else class="now-gap"></span>
+
 
         <label v-if="props.compact" class="day-pick">
           <span class="visually-hidden">{{ t('data.selectDay') }}</span>
@@ -602,12 +718,14 @@ const iosSafari =
      part pushed past the screen edge widens the page and phones zoom out
      for a moment. `clip`, not `hidden`, so the sticky axis keeps working. */
   overflow-x: clip;
-  /* Room for the dock (now/freshness row + day buttons) so nothing hides under it. */
-  padding: 12px 16px calc(120px + env(safe-area-inset-bottom));
+  /* Room for the dock (now/freshness row + day buttons) and the floating
+     "next crossing" pill above it, so nothing hides under them. */
+  padding: 12px 16px calc(172px + env(safe-area-inset-bottom));
   min-height: 100vh;
 }
 .shell.compact {
-  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  /* Dock row + the floating "next crossing" pill above it. */
+  padding-bottom: calc(124px + env(safe-area-inset-bottom));
 }
 
 
@@ -799,7 +917,7 @@ const iosSafari =
   font: inherit;
   text-align: left;
   color: var(--text-primary);
-  background: var(--grid);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   cursor: pointer;
@@ -1036,6 +1154,68 @@ const iosSafari =
 }
 .now-gap {
   flex: 1;
+}
+
+/* "Next crossing" stop: a pill floating above the dock; the icon takes
+   the safety colour of what it points at (green opens, amber = last call). */
+.stop-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  max-width: 640px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.stop {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-height: var(--pill-h);
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 13px 0 11px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+.stop::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--pill-h) - var(--tap-h)) / 2);
+}
+.stop-icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stop.is-from .stop-icon {
+  stroke: var(--verdict-safe-accent);
+}
+.stop.is-latest .stop-icon {
+  stroke: var(--verdict-caution-accent);
+}
+.stop-lbl,
+.stop-day {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.stop-time {
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .fresh {

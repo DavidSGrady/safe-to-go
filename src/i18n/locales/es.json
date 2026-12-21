@@ -254,6 +254,12 @@
     "backToCurrent": "Volver a la portada actual",
     "tryOffline": "Probar la vista sin conexión",
     "continueTo": "Continuar a",
+    "stop": {
+      "from": "Desde",
+      "latest": "Como máximo",
+      "fromAria": "Ir a la próxima ventana de cruce: abierta desde {when}",
+      "latestAria": "Ir a la última salida calculada: {when}"
+    },
     "offline": {
       "title": "Sin conexión.",
       "body": "Datos obtenidos a las {time}. Las ventanas siguen saliendo de la previsión que ya está en el teléfono; el nivel \"ahora\" es la previsión, no una medición.",

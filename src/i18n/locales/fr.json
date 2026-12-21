@@ -254,6 +254,12 @@
     "backToCurrent": "Retour à la page d'accueil actuelle",
     "tryOffline": "Essayer la vue hors ligne",
     "continueTo": "Continuer vers",
+    "stop": {
+      "from": "Dès",
+      "latest": "Au plus tard",
+      "fromAria": "Aller au prochain créneau de traversée : ouvert dès {when}",
+      "latestAria": "Aller au dernier départ calculé : {when}"
+    },
     "offline": {
       "title": "Hors ligne.",
       "body": "Données récupérées à {time}. Les créneaux proviennent toujours de la prévision déjà présente sur votre téléphone ; le niveau « maintenant » est la prévision, pas une mesure.",

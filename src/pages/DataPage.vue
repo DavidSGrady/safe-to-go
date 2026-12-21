@@ -506,7 +506,30 @@ function scrollToFirstRow() {
   window.scrollTo(0, rowsEl.getBoundingClientRect().top + window.scrollY - axisH - top - 8)
 }
 
-defineExpose({ jumpToNow })
+/** Scroll the row whose time slot contains `t` to the middle of the screen
+ *  and flash it briefly. Used by the "next low tide" button in the new design;
+ *  the caller has already switched to the day that holds `t`. */
+const flashT = ref<number | null>(null)
+let flashTimer: ReturnType<typeof setTimeout> | undefined
+function scrollToTime(t: number, smooth = true) {
+  nextTick(() => {
+    const step = granularity.value * 60_000
+    const row = rows.value.find((r) => t >= r.t && t < r.t + step)
+    if (!row) return
+    rootEl.value
+      ?.querySelector<HTMLElement>(`[data-t="${row.t}"]`)
+      ?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' })
+    flashT.value = null
+    clearTimeout(flashTimer)
+    nextTick(() => {
+      flashT.value = row.t
+      flashTimer = setTimeout(() => (flashT.value = null), 1800)
+    })
+  })
+}
+onBeforeUnmount(() => clearTimeout(flashTimer))
+
+defineExpose({ jumpToNow, scrollToTime })
 </script>
 
 <template>
@@ -648,7 +671,8 @@ defineExpose({ jumpToNow })
         <template v-for="r in rows" :key="r.t">
           <li
             class="row"
-            :class="{ 'is-now': r.t === nowRowT, hour: r.time.endsWith('00') }"
+            :class="{ 'is-now': r.t === nowRowT, hour: r.time.endsWith('00'), flash: r.t === flashT }"
+            :data-t="r.t"
             :id="r.t === nowRowT ? 'now-row' : undefined"
             :aria-current="r.t === nowRowT ? 'time' : undefined"
             :title="r.t === nowRowT ? t('data.nowTag') : undefined"
@@ -1233,6 +1257,25 @@ defineExpose({ jumpToNow })
 .row.is-now .time .time-h {
   color: var(--accent);
   font-weight: 700;
+}
+/* The row a "next low tide" jump landed on: a short glow, then gone. */
+.row.flash {
+  animation: row-flash 1.8s ease-out;
+}
+@keyframes row-flash {
+  0%,
+  35% {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row.flash {
+    animation: none;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
 }
 
 .time {

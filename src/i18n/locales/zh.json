@@ -254,6 +254,12 @@
     "backToCurrent": "返回当前首页",
     "tryOffline": "试用离线视图",
     "continueTo": "继续查看",
+    "stop": {
+      "from": "起",
+      "latest": "最晚",
+      "fromAria": "跳到下一个通行时段：{when} 起可通行",
+      "latestAria": "跳到计算出的最晚出发时间：{when}"
+    },
     "offline": {
       "title": "离线。",
       "body": "显示 {time} 获取的数据。通行时段仍来自您手机上已有的预报；“当前”水位为预报值，而非测量值。",

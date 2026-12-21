@@ -341,6 +341,12 @@
       "chipTest": "Offline-test ✕"
     },
     "continueTo": "Videre til",
+    "stop": {
+      "from": "Fra",
+      "latest": "Senest",
+      "fromAria": "Hop til næste kørevindue: kan køres over fra {when}",
+      "latestAria": "Hop til beregnet sidste afgang: {when}"
+    },
     "toast": {
       "updated": "Opdateret · målt for {age} siden",
       "failed": "Kunne ikke opdatere. Viser de data, der allerede er på telefonen."
