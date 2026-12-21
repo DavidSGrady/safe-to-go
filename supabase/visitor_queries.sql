@@ -193,3 +193,28 @@ from public.visitor_day_hash;
 --      set token = replace(gen_random_uuid()::text, '-', '')
 --    where id = 1
 --   returning token;
+
+
+-- ===========================================================================
+-- 12. KPI: ACQUISITION CHANNELS PER WEEK -- organic search vs AI vs social
+-- ===========================================================================
+-- The weekly number behind the "organic growth" KPI. Channels:
+--   search  google, bing, duckduckgo, ecosia, yahoo
+--   ai      chatgpt, claude, perplexity, gemini, copilot, you
+--   social  facebook (incl. Messenger), instagram, twitter, linkedin, reddit
+--   direct  no referrer: typed, bookmarks, home-screen app, and links from
+--           apps that strip the referrer (most chat apps on mobile)
+--   other   any other hostname (backlinks: VisitDenmark, Mandø sites, ...)
+-- Before 2026-12-21 Gemini was counted under 'google'.
+select date_trunc('week', day)::date as week,
+       sum(pageviews) filter (where value in ('google','bing','duckduckgo','ecosia','yahoo')) as search,
+       sum(pageviews) filter (where value in ('chatgpt','claude','perplexity','gemini','copilot','you')) as ai,
+       sum(pageviews) filter (where value in ('facebook','instagram','twitter','linkedin','reddit')) as social,
+       sum(pageviews) filter (where value = 'direct') as direct,
+       sum(pageviews) filter (where value not in ('google','bing','duckduckgo','ecosia','yahoo',
+                                                  'chatgpt','claude','perplexity','gemini','copilot','you',
+                                                  'facebook','instagram','twitter','linkedin','reddit','direct')) as other
+from public.visit_breakdown_daily
+where dim = 'referrer'
+group by 1
+order by 1 desc;
