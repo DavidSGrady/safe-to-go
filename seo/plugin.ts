@@ -27,10 +27,19 @@ function esc(s: string): string {
     .replace(/"/g, '&quot;')
 }
 
+type Faq = (typeof about.faq)[number] & { link?: { text: string; url: string } }
+
+// An optional link after an answer (e.g. the road on Google Maps). The same
+// anchor goes into the FAQPage answer, which allows <a> in its text.
+function linkHtml(f: Faq): string {
+  if (!f.link) return ''
+  return ` <a href="${esc(f.link.url)}" target="_blank" rel="noopener">${esc(f.link.text)}</a>`
+}
+
 function sectionHtml(): string {
   const intro = about.intro.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')
   const faq = about.faq
-    .map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`)
+    .map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}${linkHtml(f)}</p>`)
     .join('')
   return (
     `<section id="seo-info" lang="da" aria-labelledby="seo-info-title">` +
@@ -80,7 +89,7 @@ function jsonLd(): string {
         mainEntity: about.faq.map((f) => ({
           '@type': 'Question',
           name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a },
+          acceptedAnswer: { '@type': 'Answer', text: f.a + linkHtml(f) },
         })),
       },
     ],

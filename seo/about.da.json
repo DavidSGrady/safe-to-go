@@ -18,7 +18,11 @@
     },
     {
       "q": "Hvor starter Låningsvejen?",
-      "a": "Låningsvejen starter ved Vester Vedsted, tæt på Vadehavscentret syd for Ribe, og fører omkring 4 km over vaden til Mandø."
+      "a": "Låningsvejen starter ved Vester Vedsted, tæt på Vadehavscentret syd for Ribe, og fører omkring 4 km over vaden til Mandø.",
+      "link": {
+        "text": "Vis Låningsvejen i Google Maps",
+        "url": "https://www.google.com/maps/search/?api=1&query=L%C3%A5ningsvejen%2C%206760%20Ribe"
+      }
     },
     {
       "q": "Hvordan regner siden sidste afgang ud?",
