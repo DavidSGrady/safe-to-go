@@ -179,6 +179,8 @@
     "legendSafe": "calculated window",
     "legendCaution": "too late to set out",
     "legendFlooded": "above the limit",
+    "legendShow": "Legend",
+    "legendHide": "Hide legend",
     "lastSafeStart": "Calculated last departure",
     "opensAt": "Passable from",
     "estimateNote": "An estimate — use your own judgement",

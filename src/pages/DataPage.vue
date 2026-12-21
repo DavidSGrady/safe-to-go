@@ -145,6 +145,26 @@ function dayLabelFor(offset: number): string {
 const dayOptions = computed(() => DAY_OFFSETS.map((o) => ({ value: o, label: dayLabelFor(o) })))
 
 const roadLevel = computed(() => rules.value?.cautionMaxCm ?? 60)
+
+// Colour legend: full until the visitor folds it away, then one short line
+// with the three colours that opens it again. The choice is theirs, kept
+// like the language (a setting they asked for, so no consent question).
+const LEGEND_KEY = 'stg-legend-folded'
+const legendFolded = ref(false)
+try {
+  legendFolded.value = localStorage.getItem(LEGEND_KEY) === '1'
+} catch {
+  // Storage unavailable (private mode): the legend just starts open.
+}
+function setLegendFolded(v: boolean) {
+  legendFolded.value = v
+  try {
+    if (v) localStorage.setItem(LEGEND_KEY, '1')
+    else localStorage.removeItem(LEGEND_KEY)
+  } catch {
+    // Ignore: it only matters for the next visit.
+  }
+}
 const granularity = computed(() => rules.value?.tableGranularityMinutes ?? 10)
 
 // --- Row safety state ---
@@ -646,8 +666,24 @@ defineExpose({ jumpToNow, scrollToTime })
 
       <NotifyWhenPassable :status="viewStatus" :station-id="stationId" :now="now" />
 
-      <p class="legend">
-        <span class="legend-lead">{{ t('data.legend', { road: roadLevel }) }}</span>
+      <button
+        v-if="legendFolded"
+        type="button"
+        class="legend-mini"
+        :aria-expanded="false"
+        @click="setLegendFolded(false)"
+      >
+        <span class="dot safe"></span><span class="dot caution"></span><span class="dot flooded"></span>
+        <span>{{ t('data.legendShow') }}</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+      </button>
+      <p v-else class="legend">
+        <span class="legend-lead">
+          <span>{{ t('data.legend', { road: roadLevel }) }}</span>
+          <button type="button" class="legend-fold" :aria-label="t('data.legendHide')" :title="t('data.legendHide')" @click="setLegendFolded(true)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
+          </button>
+        </span>
         <span class="chip"><span class="dot safe"></span>{{ t('data.legendSafe') }}</span>
         <span class="chip"><span class="dot caution"></span>{{ t('data.legendCaution') }}</span>
         <span class="chip"><span class="dot flooded"></span>{{ t('data.legendFlooded') }}</span>
@@ -1135,6 +1171,60 @@ defineExpose({ jumpToNow, scrollToTime })
 .legend-lead {
   flex-basis: 100%;
   color: var(--text-secondary);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  justify-content: space-between;
+}
+/* Fold button: small to look at, 36 px to hit. */
+.legend-fold {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -4px -4px -4px 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  position: relative;
+}
+.legend-fold::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.legend-fold svg,
+.legend-mini svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Folded: one short line that opens the legend again. */
+.legend-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 3px 10px;
+  min-height: 28px;
+  font: inherit;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.legend-mini span:not(.dot) {
+  margin-left: 4px;
 }
 .chip {
   display: inline-flex;

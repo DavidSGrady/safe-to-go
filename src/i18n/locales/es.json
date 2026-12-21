@@ -169,6 +169,8 @@
     "legendSafe": "ventana calculada",
     "legendCaution": "demasiado tarde para salir",
     "legendFlooded": "por encima del límite",
+    "legendShow": "Leyenda",
+    "legendHide": "Ocultar leyenda",
     "lastSafeStart": "Última salida calculada",
     "opensAt": "Transitable desde",
     "estimateNote": "Una estimación — use su propio criterio",

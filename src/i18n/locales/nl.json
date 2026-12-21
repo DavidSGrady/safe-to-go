@@ -169,6 +169,8 @@
     "legendSafe": "berekend venster",
     "legendCaution": "te laat om te vertrekken",
     "legendFlooded": "boven de grens",
+    "legendShow": "Legenda",
+    "legendHide": "Legenda verbergen",
     "lastSafeStart": "Berekend laatste vertrek",
     "opensAt": "Begaanbaar vanaf",
     "estimateNote": "Een schatting — vertrouw op je eigen oordeel",

@@ -169,6 +169,8 @@
     "legendSafe": "créneau calculé",
     "legendCaution": "trop tard pour partir",
     "legendFlooded": "au-dessus de la limite",
+    "legendShow": "Légende",
+    "legendHide": "Masquer la légende",
     "lastSafeStart": "Dernier départ calculé",
     "opensAt": "Praticable dès",
     "estimateNote": "Une estimation — fiez-vous à votre propre jugement",
