@@ -51,23 +51,21 @@ const router = createRouter({
     // Proposals for returning visitors, live so they can be tried on a real
     // phone. Linked from nowhere, kept out of search by an X-Robots-Tag header
     // (vercel.json), not counted as visits.
+    // The first round, dropped as confusing; the links were shared.
+    { path: '/next-v2', redirect: '/next-v5' },
+    { path: '/next-v3', redirect: '/next-v5' },
+    { path: '/next-v4', redirect: '/next-v5' },
     {
-      // The answer now + the week as a timetable.
-      path: '/next-v2',
-      name: 'next-v2',
-      component: () => import('@/pages/NextV2Page.vue'),
+      // The answer as one sentence over a picture of the road, then the times.
+      path: '/next-v5',
+      name: 'next-v5',
+      component: () => import('@/pages/NextV5Page.vue'),
     },
     {
-      // The tide as a timeline you drag.
-      path: '/next-v3',
-      name: 'next-v3',
-      component: () => import('@/pages/NextV3Page.vue'),
-    },
-    {
-      // Your own trip, remembered and checked against the newest forecast.
-      path: '/next-v4',
-      name: 'next-v4',
-      component: () => import('@/pages/NextV4Page.vue'),
+      // The day as a calendar: a green block is when you can drive.
+      path: '/next-v6',
+      name: 'next-v6',
+      component: () => import('@/pages/NextV6Page.vue'),
     },
     {
       path: '/login',
