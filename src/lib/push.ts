@@ -3,7 +3,7 @@
 // function; the DB access goes through the push_subscribe/push_unsubscribe
 // security-definer RPCs (see 20260726000000_push_subscriptions.sql).
 
-import { getSupabase, isDemoMode } from './supabase'
+import { getSupabase, hasSupabase } from './supabase'
 
 // The VAPID *public* key — public by design (it ships in the bundle either
 // way), so it's baked in rather than routed through a Vercel env var. It must
@@ -19,7 +19,7 @@ const MARKER_KEY = 'push.passable'
 /** Whether this browser can do web push at all (and the app is configured for it). */
 export function pushCapable(): boolean {
   return (
-    !isDemoMode &&
+    hasSupabase &&
     !!VAPID_PUBLIC_KEY &&
     'serviceWorker' in navigator &&
     'PushManager' in window &&

@@ -1,0 +1,236 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "tomorrow": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "i morgen"
+          }
+        }
+      }
+    },
+    "No fresh numbers": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen friske tal"
+          }
+        }
+      }
+    },
+    "Tap to see the water level": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryk for at se vandstanden"
+          }
+        }
+      }
+    },
+    "You can cross now": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan køres nu"
+          }
+        }
+      }
+    },
+    "You can’t cross now": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan ikke køres nu"
+          }
+        }
+      }
+    },
+    "Leave by": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kør senest"
+          }
+        }
+      }
+    },
+    "Wait until": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vent til"
+          }
+        }
+      }
+    },
+    "No last departure in the forecast": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen sidste afgang i prognosen"
+          }
+        }
+      }
+    },
+    "Check first": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tjek først"
+          }
+        }
+      }
+    },
+    "The road should be opening. Tap to see the water level": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vejen bør åbne nu. Tryk for at se vandstanden"
+          }
+        }
+      }
+    },
+    "No times right now": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen tider lige nu"
+          }
+        }
+      }
+    },
+    "No times in the forecast": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen tider i prognosen"
+          }
+        }
+      }
+    },
+    "We’re missing data": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vi mangler data"
+          }
+        }
+      }
+    },
+    "%@ cm at %@": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cm kl. %@"
+          }
+        }
+      }
+    },
+    "Limit %@ cm": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grænse %@ cm"
+          }
+        }
+      }
+    },
+    "Limit %@": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grænse %@"
+          }
+        }
+      }
+    },
+    "%@ cm, limit %@": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cm, grænse %@"
+          }
+        }
+      }
+    },
+    "Measuring station": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Målestation"
+          }
+        }
+      }
+    },
+    "Choose which gauge the times come from.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vælg, hvilken måler tiderne kommer fra."
+          }
+        }
+      }
+    },
+    "Ribe Kammersluse": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ribe Kammersluse"
+          }
+        }
+      }
+    },
+    "Mandø": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mandø"
+          }
+        }
+      }
+    },
+    "Drive to Mandø": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kør til Mandø"
+          }
+        }
+      }
+    },
+    "When you can cross, and how high the water is.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvornår du kan køre, og hvor højt vandet står."
+          }
+        }
+      }
+    }
+  }
+}

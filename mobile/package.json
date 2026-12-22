@@ -1,0 +1,17 @@
+{
+  "name": "koer-til-mandoe-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "web": "cd .. && vite build --mode app --outDir mobile/www --emptyOutDir",
+    "sync": "npm run web && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}

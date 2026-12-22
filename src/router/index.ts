@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { isDemoMode } from '@/lib/supabase'
+import { hasSupabase, isApp } from '@/lib/supabase'
 import { recordPageview } from '@/lib/analytics'
 import { i18n } from '@/i18n'
 import FrontPage from '@/pages/FrontPage.vue'
@@ -8,6 +8,13 @@ import FrontPage from '@/pages/FrontPage.vue'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    // The phone app (mobile/) opens on the short answer and has no other pages.
+    ...(isApp
+      ? [
+          { path: '/', name: 'app', component: () => import('@/pages/NextV5Page.vue') },
+          { path: '/:pathMatch(.*)*', redirect: '/' },
+        ]
+      : []),
     // The raw-data page is the public front page while the verdict page is
     // still being iterated on with users. Old /data links keep working.
     // FrontPage shows it, or the new bottom-dock design for visitors who
@@ -89,7 +96,7 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   if (!to.meta.requiresAdmin) return true
-  if (isDemoMode) return { name: 'login' }
+  if (!hasSupabase) return { name: 'login' }
   const auth = useAuthStore()
   await auth.init()
   if (!auth.session) return { name: 'login' }

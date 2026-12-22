@@ -8,7 +8,7 @@ import {
   fetchRules,
 } from '@/lib/api'
 import { computeStatus, DEFAULT_HORIZON_HOURS, EXTENDED_HORIZON_HOURS } from '@/lib/tide'
-import { isDemoMode, getSupabase } from '@/lib/supabase'
+import { getSupabase, hasSupabase } from '@/lib/supabase'
 import { DEFAULT_STATION_ID, STATIONS, stationName } from '@/lib/stations'
 import type { ForecastPoint, Prediction, Reading, SafetyRules, StatusResult } from '@/lib/types'
 
@@ -234,7 +234,7 @@ export const useStatusStore = defineStore('status', () => {
       if (Date.now() - lastRefreshAt > RECOMPUTE_MS) void refresh()
     })
 
-    if (!isDemoMode) {
+    if (hasSupabase) {
       // Live-update when an admin changes the rules. Deliberately NOT subscribed
       // to `station_readings`: it is the one data table in the Realtime
       // publication, the ingest cron writes observations in bulk, and refreshing

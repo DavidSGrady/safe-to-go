@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import LangSwitcher from '@/components/LangSwitcher.vue'
+import { isApp } from '@/lib/supabase'
 import { rememberFrontPageDay } from './frontPageDay'
 
 defineProps<{ stationId: string }>()
@@ -12,7 +13,7 @@ const { t } = useI18n()
     <p>{{ t('footer.disclaimer') }}</p>
     <div class="row">
       <nav>
-        <RouterLink to="/" @click="rememberFrontPageDay(stationId, 0)">{{ t('nv.frontPage') }}</RouterLink>
+        <RouterLink v-if="!isApp" to="/" @click="rememberFrontPageDay(stationId, 0)">{{ t('nv.frontPage') }}</RouterLink>
         <a href="https://www.dmi.dk/vandstand/" target="_blank" rel="noopener">DMI</a>
         <a href="https://oplev.esbjerg.dk/oplev-naturen/ved-vandet/mandoe" target="_blank" rel="noopener">Esbjerg Kommune</a>
       </nav>

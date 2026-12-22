@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { isApp } from '@/lib/supabase'
 import { rememberFrontPageDay } from './frontPageDay'
 import { wallTime } from './clock'
 import type { Crossings } from './useCrossings'
@@ -161,7 +162,7 @@ const over = (v: number): boolean => Math.round(v) > limit.value
         </table>
       </div>
       <p class="note">{{ t('nv.tableNote', { cm: signed(limit) }) }} {{ ruleText }}</p>
-      <RouterLink to="/" @click="rememberFrontPageDay(stationId, offset)">{{ t('nv.allLevels') }}</RouterLink>
+      <RouterLink v-if="!isApp" to="/" @click="rememberFrontPageDay(stationId, offset)">{{ t('nv.allLevels') }}</RouterLink>
     </template>
   </div>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { setStatusBar } from '@/lib/statusBar'
 import { useCrossings } from '@/next/useCrossings'
 import { useAnswer } from '@/next/useAnswer'
 import { usePlan } from '@/next/usePlan'
@@ -26,6 +27,8 @@ const night = computed(() => {
   const d = days.value[0]
   return now.value < d.rise || now.value > d.set
 })
+// In the phone app the clock and battery sit on the sky, whatever the phone's own theme.
+watch(night, setStatusBar, { immediate: true })
 
 const { plan, anyUnsure } = usePlan(model)
 /** What carries over from the day before is already in the list there. */
