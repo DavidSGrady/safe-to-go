@@ -42,9 +42,13 @@ struct RoadScene: View {
                 body.addPath(Path(CGRect(x: 0.4, y: -12, width: 2.6, height: 8.5)).applying(turn))
             }
             fill(body, 0x6f8f86, 0x0b1a24)
-            for x in [14.0, 25.0] where mill.x + x + 9 < w {
+            for x: CGFloat in [14, 25] where mill.x + x + 9 < w {
                 var house = Path()
-                house.addLines([CGPoint(x: mill.x + x, y: mill.y), CGPoint(x: mill.x + x, y: mill.y - 4), CGPoint(x: mill.x + x + 2.4, y: mill.y - 8), CGPoint(x: mill.x + x + 7, y: mill.y - 8), CGPoint(x: mill.x + x + 9.4, y: mill.y - 4), CGPoint(x: mill.x + x + 9.4, y: mill.y)])
+                let left = mill.x + x, floor = mill.y
+                house.addLines([
+                    CGPoint(x: left, y: floor), CGPoint(x: left, y: floor - 4), CGPoint(x: left + 2.4, y: floor - 8),
+                    CGPoint(x: left + 7, y: floor - 8), CGPoint(x: left + 9.4, y: floor - 4), CGPoint(x: left + 9.4, y: floor),
+                ])
                 fill(house, 0x6f8f86, 0x0b1a24)
                 if night { g.fill(Path(CGRect(x: mill.x + x + 4, y: mill.y - 3.4, width: 1.8, height: 1.8)), with: .color(Color(hex: 0xffd98a))) }
             }
@@ -53,7 +57,7 @@ struct RoadScene: View {
             fill(Path(CGRect(x: 0, y: road - 0.5, width: w, height: h - road + 1)), 0xcdbf9c, 0x3a4344)
             fill(Path(CGRect(x: 0, y: road, width: w, height: 9)), 0x8d8567, 0x39413d)
             fill(Path(CGRect(x: 0, y: road - 1.2, width: w, height: 2.4)), 0x46504e, 0x79868a)
-            for x in stride(from: 14.0, to: w, by: 34) {
+            for x in stride(from: CGFloat(14), to: w, by: 34) {
                 g.fill(Path(CGRect(x: x - 1.3, y: road - 14, width: 2.6, height: 14)), with: .color(Color(hex: 0x46504e).opacity(0.55)))
                 g.fill(Path(CGRect(x: x - 0.8, y: road - 14, width: 1.6, height: 14)), with: .color(.white))
                 g.fill(Path(CGRect(x: x - 0.8, y: road - 14, width: 1.6, height: 4)), with: .color(Color(hex: 0xd8452f)))
