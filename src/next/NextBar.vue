@@ -31,10 +31,11 @@ const spinning = computed(() => chipRefreshing.value || refreshing.value)
         {{ s.name }}
       </button>
     </div>
-    <button v-if="freshness" type="button" class="age" :aria-label="`${freshness.text}. ${t('nv.refresh')}`" @click="refreshNow()">
-      <span role="status">{{ checkedNoNew ? t('data.checkedNoNewShort') : t('nv.measuredAt', { time: time(status?.lastObservedAt ?? now) }) }}</span>
+    <button v-if="freshness" type="button" class="age" @click="refreshNow()">
+      {{ checkedNoNew ? t('data.checkedNoNewShort') : t('nv.measuredAt', { time: time(status?.lastObservedAt ?? now) }) }}<span class="visually-hidden">. {{ t('nv.refresh') }}</span>
       <svg :class="{ spin: spinning }" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v4.5h-4.5" /></svg>
     </button>
+    <span class="visually-hidden" role="status">{{ checkedNoNew ? t('data.checkedNoNewShort') : '' }}</span>
   </div>
 </template>
 
@@ -53,8 +54,12 @@ const spinning = computed(() => chipRefreshing.value || refreshing.value)
   justify-content: space-between;
   gap: 0 8px;
 }
+.bar {
+  position: relative;
+}
 .seg {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -121,6 +126,12 @@ const spinning = computed(() => chipRefreshing.value || refreshing.value)
   .age {
     font-size: 0.82rem;
     gap: 4px;
+  }
+}
+@media (min-width: 800px) {
+  .bar {
+    justify-content: flex-start;
+    column-gap: 28px;
   }
 }
 @keyframes spin {

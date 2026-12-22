@@ -18,7 +18,7 @@ import { sunTimes } from './sun'
 
 const DAY_COUNT = 6
 /** How far past the first and last day the windows and curves reach. */
-export const EDGE_MS = 12 * 3_600_000
+const EDGE_MS = 12 * 3_600_000
 const STATION_KEY = 'next.station'
 
 export interface Day {
@@ -48,21 +48,17 @@ export interface Crossing extends SafeWindow {
  * wait    = under the limit, but not in a window that is long enough
  * flooded = over the limit
  */
-export type Phase = 'go' | 'late' | 'soon' | 'wait' | 'flooded' | 'unknown'
-export type Tone = 'go' | 'wait' | 'stop' | 'unknown'
+type Phase = 'go' | 'late' | 'soon' | 'wait' | 'flooded' | 'unknown'
 
-export interface Moment {
+interface Moment {
   t: number
   level: number | null
   phase: Phase
-  tone: Tone
   /** Set when phase is 'go': the window and its last departure. */
   window: Crossing | null
   /** The next window that opens after this moment. With 'soon' it may already be due. */
   next: Crossing | null
 }
-
-const TONE: Record<Phase, Tone> = { go: 'go', late: 'wait', soon: 'wait', wait: 'wait', flooded: 'stop', unknown: 'unknown' }
 
 function readStation(fallback: string): string {
   try {
@@ -92,7 +88,6 @@ export function useCrossings() {
 
   const status = computed(() => statusByStation.value[stationId.value] ?? null)
   const limit = computed(() => rules.value?.cautionMaxCm ?? 50)
-  const crossingMs = computed(() => (rules.value?.crossingMinutes ?? 30) * 60_000)
 
   const observed = computed(() =>
     (readingsByStation.value[stationId.value] ?? [])
@@ -152,20 +147,18 @@ export function useCrossings() {
       }))
       .map((w) => ({ ...w, tideOnly: (w.openEnded ? w.start : w.deadline) > weatherUntil.value }))
   })
-  /** Windows you can still set off in. */
-  const upcoming = computed(() => crossings.value.filter((w) => w.deadline > now.value))
 
   function momentAt(ms: number, liveLevel?: number | null): Moment {
     const level = liveLevel !== undefined ? liveLevel : levelAt(ms)
     const next = crossings.value.find((w) => w.start > ms) ?? null
-    if (level === null) return { t: ms, level, phase: 'unknown', tone: 'unknown', window: null, next }
+    if (level === null) return { t: ms, level, phase: 'unknown', window: null, next }
     const inside = crossings.value.find((w) => w.start <= ms && ms < w.end) ?? null
     let phase: Phase
     // Judged on the rounded number people see, so colour and number agree.
     if (Math.round(level) > limit.value) phase = 'flooded'
     else if (inside) phase = ms <= inside.deadline ? 'go' : 'late'
     else phase = 'wait'
-    return { t: ms, level, phase, tone: TONE[phase], window: phase === 'go' ? inside : null, next }
+    return { t: ms, level, phase, window: phase === 'go' ? inside : null, next }
   }
 
   /** Right now, from the live measurement. Never more optimistic than the site's own verdict. */
@@ -173,12 +166,12 @@ export function useCrossings() {
     const s = status.value
     if (!s) return null
     const m = momentAt(now.value, s.currentLevelCm)
-    if (m.phase === 'go' && s.state !== 'safe') return { ...m, phase: 'wait', tone: 'wait', window: null }
+    if (m.phase === 'go' && s.state !== 'safe') return { ...m, phase: 'wait', window: null }
     if (m.phase !== 'go' && s.state === 'approaching') {
       // The forecast may already count the window as open while the measured
       // water is still at the limit: that window is next, not the tide after it.
       const due = crossings.value.find((w) => w.start <= now.value && now.value <= w.deadline)
-      return { ...m, phase: 'soon', tone: 'wait', next: due ?? m.next }
+      return { ...m, phase: 'soon', next: due ?? m.next }
     }
     return m
   })
@@ -198,9 +191,16 @@ export function useCrossings() {
       timeZone: 'Europe/Copenhagen',
     }).format(ms)
   }
+  /** The same name inside a sentence: Danish writes its days in lower case, English doesn't. */
+  function dayLabel(ms: number): string {
+    const name = dayName(ms)
+    const relative = name === t('common.today') || name === t('common.tomorrow')
+    return relative || !/^(en|de)/.test(locale.value) ? name.toLocaleLowerCase(locale.value) : name
+  }
   const time = (ms: number): string => fmtTime(ms, locale.value)
   function duration(ms: number): string {
     const { hours, minutes } = splitDuration(ms)
+    if (hours >= 48) return t('nv.d', { days: Math.round(hours / 24) })
     if (hours > 0 && minutes === 0) return t('nv.h', { hours })
     return hours > 0 ? t('nv.hm', { hours, minutes }) : t('nv.m', { minutes })
   }
@@ -210,8 +210,8 @@ export function useCrossings() {
   }
 
   return {
-    store, rules, loading, now, stationId, status, limit, crossingMs, levelAt, days, rangeEnd, todayStart, weatherUntil,
-    crossings, upcoming, momentAt, live, dayName, fmtDate, time, duration, signed,
+    store, loading, now, stationId, status, limit, levelAt, days, rangeEnd, weatherUntil,
+    crossings, live, dayName, dayLabel, time, duration, signed,
   }
 }
 

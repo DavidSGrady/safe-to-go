@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCrossings, type Day } from '@/next/useCrossings'
 import { useAnswer } from '@/next/useAnswer'
+import { usePlan } from '@/next/usePlan'
 import { wallTime } from '@/next/clock'
 import AnswerText from '@/next/AnswerText.vue'
 import NextBar from '@/next/NextBar.vue'
@@ -16,39 +17,44 @@ import '@/next/next.css'
 
 const { t } = useI18n()
 const model = useCrossings()
-const { status, days, crossings, now, time } = model
+const { status, live, days, now, time, stationId } = model
 const answer = useAnswer(model)
 
 const HOURS = [3, 6, 9, 12, 15, 18, 21]
 const hourMs = (h: number): number => wallTime(days.value[0].start, h)
-const pct = (d: Day, ms: number): number => ((ms - d.start) / (d.end - d.start)) * 100
+/** Down the page by the clock on the wall, so a 23 or 25 hour day still fits the hours on the left. */
+function pct(d: Day, ms: number): number {
+  const skipped = 24 * 3_600_000 - (d.end - d.start)
+  const since = ms - d.start
+  return ((since + (since > 2.5 * 3_600_000 ? skipped : 0)) / (24 * 3_600_000)) * 100
+}
 
+const phaseIsGo = computed(() => live.value?.phase === 'go')
+const { plan, anyUnsure } = usePlan(model)
 const columns = computed(() =>
-  days.value.map((d) => ({
-    day: d,
-    now: d.offset === 0 ? pct(d, now.value) : null,
-    blocks: crossings.value
-      .filter((w) => w.start < d.end && w.deadline > Math.max(d.start, now.value))
-      .map((w) => {
-        const top = Math.max(0, pct(d, w.start))
-        const bottom = Math.min(100, pct(d, w.deadline))
-        // In the middle of a window, the green starts now: what has passed is no use.
-        const current = d.offset === 0 && w.start < now.value && now.value < w.deadline
-        const cut = current ? pct(d, now.value) : top
-        return {
-          key: w.start,
-          top: cut,
-          height: bottom - cut,
-          from: current ? null : w.start >= d.start ? time(w.start) : null,
-          to: !w.openEnded && w.deadline <= d.end ? time(w.deadline) : null,
-          overnight: !w.openEnded && w.deadline > d.end,
-          unsure: w.tideOnly,
-          short: bottom - cut < 11,
-        }
-      }),
+  plan.value.map((d) => ({
+    ...d,
+    now: d.day.offset === 0 ? pct(d.day, now.value) : null,
+    blocks: d.slots.map((s) => {
+      const top = pct(d.day, s.start)
+      const height = pct(d.day, s.end) - top
+      const lines = [s.from && !s.allDay, s.to, s.toDay, s.allDay].filter(Boolean).length
+      const room = (n: number) => height >= 3.6 + n * 5
+      return {
+        ...s,
+        // "Now" has its own mark; the block needn't repeat it.
+        from: s.start === now.value && phaseIsGo.value ? null : s.from,
+        top,
+        height,
+        // A block is as tall as the time it stands for. Too low for its words: they go beside it.
+        outside: !room(lines),
+        // The dashes say it too, so the word gives way first.
+        tag: s.unsure && room(lines + 1),
+        above: top + height > 88,
+      }
+    }),
   })),
 )
-const anyUnsure = computed(() => crossings.value.some((w) => w.tideOnly))
 </script>
 
 <template>
@@ -68,31 +74,34 @@ const anyUnsure = computed(() => crossings.value.some((w) => w.tideOnly))
         <p class="lead">{{ t('nv.calendarSub') }}</p>
         <div class="cal" tabindex="0" role="region" :aria-label="t('nv.calendarTitle')">
           <div class="axis" aria-hidden="true">
-            <div class="axis-in"><span v-for="h in HOURS.filter((x) => Math.abs(hourMs(x) - now) > 50 * 60_000)" :key="h" :style="{ top: (h / 24) * 100 + '%' }">{{ time(hourMs(h)) }}</span><b :style="{ top: columns[0].now + '%' }">{{ t('nv.now') }}</b></div>
+            <div class="axis-in"><span v-for="h in HOURS" :key="h" :style="{ top: (h / 24) * 100 + '%' }">{{ time(hourMs(h)) }}</span></div>
           </div>
           <article v-for="c in columns" :key="c.day.offset" class="col" :class="{ today: c.day.offset === 0 }">
             <h3>{{ c.day.name }}<span>{{ c.day.date }}</span></h3>
             <div class="body">
-              <p v-if="!c.blocks.length" class="nothing">{{ t('nv.none') }}</p>
+              <p v-if="!c.blocks.length" class="nothing">{{ t(c.empty) }}</p>
               <p
                 v-for="b in c.blocks"
                 :key="b.key"
                 class="block"
-                :class="{ unsure: b.unsure, short: b.short }"
+                :class="{ unsure: b.unsure, outside: b.outside, above: b.above }"
                 :style="{ top: b.top + '%', height: b.height + '%' }"
               >
-                <span v-if="b.from">{{ t('nv.from', { time: b.from }) }}</span>
-                <i v-if="b.unsure && !b.short">{{ t('nv.unsure') }}</i>
-                <span v-if="b.to" class="to">{{ t('nv.by', { time: b.to }) }}</span>
-                <span v-else-if="b.overnight" class="to">{{ t('nv.overnight') }}</span>
+                <span class="text">
+                  <span v-if="b.allDay">{{ t('nv.allDay') }}</span>
+                  <span v-else-if="b.from"><template v-if="b.start !== now">{{ `${t('nv.from')} ` }}</template><b>{{ b.from }}</b></span>
+                  <i v-if="b.tag">{{ t('nv.unsure') }}</i>
+                  <span v-else-if="b.unsure" class="visually-hidden">{{ t('nv.unsure') }}</span>
+                  <span v-if="b.to" class="to">{{ t('nv.by') }} <b>{{ b.to }}</b><template v-if="b.toDay"><br />{{ b.toDay }}</template></span>
+                </span>
               </p>
-              <p v-if="c.now !== null" class="now" :style="{ top: c.now + '%' }"></p>
+              <p v-if="c.now !== null" class="now" :style="{ top: c.now + '%' }"><span :class="{ under: c.now < 5 }">{{ t('nv.now') }}</span></p>
             </div>
           </article>
         </div>
         <p class="small">{{ t('nv.estimate') }} <template v-if="anyUnsure">{{ t('nv.unsureNote') }}</template></p>
       </section>
-      <NextFoot class="foot" />
+      <NextFoot :station-id="stationId" class="foot" />
     </main>
   </div>
 </template>
@@ -143,7 +152,7 @@ h2 {
   border-bottom: 1px solid var(--border);
 }
 .cal {
-  --axis: 46px;
+  --axis: 2.9rem;
   display: flex;
   margin: 0 -20px;
   padding: 0 20px 0 0;
@@ -160,7 +169,7 @@ h2 {
   left: 0;
   z-index: 3;
   flex: 0 0 calc(var(--axis) + 12px);
-  padding-top: 52px;
+  padding-top: 3.25rem;
   background: var(--page);
 }
 .axis-in {
@@ -175,16 +184,16 @@ h2 {
   font-size: 0.8rem;
 }
 .v6 {
-  --tall: 432px;
+  --tall: 27rem;
 }
 .col {
   /* Two days and the edge of a third, so it's plain there is more. */
   flex: 0 0 calc((100% - var(--axis) - 12px) / 2.4);
-  min-width: 118px;
+  min-width: 7.4rem;
   scroll-snap-align: start;
 }
 h3 {
-  height: 52px;
+  height: 3.25rem;
   padding-left: 6px;
   font-size: 1.02rem;
   font-weight: 600;
@@ -206,18 +215,37 @@ h3 span {
 .block {
   position: absolute;
   inset-inline: 3px 4px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 7px 9px;
-  border-radius: 8px;
-  overflow: hidden;
-  min-height: 26px;
+  border-radius: 6px;
   background: var(--go);
   color: #fff;
-  font-size: 0.98rem;
-  font-weight: 600;
+  font-size: 0.88rem;
   line-height: 1.2;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 7px 9px;
+}
+.block.outside {
+  border-radius: 3px;
+}
+.outside .text {
+  position: absolute;
+  top: calc(100% + 2px);
+  height: auto;
+  padding: 3px 7px;
+  background: var(--page);
+  color: var(--text-primary);
+}
+.outside.above .text {
+  top: auto;
+  bottom: calc(100% + 2px);
+}
+.block b {
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .block .to {
   margin-top: auto;
@@ -226,15 +254,10 @@ h3 span {
   font-style: normal;
   font-weight: 400;
 }
-.block.short {
-  flex-direction: row;
-  padding: 2px 9px;
-  font-size: 0.82rem;
-}
 .block.unsure {
-  border: 1.5px dashed var(--ink-soft);
-  background: var(--page);
-  color: var(--ink-soft);
+  border: 1.5px dashed var(--go-ink);
+  background: color-mix(in srgb, var(--go) 9%, var(--page));
+  color: var(--go-ink);
 }
 .now {
   position: absolute;
@@ -242,16 +265,21 @@ h3 span {
   z-index: 2;
   border-top: 2px solid var(--text-primary);
 }
-.axis b {
+.now span {
   position: absolute;
   right: 0;
-  transform: translateY(-50%);
+  bottom: 0;
   padding: 1px 8px;
-  border-radius: 99px;
+  border-radius: 6px 6px 0 0;
   background: var(--text-primary);
   color: var(--page);
   font-size: 0.82rem;
   font-weight: 600;
+}
+.now .under {
+  bottom: auto;
+  top: 0;
+  border-radius: 0 0 6px 6px;
 }
 .nothing {
   padding: 14px 8px;
@@ -266,9 +294,28 @@ h3 span {
 .foot {
   padding: 24px 0 calc(28px + env(safe-area-inset-bottom));
 }
+@media (prefers-color-scheme: dark) {
+  /* A full band of these at night should not light up the car. */
+  .hero.can {
+    background: #14573a;
+  }
+  .hero.no {
+    background: #7a2b23;
+  }
+}
+@media (max-width: 799px) {
+  /* Room at the end, so the last two days can line up with the hours. */
+  .cal::after {
+    content: '';
+    flex: 0 0 calc((100% - var(--axis) - 12px) / 6);
+  }
+}
 @media (min-width: 800px) {
   .v6 {
-    --tall: 480px;
+    --tall: 31.25rem;
+  }
+  .block b {
+    font-size: 1.3rem;
   }
   .cal {
     margin: 0 0 0 -12px;
