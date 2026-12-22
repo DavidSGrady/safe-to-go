@@ -29,8 +29,8 @@ jobs:
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm ci && npm ci --prefix mobile
@@ -57,7 +57,7 @@ jobs:
           set -o pipefail
           xcodebuild test -project mobile/ios/App/App.xcodeproj -scheme App \
             -destination "id=$PHONE" -resultBundlePath "$RUNNER_TEMP/result.xcresult" \
-            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO SITE_URL=http://localhost:8787 \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO SITE_URL=http://localhost:8787 2>&1 \
             | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: .*(MandoWidget|Tests)|Test Case|\*\*|failed|Executed"
       - name: Collect the pictures
         if: always()
@@ -65,7 +65,7 @@ jobs:
           mkdir -p pictures
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path pictures || true
           cp "$RUNNER_TEMP"/*.log pictures/ || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: pictures-${{ matrix.machine }}
