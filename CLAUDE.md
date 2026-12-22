@@ -101,7 +101,7 @@ here are written to be backward-compatible so either order is safe, but keep thi
   (`RoadScene.vue`), v6 shows the week as a calendar. v2–v4 were dropped as confusing and redirect to v5:
   keep these to few marks and full sentences. The list and the calendar both draw `src/next/usePlan.ts`
   (what each day offers from now on, never more than the headline does). `DayLevels.vue` + `useLevels.ts`
-  show the water itself (curve against the limit, high/low in cm, every 10-minute value measured and
+  show the water itself (v5 per day; v6 for today, and in `DaySheet.vue` when a block or day is tapped) (curve against the limit, high/low in cm, every 10-minute value measured and
   forecast): the times are calculated, and near the limit people must be able to judge for themselves. `src/next/useCrossings.ts` runs the same `findWindows()`
   over the same curve as the front page's rows, so times must match `/` exactly. Their words live in
   `src/next/messages.ts` (da + en only) so the public bundle doesn't carry them.

@@ -8,6 +8,7 @@ import { usePlan } from '@/next/usePlan'
 import { wallTime } from '@/next/clock'
 import AnswerText from '@/next/AnswerText.vue'
 import DayLevels from '@/next/DayLevels.vue'
+import DaySheet from '@/next/DaySheet.vue'
 import NextBar from '@/next/NextBar.vue'
 import NextNotes from '@/next/NextNotes.vue'
 import NextFoot from '@/next/NextFoot.vue'
@@ -35,18 +36,12 @@ const phaseIsGo = computed(() => live.value?.phase === 'go')
 const { plan, anyUnsure } = usePlan(model)
 const levels = useLevels(model)
 
-/** The day whose levels are drawn under the calendar. */
-const chosen = ref(0)
-const detail = ref<HTMLElement | null>(null)
-function choose(offset: number) {
-  chosen.value = offset
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-  detail.value?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' })
-}
+/** What was tapped: a day, and the green block if it was one. */
+const opened = ref<{ offset: number; key: number | null } | null>(null)
 
-/** The chosen day's last departures, with the level at each. */
+/** Today's last departures, with the level at each. */
 const departures = computed(() =>
-  plan.value[chosen.value].slots.filter((s) => s.to && !s.toDay).map((s) => ({ at: s.to!, cm: s.toLevel })),
+  plan.value[0].slots.filter((s) => s.to && !s.toDay).map((s) => ({ at: s.to!, cm: s.toLevel })),
 )
 
 const columns = computed(() =>
@@ -102,35 +97,50 @@ const columns = computed(() =>
           <div class="axis" aria-hidden="true">
             <div class="axis-in"><span v-for="h in HOURS" :key="h" :style="{ top: (h / 24) * 100 + '%' }">{{ time(hourMs(h)) }}</span></div>
           </div>
-          <article v-for="c in columns" :key="c.day.offset" class="col"  :class="{ today: c.day.offset === 0 }" @click="choose(c.day.offset)">
-            <h3><button type="button" :aria-pressed="chosen === c.day.offset">{{ c.day.name }}<br /><span>{{ c.day.date }}</span><template v-if="c.close"><br /><span>{{ t('nv.closeShort') }}</span></template></button></h3>
+          <article v-for="c in columns" :key="c.day.offset" class="col" :class="{ today: c.day.offset === 0 }" @click="opened = { offset: c.day.offset, key: null }">
+            <h3><button type="button" aria-haspopup="dialog">{{ c.day.name }}<br /><span>{{ c.day.date }}</span><template v-if="c.close"><br /><span>{{ t('nv.closeShort') }}</span></template></button></h3>
             <div class="body">
               <p v-if="!c.blocks.length" class="nothing">{{ t(c.empty) }}</p>
-              <p
+              <button
                 v-for="b in c.blocks"
                 :key="b.key"
+                type="button"
+                aria-haspopup="dialog"
                 class="block"
                 :class="{ unsure: b.unsure, outside: b.outside, above: b.above }"
                 :style="{ top: b.top + '%', height: b.height + '%' }"
+                @click.stop="opened = { offset: c.day.offset, key: b.key }"
               >
                 <span class="text">
+                  <span class="visually-hidden">{{ c.day.name }}</span>
+                  <svg v-if="!b.outside" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" /></svg>
                   <span v-if="b.allDay">{{ t('nv.allDay') }}</span>
                   <span v-else-if="b.from"><template v-if="b.start !== now">{{ `${t('nv.from')} ` }}</template><b>{{ b.from }}</b></span>
                   <i v-if="b.tag">{{ t('nv.unsure') }}</i>
                   <span v-else-if="b.unsure" class="visually-hidden">{{ t('nv.unsure') }}</span>
                   <span v-if="b.to && !(b.repeat && b.outside && b.crowded)" class="to">{{ t('nv.by') }} <b>{{ b.to }}</b><template v-if="b.toDay"><br />{{ b.toDay }}</template></span>
                 </span>
-              </p>
+              </button>
               <p v-for="h in c.highs" :key="h.t" class="high" :style="{ top: h.top + '%' }">{{ t('nv.highest', { cm: signed(h.v) }) }}</p>
               <p v-if="c.now !== null" class="now" :style="{ top: c.now + '%' }"><span :class="{ under: c.now < 5 }">{{ t('nv.now') }}</span></p>
             </div>
           </article>
         </div>
-        <div ref="detail" class="detail">
-          <h2>{{ t('nv.levelsFor', { day: dayLabel(columns[chosen].day.start) }) }}</h2>
-          <DayLevels :key="chosen" :model="model" :levels="levels" :offset="chosen" explain :departures="departures" />
+        <div class="detail">
+          <h2>{{ t('nv.levelsFor', { day: dayLabel(columns[0].day.start) }) }}</h2>
+          <DayLevels :model="model" :levels="levels" :offset="0" explain :departures="departures" />
         </div>
         <p class="small">{{ t('nv.estimate') }} {{ ruleText }} <template v-if="anyUnsure">{{ t('nv.unsureNote') }}</template></p>
+        <DaySheet
+          v-if="opened"
+          :model="model"
+          :levels="levels"
+          :plan="plan"
+          :offset="opened.offset"
+          :picked="opened.key"
+          @close="opened = null"
+          @go="(offset) => (opened = { offset, key: null })"
+        />
       </section>
       <NextFoot :station-id="stationId" class="foot" />
     </main>
@@ -250,12 +260,33 @@ h3 span {
 }
 .block {
   position: absolute;
-  inset-inline: 3px 4px;
+  left: 3px;
+  width: calc(100% - 7px);
+  padding: 0;
+  border: 0;
   border-radius: 6px;
   background: var(--go);
   color: #fff;
+  font: inherit;
   font-size: 0.88rem;
   line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.block:active {
+  filter: brightness(1.2);
+}
+.block svg {
+  position: absolute;
+  top: 9px;
+  right: 5px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .text {
   display: flex;
@@ -336,12 +367,7 @@ h3 button {
   text-align: left;
   cursor: pointer;
 }
-h3 [aria-pressed='true'] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-/* An inline-block doesn't take over the underline. */
+/* The breaks between them are written out. */
 h3 button span {
   display: inline-block;
 }

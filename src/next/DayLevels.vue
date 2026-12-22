@@ -11,7 +11,7 @@ import type { Level, Levels } from './useLevels'
  * low water in cm, and every number behind it. The times above are calculated;
  * this is what lets you judge the close ones yourself.
  */
-const props = defineProps<{ model: Crossings; levels: Levels; offset: number; explain?: boolean; departures?: { at: string; cm: string }[] }>()
+const props = defineProps<{ model: Crossings; levels: Levels; offset: number; explain?: boolean; departures?: { at: string; cm: string }[]; spans?: { start: number; end: number; unsure: boolean }[] }>()
 const { t } = useI18n()
 const { limit, now, live, status, weatherUntil, ruleText, stationId, time, signed } = props.model
 
@@ -101,6 +101,7 @@ async function toggle() {
   const i = data.value.levels.findIndex((l) => l.t >= from)
   const row = table.value?.querySelectorAll<HTMLElement>('tbody tr')[Math.max(0, i - 2)]
   if (table.value && row) table.value.scrollTop = row.offsetTop - 30
+  table.value?.scrollIntoView({ block: 'nearest' })
 }
 const cm = (v: number | null): string => (v === null ? '' : signed(v))
 const over = (v: number): boolean => Math.round(v) > limit.value
@@ -130,11 +131,12 @@ const over = (v: number): boolean => Math.round(v) > limit.value
           :style="{ left: Math.min(93, Math.max(7, x(tide.t))) + '%', top: y(tide.v) + '%' }"
         >{{ signed(tide.v) }}</span>
       </template>
+      <i v-for="s in spans" :key="s.start" class="span" :class="{ unsure: s.unsure }" :style="{ left: x(s.start) + '%', width: x(s.end) - x(s.start) + '%' }"></i>
       <i v-if="isToday && live?.level != null" class="dot" :style="{ left: x(now) + '%', top: y(live.level) + '%' }"></i>
       <span v-if="picked" class="readout" :style="{ left: Math.min(76, Math.max(24, x(picked.t))) + '%' }">{{ readout }}</span>
     </div>
-    <div class="hours" aria-hidden="true"><span v-for="h in [6, 12, 18]" :key="h" :style="{ left: x(wallTime(data.day.start, h)) + '%' }">{{ String(h).padStart(2, '0') }}</span></div>
-    <p v-if="explain" class="note">{{ t('nv.chartNote', { cm: signed(limit) }) }}</p>
+    <div class="hours" :class="{ under: spans?.length }" aria-hidden="true"><span v-for="h in [6, 12, 18]" :key="h" :style="{ left: x(wallTime(data.day.start, h)) + '%' }">{{ String(h).padStart(2, '0') }}</span></div>
+    <p v-if="explain" class="note">{{ t('nv.chartNote', { cm: signed(limit) }) }} <template v-if="spans?.length">{{ t('nv.chartGo') }}</template></p>
     <p v-if="departures?.length" class="note">{{ t('nv.atDeparture') }} {{ departures.map((d) => t('nv.atTime', { cm: d.cm, time: d.at })).join(', ') }}.</p>
     <p v-if="close" class="note"><b>{{ t('nv.close') }}</b> {{ close }}</p>
     <p v-if="drift" class="note">{{ drift }}</p>
@@ -223,6 +225,18 @@ const over = (v: number): boolean => Math.round(v) > limit.value
   border-radius: 50%;
   background: var(--text-primary);
 }
+.span {
+  position: absolute;
+  /* Under the water, clear of the numbers in it. */
+  bottom: -9px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--go);
+}
+.span.unsure {
+  border: 1.5px dashed var(--go-ink);
+  background: var(--page);
+}
 .tide,
 .readout {
   position: absolute;
@@ -252,6 +266,9 @@ const over = (v: number): boolean => Math.round(v) > limit.value
   height: 1.3rem;
   color: var(--ink-soft);
   font-size: 0.8rem;
+}
+.hours.under {
+  margin-top: 9px;
 }
 .hours span {
   position: absolute;
