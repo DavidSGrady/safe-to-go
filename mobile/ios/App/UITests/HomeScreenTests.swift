@@ -51,6 +51,10 @@ final class HomeScreenTests: XCTestCase {
             XCUIDevice.shared.press(.home)
             sleep(35)
             keep("home-\(page)")
+            // The widget lands on whichever page had room.
+            home.swipeLeft()
+            sleep(3)
+            keep("home-\(page)-next")
         }
     }
 }
