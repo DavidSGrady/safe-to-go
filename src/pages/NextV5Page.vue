@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCrossings, type Day } from '@/next/useCrossings'
 import { useAnswer } from '@/next/useAnswer'
+import { usePlan } from '@/next/usePlan'
 import { rememberFrontPageDay } from '@/next/frontPageDay'
 import { wallTime } from '@/next/clock'
 import AnswerText from '@/next/AnswerText.vue'
@@ -18,7 +19,7 @@ import '@/next/next.css'
 
 const { t } = useI18n()
 const model = useCrossings()
-const { status, live, days, crossings, limit, levelAt, now, stationId, time, signed, dayName } = model
+const { status, live, days, crossings, limit, levelAt, now, stationId, time, signed } = model
 const answer = useAnswer(model)
 
 const night = computed(() => {
@@ -26,29 +27,16 @@ const night = computed(() => {
   return now.value < d.rise || now.value > d.set
 })
 
-const list = computed(() =>
-  days.value.map((d) => ({
-    day: d,
-    // Neap tides can stay under the limit for days: then the whole day is open.
-    allDay: crossings.value.some((w) => w.start <= Math.max(d.start, now.value) && (w.openEnded || w.deadline > d.end + 12 * 3_600_000)),
-    trips: crossings.value
-      .filter((w) => (w.start >= d.start || d.offset === 0) && w.start < d.end && w.deadline > now.value)
-      .map((w) => {
-        const open = w.start <= now.value && live.value?.phase === 'go'
-        return {
-          key: w.start,
-          from: open ? t('nv.now') : time(w.start),
-          to: w.openEnded ? '…' : time(w.deadline),
-          nextDay: !w.openEnded && w.deadline >= d.end ? dayName(w.deadline).toLocaleLowerCase() : '',
-          unsure: w.tideOnly,
-        }
-      }),
-  })),
-)
-const anyUnsure = computed(() => list.value.some((d) => d.trips.some((x) => x.unsure)))
+const { plan, anyUnsure } = usePlan(model)
+/** What carries over from the day before is already in the list there. */
+const list = computed(() => plan.value.map((d) => ({ ...d, slots: d.slots.filter((s) => !s.repeat) })))
+/** The column headings are written once, over the first day that has times. */
+const firstWithTimes = computed(() => list.value.find((d) => d.slots.some((s) => !s.allDay))?.day.offset)
 
 const openDay = ref<number | null>(null)
-/** The day's level every hour, coloured by the same limit as everything else. */
+/** −100 to +200 cm over the width of a bar. */
+const scale = (cm: number): number => Math.min(100, Math.max(2, ((cm + 100) / 300) * 100))
+/** The day's level every hour, against one line for the limit. */
 function hoursFor(d: Day) {
   const rows = []
   for (let h = 0; h < 24; h++) {
@@ -56,7 +44,7 @@ function hoursFor(d: Day) {
     const v = levelAt(ms)
     if (v === null) continue
     const can = crossings.value.some((w) => ms >= w.start && ms <= w.deadline) && Math.round(v) <= limit.value
-    rows.push({ ms, v, can, w: Math.min(100, Math.max(2, ((v + 100) / 300) * 100)) })
+    rows.push({ ms, v, can, w: scale(v) })
   }
   return rows
 }
@@ -67,7 +55,8 @@ function hoursFor(d: Day) {
     <header class="hero" :class="{ night }">
       <p class="wrap road">{{ t('nv.road') }}</p>
       <div class="wrap words"><AnswerText v-if="answer" :answer="answer" /></div>
-      <RoadScene class="scene" :level="live?.level ?? null" :limit="limit" :can="answer?.can ?? null" :night="night" />
+      <!-- No level, no picture: a dry road would be a guess. -->
+      <RoadScene v-if="live && live.level !== null" class="scene" :level="live.level" :limit="limit" :can="answer?.can ?? null" :night="night" />
     </header>
 
     <main class="wrap">
@@ -79,22 +68,23 @@ function hoursFor(d: Day) {
           <article v-for="d in list" :key="d.day.offset" class="day">
             <div class="head">
               <h3>{{ d.day.name }} <span>{{ d.day.date }}</span></h3>
-              <button type="button" class="more" :aria-expanded="openDay === d.day.offset" @click="openDay = openDay === d.day.offset ? null : d.day.offset">
+              <button type="button" class="more" :aria-label="`${t('nv.showLevels')}, ${d.day.name}`" :aria-expanded="openDay === d.day.offset" @click="openDay = openDay === d.day.offset ? null : d.day.offset">
                 {{ t('nv.showLevels') }}
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
               </button>
             </div>
-            <p v-if="d.allDay" class="allday">{{ t('nv.allDay') }}</p>
-            <p v-else-if="!d.trips.length" class="nothing">{{ t('nv.none') }}</p>
-            <template v-else>
-              <div class="cols" aria-hidden="true"><span>{{ t('nv.colFrom') }}</span><span>{{ t('nv.colTo') }}</span></div>
-              <p v-for="x in d.trips" :key="x.key" class="trip">
-                <span class="visually-hidden">{{ t('nv.colFrom') }} </span><b>{{ x.from }}</b>
+            <p v-if="!d.slots.length" class="nothing">{{ t(d.empty) }}</p>
+            <div v-if="d.slots.some((x) => !x.allDay)" class="cols" :class="{ first: d.day.offset === firstWithTimes }" aria-hidden="true"><span>{{ t('nv.colFrom') }}</span><span>{{ t('nv.colTo') }}</span></div>
+            <template v-for="x in d.slots" :key="x.key">
+              <p v-if="x.allDay" class="allday">{{ t('nv.allDay') }} <span v-if="x.unsure">{{ t('nv.unsure') }}</span></p>
+              <p v-else class="trip" :class="{ over: x.toDay }">
+                <span class="visually-hidden">{{ t('nv.colFrom') }} </span><b>{{ x.from ?? time(x.start) }}</b>
                 <span class="line" :class="{ unsure: x.unsure }"><i v-if="x.unsure">{{ t('nv.unsure') }}</i></span>
-                <span class="visually-hidden">{{ t('nv.colTo') }} </span><b>{{ x.to }}<small v-if="x.nextDay">{{ x.nextDay }}</small></b>
+                <span class="visually-hidden">{{ t('nv.colTo') }} </span><b v-if="x.to">{{ x.to }}<small v-if="x.toDay">{{ x.toDay }}</small></b><span v-else class="nothing">{{ t('nv.unknownEnd') }}</span>
               </p>
             </template>
-            <div v-if="openDay === d.day.offset" class="hours">
+            <div v-if="openDay === d.day.offset" class="hours" :style="{ '--limit': scale(limit) + '%' }">
+              <p class="limit" aria-hidden="true"><span></span><span class="at"><i>{{ t('nv.limitIs', { cm: signed(limit) }) }}</i></span></p>
               <p v-for="h in hoursFor(d.day)" :key="h.ms" :class="{ can: h.can }">
                 <span>{{ time(h.ms) }}</span><span class="bar"><i :style="{ width: h.w + '%' }"></i></span><span class="cm">{{ signed(h.v) }} cm</span>
               </p>
@@ -104,7 +94,7 @@ function hoursFor(d: Day) {
         </div>
         <p class="small">{{ t('nv.estimate') }} <template v-if="anyUnsure">{{ t('nv.unsureNote') }}</template></p>
       </section>
-      <NextFoot class="foot" />
+      <NextFoot :station-id="stationId" class="foot" />
     </main>
   </div>
 </template>
@@ -128,7 +118,7 @@ function hoursFor(d: Day) {
   color: #12262c;
 }
 .hero.night {
-  background: linear-gradient(#0c1c28, #1d3f50 76%);
+  background: linear-gradient(#0c1c28, #2b5364 76%);
   color: #f2f6f5;
 }
 .road,
@@ -142,8 +132,8 @@ function hoursFor(d: Day) {
 }
 .scene {
   flex: none;
-  height: 158px;
-  margin-top: -6px;
+  height: 180px;
+  margin-top: -22px;
 }
 .gauges {
   padding: 6px 0;
@@ -161,7 +151,7 @@ h2 {
   letter-spacing: -0.02em !important;
 }
 .day {
-  padding: 6px 0 12px;
+  padding: 8px 0 16px;
   border-bottom: 1px solid var(--border);
 }
 .head {
@@ -183,8 +173,7 @@ h3 span {
   color: var(--ink-soft);
   font-size: 0.86rem;
 }
-/* The headings hold for every day below, so they are said once. */
-.day:not(:first-child) .cols {
+.cols:not(.first) {
   display: none;
 }
 .trip {
@@ -202,12 +191,16 @@ h3 span {
   line-height: 1.35;
   letter-spacing: -0.03em;
 }
+.trip.over {
+  padding-bottom: 18px;
+}
 .trip b:last-child {
   text-align: right;
 }
 .trip small {
-  display: block;
-  margin-top: -6px;
+  position: absolute;
+  top: calc(100% - 4px);
+  right: 0;
   color: var(--ink-soft);
   font-size: 0.82rem;
   font-weight: 400;
@@ -221,7 +214,7 @@ h3 span {
   background: var(--go-ink);
 }
 .line.unsure {
-  background: repeating-linear-gradient(90deg, var(--ink-soft) 0 7px, transparent 7px 13px);
+  background: repeating-linear-gradient(90deg, var(--go-ink) 0 7px, transparent 7px 13px);
 }
 .line i {
   align-self: center;
@@ -230,6 +223,12 @@ h3 span {
   color: var(--ink-soft);
   font-size: 0.86rem;
   font-style: normal;
+}
+.allday span {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 .allday {
   color: var(--go-ink);
@@ -274,7 +273,6 @@ h3 span {
   grid-template-columns: 3rem minmax(0, 1fr) 4.4rem;
   align-items: center;
   gap: 10px;
-  padding: 3px 0;
   color: var(--ink-soft);
   font-size: 0.94rem;
 }
@@ -282,18 +280,35 @@ h3 span {
   color: var(--text-primary);
 }
 .bar {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--grid);
-  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 27px;
 }
 .bar i {
-  display: block;
-  height: 100%;
-  background: var(--no);
+  height: 6px;
+  border-radius: 3px;
+  background: #3b8aa0;
 }
-.can .bar i {
-  background: var(--go);
+/* The rows touch, so these pieces make one line down the list. */
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--limit);
+  border-left: 1.5px solid var(--text-primary);
+}
+.limit .at {
+  height: 22px;
+  position: relative;
+}
+.limit i {
+  position: absolute;
+  left: var(--limit);
+  transform: translateX(-50%);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-style: normal;
+  white-space: nowrap;
 }
 .cm {
   text-align: right;
@@ -322,8 +337,8 @@ h3 span {
     padding-top: 26px;
   }
   .scene {
-    height: clamp(190px, 17vw, 270px);
-    margin-top: -10px;
+    height: clamp(170px, 15.5vw, 300px);
+    margin-top: -14px;
   }
   .days {
     display: grid;
@@ -334,7 +349,8 @@ h3 span {
   .day {
     border: 0;
   }
-  .day:nth-child(-n + 3) .cols {
+  .day:nth-child(-n + 3) .cols,
+  .cols.first {
     display: flex;
   }
   .list {

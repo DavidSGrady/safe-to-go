@@ -47,13 +47,27 @@ h1 {
   line-height: 1.02;
   letter-spacing: -0.04em !important;
   text-wrap: balance;
+  /* Large letters carry more air on their left: line them up with the text. */
+  margin-left: -0.04em !important;
 }
 .sub {
-  margin-top: 8px !important;
+  margin-top: 10px !important;
   font-size: 1.06rem;
   line-height: 1.4;
 }
 .level {
   margin-top: 2px !important;
+  opacity: 0.85;
+}
+h1 + .level {
+  margin-top: 10px !important;
+}
+@media (min-width: 800px) {
+  .sub {
+    font-size: 1.25rem;
+  }
+  .sub:not(.level) {
+    margin-top: 14px !important;
+  }
 }
 </style>

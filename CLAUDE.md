@@ -99,7 +99,8 @@ here are written to be backward-compatible so either order is safe, but keep thi
   returning visitors**, live but linked from nowhere and `noindex` via `vercel.json`. Both open with one
   plain instruction (`useAnswer.ts`); v5 then lists earliest/latest departure under a picture of the road
   (`RoadScene.vue`), v6 shows the week as a calendar. v2–v4 were dropped as confusing and redirect to v5:
-  keep these to few marks and full sentences. `src/next/useCrossings.ts` runs the same `findWindows()`
+  keep these to few marks and full sentences. The list and the calendar both draw `src/next/usePlan.ts`
+  (what each day offers from now on, never more than the headline does). `src/next/useCrossings.ts` runs the same `findWindows()`
   over the same curve as the front page's rows, so times must match `/` exactly. Their words live in
   `src/next/messages.ts` (da + en only) so the public bundle doesn't carry them.
 - `src/components/` — `StatusHero`/`StickyVerdict` (verdict), `RoadCrossSection` (road sim),
