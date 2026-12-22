@@ -1,5 +1,8 @@
 name: Phone app
 
+# Runs only when asked: put "[build app]" in the commit message. A failed try
+# doesn't fail the run, so nobody gets mails about it; the job itself still
+# shows what happened.
 on:
   workflow_dispatch:
   push:
@@ -21,12 +24,10 @@ concurrency:
 
 jobs:
   ios:
-    # Both kinds, because the free arm machines are sometimes all taken.
-    strategy:
-      fail-fast: false
-      matrix:
-        machine: [macos-26, macos-26-intel]
-    runs-on: ${{ matrix.machine }}
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build app]')
+    continue-on-error: true
+    # Slower than the arm machines, but those are often all taken.
+    runs-on: macos-26-intel
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v5
@@ -69,7 +70,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: pictures-${{ matrix.machine }}
+          name: pictures
           path: pictures
           retention-days: 14
       - name: List the outcome on the run

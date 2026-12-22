@@ -9,6 +9,6 @@ iPhone first; Android uses the same pages and the same widget feed.
   `src/lib/widget.ts`), where the server has already worked out what to say and when. No safety logic in
   Swift. After `validUntil` (90 minutes after the oldest number used) it stops giving an answer.
 - **An opening is never announced as open** until a measurement confirms it; until then it says "check first".
-- **Build and pictures without a Mac:** `.github/workflows/mobile.yml` builds on GitHub's macOS runner, draws
+- **Build and pictures without a Mac:** put `[build app]` in a commit message and `.github/workflows/mobile.yml` builds on GitHub's macOS runner, draws
   every widget state, puts the widgets on a simulator's Home Screen and uploads it all as `pictures`.
 - **Not there yet:** signing and TestFlight (needs an Apple Developer account), notifications (same), Android.
