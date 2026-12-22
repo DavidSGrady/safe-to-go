@@ -3,6 +3,7 @@
   --go: #17683f;
   --no: #a3352a;
   --go-ink: #17683f;
+  --no-ink: #a3352a;
   --ink-soft: #55655f;
   min-height: 100dvh;
   font-variant-numeric: tabular-nums;
@@ -12,6 +13,7 @@
     --go: #1d7a4b;
     --no: #a83d31;
     --go-ink: #6fd19c;
+    --no-ink: #f0988c;
     --ink-soft: #a5b3ac;
   }
 }

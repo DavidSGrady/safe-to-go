@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useCrossings, type Day } from '@/next/useCrossings'
+import { useCrossings } from '@/next/useCrossings'
 import { useAnswer } from '@/next/useAnswer'
 import { usePlan } from '@/next/usePlan'
-import { rememberFrontPageDay } from '@/next/frontPageDay'
-import { wallTime } from '@/next/clock'
+import { useLevels } from '@/next/useLevels'
 import AnswerText from '@/next/AnswerText.vue'
 import RoadScene from '@/next/RoadScene.vue'
+import DayLevels from '@/next/DayLevels.vue'
 import NextBar from '@/next/NextBar.vue'
 import NextNotes from '@/next/NextNotes.vue'
 import NextFoot from '@/next/NextFoot.vue'
@@ -19,7 +19,7 @@ import '@/next/next.css'
 
 const { t } = useI18n()
 const model = useCrossings()
-const { status, live, days, crossings, limit, levelAt, now, stationId, time, signed } = model
+const { status, live, days, ruleText, limit, now, stationId, time } = model
 const answer = useAnswer(model)
 
 const night = computed(() => {
@@ -33,21 +33,7 @@ const list = computed(() => plan.value.map((d) => ({ ...d, slots: d.slots.filter
 /** The column headings are written once, over the first day that has times. */
 const firstWithTimes = computed(() => list.value.find((d) => d.slots.some((s) => !s.allDay))?.day.offset)
 
-const openDay = ref<number | null>(null)
-/** −100 to +200 cm over the width of a bar. */
-const scale = (cm: number): number => Math.min(100, Math.max(2, ((cm + 100) / 300) * 100))
-/** The day's level every hour, against one line for the limit. */
-function hoursFor(d: Day) {
-  const rows = []
-  for (let h = 0; h < 24; h++) {
-    const ms = wallTime(d.start, h)
-    const v = levelAt(ms)
-    if (v === null) continue
-    const can = crossings.value.some((w) => ms >= w.start && ms <= w.deadline) && Math.round(v) <= limit.value
-    rows.push({ ms, v, can, w: scale(v) })
-  }
-  return rows
-}
+const levels = useLevels(model)
 </script>
 
 <template>
@@ -66,33 +52,21 @@ function hoursFor(d: Day) {
         <h2>{{ t('nv.listTitle') }}</h2>
         <div class="days">
           <article v-for="d in list" :key="d.day.offset" class="day">
-            <div class="head">
-              <h3>{{ d.day.name }} <span>{{ d.day.date }}</span></h3>
-              <button type="button" class="more" :aria-label="`${t('nv.showLevels')}, ${d.day.name}`" :aria-expanded="openDay === d.day.offset" @click="openDay = openDay === d.day.offset ? null : d.day.offset">
-                {{ t('nv.showLevels') }}
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
-              </button>
-            </div>
+            <h3>{{ d.day.name }} <span>{{ d.day.date }}</span></h3>
             <p v-if="!d.slots.length" class="nothing">{{ t(d.empty) }}</p>
             <div v-if="d.slots.some((x) => !x.allDay)" class="cols" :class="{ first: d.day.offset === firstWithTimes }" aria-hidden="true"><span>{{ t('nv.colFrom') }}</span><span>{{ t('nv.colTo') }}</span></div>
             <template v-for="x in d.slots" :key="x.key">
               <p v-if="x.allDay" class="allday">{{ t('nv.allDay') }} <span v-if="x.unsure">{{ t('nv.unsure') }}</span></p>
-              <p v-else class="trip" :class="{ over: x.toDay }">
+              <p v-else class="trip" :class="{ over: x.to }">
                 <span class="visually-hidden">{{ t('nv.colFrom') }} </span><b>{{ x.from ?? time(x.start) }}</b>
                 <span class="line" :class="{ unsure: x.unsure }"><i v-if="x.unsure">{{ t('nv.unsure') }}</i></span>
-                <span class="visually-hidden">{{ t('nv.colTo') }} </span><b v-if="x.to">{{ x.to }}<small v-if="x.toDay">{{ x.toDay }}</small></b><span v-else class="nothing">{{ t('nv.unknownEnd') }}</span>
+                <span class="visually-hidden">{{ t('nv.colTo') }} </span><b v-if="x.to">{{ x.to }}<small>{{ x.toDay ? `${x.toDay}, ` : '' }}{{ t('nv.at', { cm: x.toLevel }) }}</small></b><span v-else class="nothing">{{ t('nv.unknownEnd') }}</span>
               </p>
             </template>
-            <div v-if="openDay === d.day.offset" class="hours" :style="{ '--limit': scale(limit) + '%' }">
-              <p class="limit" aria-hidden="true"><span></span><span class="at"><i>{{ t('nv.limitIs', { cm: signed(limit) }) }}</i></span></p>
-              <p v-for="h in hoursFor(d.day)" :key="h.ms" :class="{ can: h.can }">
-                <span>{{ time(h.ms) }}</span><span class="bar"><i :style="{ width: h.w + '%' }"></i></span><span class="cm">{{ signed(h.v) }} cm</span>
-              </p>
-              <RouterLink to="/" @click="rememberFrontPageDay(stationId, d.day.offset)">{{ t('nv.allLevels') }}</RouterLink>
-            </div>
+            <DayLevels :model="model" :levels="levels" :offset="d.day.offset" :explain="d.day.offset === 0" />
           </article>
         </div>
-        <p class="small">{{ t('nv.estimate') }} <template v-if="anyUnsure">{{ t('nv.unsureNote') }}</template></p>
+        <p class="small">{{ t('nv.estimate') }} {{ ruleText }} <template v-if="anyUnsure">{{ t('nv.unsureNote') }}</template></p>
       </section>
       <NextFoot :station-id="stationId" class="foot" />
     </main>
@@ -154,12 +128,8 @@ h2 {
   padding: 8px 0 16px;
   border-bottom: 1px solid var(--border);
 }
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
 h3 {
+  padding: 10px 0 8px;
   font-size: 1.06rem;
   font-weight: 600;
 }
@@ -202,9 +172,10 @@ h3 span {
   top: calc(100% - 4px);
   right: 0;
   color: var(--ink-soft);
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   font-weight: 400;
   letter-spacing: 0;
+  white-space: nowrap;
 }
 .line {
   display: flex;
@@ -240,84 +211,6 @@ h3 span {
 .nothing {
   padding: 8px 0;
   color: var(--ink-soft);
-}
-.more {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-.more svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.more[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-.hours {
-  padding-bottom: 14px;
-}
-.hours p {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) 4.4rem;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink-soft);
-  font-size: 0.94rem;
-}
-.hours .can {
-  color: var(--text-primary);
-}
-.bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 27px;
-}
-.bar i {
-  height: 6px;
-  border-radius: 3px;
-  background: #3b8aa0;
-}
-/* The rows touch, so these pieces make one line down the list. */
-.bar::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 var(--limit);
-  border-left: 1.5px solid var(--text-primary);
-}
-.limit .at {
-  height: 22px;
-  position: relative;
-}
-.limit i {
-  position: absolute;
-  left: var(--limit);
-  transform: translateX(-50%);
-  color: var(--text-primary);
-  font-size: 0.86rem;
-  font-style: normal;
-  white-space: nowrap;
-}
-.cm {
-  text-align: right;
-}
-.hours a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--text-primary);
 }
 .small {
   padding-top: 16px;
