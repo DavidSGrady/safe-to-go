@@ -12,6 +12,8 @@ export interface Slot {
   from: string | null
   /** The last departure; null when the data ends before the window does. */
   to: string | null
+  /** The level at the last departure, in cm. */
+  toLevel: string
   /** Set when the last departure is on a later day: its name, "torsdag". */
   toDay: string
   /** The whole day is open: no times to give. */
@@ -36,7 +38,7 @@ export interface PlanDay {
  */
 export function usePlan(model: Crossings) {
   const { t } = useI18n()
-  const { days, crossings, now, live, weatherUntil, levelAt, time, dayLabel } = model
+  const { days, crossings, now, live, weatherUntil, levelAt, time, dayLabel, signed } = model
 
   const plan = computed<PlanDay[]>(() => {
     const phase = live.value?.phase
@@ -65,6 +67,7 @@ export function usePlan(model: Crossings) {
             end: Math.min(w.until, day.end),
             from: !starts ? null : !current ? time(w.start) : t(phase === 'soon' ? 'nv.soon' : 'nv.now'),
             to: named ? time(w.deadline) : null,
+            toLevel: named ? signed(levelAt(w.deadline) ?? NaN) : '',
             toDay: named && w.deadline >= day.end ? dayLabel(w.deadline) : '',
             allDay,
             unsure: (named ? w.deadline : Math.min(w.until, day.end)) > weatherUntil.value,

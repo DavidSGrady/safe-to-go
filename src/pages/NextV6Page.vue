@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCrossings, type Day } from '@/next/useCrossings'
+import { useLevels } from '@/next/useLevels'
 import { useAnswer } from '@/next/useAnswer'
 import { usePlan } from '@/next/usePlan'
 import { wallTime } from '@/next/clock'
 import AnswerText from '@/next/AnswerText.vue'
+import DayLevels from '@/next/DayLevels.vue'
 import NextBar from '@/next/NextBar.vue'
 import NextNotes from '@/next/NextNotes.vue'
 import NextFoot from '@/next/NextFoot.vue'
@@ -17,7 +19,7 @@ import '@/next/next.css'
 
 const { t } = useI18n()
 const model = useCrossings()
-const { status, live, days, now, time, stationId } = model
+const { status, ruleText, live, days, now, time, signed, dayLabel, stationId } = model
 const answer = useAnswer(model)
 
 const HOURS = [3, 6, 9, 12, 15, 18, 21]
@@ -31,26 +33,50 @@ function pct(d: Day, ms: number): number {
 
 const phaseIsGo = computed(() => live.value?.phase === 'go')
 const { plan, anyUnsure } = usePlan(model)
+const levels = useLevels(model)
+
+/** The day whose levels are drawn under the calendar. */
+const chosen = ref(0)
+const detail = ref<HTMLElement | null>(null)
+function choose(offset: number) {
+  chosen.value = offset
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  detail.value?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' })
+}
+
+/** The chosen day's last departures, with the level at each. */
+const departures = computed(() =>
+  plan.value[chosen.value].slots.filter((s) => s.to && !s.toDay).map((s) => ({ at: s.to!, cm: s.toLevel })),
+)
+
 const columns = computed(() =>
-  plan.value.map((d) => ({
+  plan.value.map((d, i) => ({
     ...d,
+    // High water, written where the calendar is empty because of it.
+    close: levels.byDay.value[i].tides.some((tide) => tide.close && tide.t > now.value),
+    highs: levels.byDay.value[i].tides
+      .filter((tide) => tide.high && tide.t > now.value && !d.slots.some((s) => tide.t > s.start - 1_800_000 && tide.t < s.end + 3_600_000))
+      .map((tide) => ({ ...tide, top: pct(d.day, tide.t) })),
     now: d.day.offset === 0 ? pct(d.day, now.value) : null,
-    blocks: d.slots.map((s) => {
+    blocks: d.slots.map((s, n) => {
       const top = pct(d.day, s.start)
       const height = pct(d.day, s.end) - top
-      const lines = [s.from && !s.allDay, s.to, s.toDay, s.allDay].filter(Boolean).length
+      // "Now" has its own mark; the block needn't repeat it.
+      const from = s.start === now.value && phaseIsGo.value ? null : s.from
+      const next = d.slots[n + 1]
+      const lines = [from && !s.allDay, s.to, s.toDay, s.allDay].filter(Boolean).length
       const room = (n: number) => height >= 3.6 + n * 5
       return {
         ...s,
-        // "Now" has its own mark; the block needn't repeat it.
-        from: s.start === now.value && phaseIsGo.value ? null : s.from,
+        from,
         top,
         height,
         // A block is as tall as the time it stands for. Too low for its words: they go beside it.
         outside: !room(lines),
+        crowded: !!next && pct(d.day, next.start) - top - height < 7,
         // The dashes say it too, so the word gives way first.
         tag: s.unsure && room(lines + 1),
-        above: top + height > 88,
+        above: top > 12 && (top + height > 88 || (!!next && pct(d.day, next.start) - top - height < 7)),
       }
     }),
   })),
@@ -71,13 +97,13 @@ const columns = computed(() =>
       <NextNotes :model="model" class="notes" />
       <section v-if="status">
         <h2>{{ t('nv.calendarTitle') }}</h2>
-        <p class="lead">{{ t('nv.calendarSub') }}</p>
-        <div class="cal" tabindex="0" role="region" :aria-label="t('nv.calendarTitle')">
+        <p class="lead">{{ t('nv.calendarSub') }} {{ t('nv.tapDay') }}</p>
+        <div class="cal" :class="{ tall: columns.some((c) => c.close) }" tabindex="0" role="region" :aria-label="t('nv.calendarTitle')">
           <div class="axis" aria-hidden="true">
             <div class="axis-in"><span v-for="h in HOURS" :key="h" :style="{ top: (h / 24) * 100 + '%' }">{{ time(hourMs(h)) }}</span></div>
           </div>
-          <article v-for="c in columns" :key="c.day.offset" class="col" :class="{ today: c.day.offset === 0 }">
-            <h3>{{ c.day.name }}<span>{{ c.day.date }}</span></h3>
+          <article v-for="c in columns" :key="c.day.offset" class="col"  :class="{ today: c.day.offset === 0 }" @click="choose(c.day.offset)">
+            <h3><button type="button" :aria-pressed="chosen === c.day.offset">{{ c.day.name }}<br /><span>{{ c.day.date }}</span><template v-if="c.close"><br /><span>{{ t('nv.closeShort') }}</span></template></button></h3>
             <div class="body">
               <p v-if="!c.blocks.length" class="nothing">{{ t(c.empty) }}</p>
               <p
@@ -92,14 +118,19 @@ const columns = computed(() =>
                   <span v-else-if="b.from"><template v-if="b.start !== now">{{ `${t('nv.from')} ` }}</template><b>{{ b.from }}</b></span>
                   <i v-if="b.tag">{{ t('nv.unsure') }}</i>
                   <span v-else-if="b.unsure" class="visually-hidden">{{ t('nv.unsure') }}</span>
-                  <span v-if="b.to" class="to">{{ t('nv.by') }} <b>{{ b.to }}</b><template v-if="b.toDay"><br />{{ b.toDay }}</template></span>
+                  <span v-if="b.to && !(b.repeat && b.outside && b.crowded)" class="to">{{ t('nv.by') }} <b>{{ b.to }}</b><template v-if="b.toDay"><br />{{ b.toDay }}</template></span>
                 </span>
               </p>
+              <p v-for="h in c.highs" :key="h.t" class="high" :style="{ top: h.top + '%' }">{{ t('nv.highest', { cm: signed(h.v) }) }}</p>
               <p v-if="c.now !== null" class="now" :style="{ top: c.now + '%' }"><span :class="{ under: c.now < 5 }">{{ t('nv.now') }}</span></p>
             </div>
           </article>
         </div>
-        <p class="small">{{ t('nv.estimate') }} <template v-if="anyUnsure">{{ t('nv.unsureNote') }}</template></p>
+        <div ref="detail" class="detail">
+          <h2>{{ t('nv.levelsFor', { day: dayLabel(columns[chosen].day.start) }) }}</h2>
+          <DayLevels :key="chosen" :model="model" :levels="levels" :offset="chosen" explain :departures="departures" />
+        </div>
+        <p class="small">{{ t('nv.estimate') }} {{ ruleText }} <template v-if="anyUnsure">{{ t('nv.unsureNote') }}</template></p>
       </section>
       <NextFoot :station-id="stationId" class="foot" />
     </main>
@@ -153,6 +184,7 @@ h2 {
 }
 .cal {
   --axis: 2.9rem;
+  --head: 3.25rem;
   display: flex;
   margin: 0 -20px;
   padding: 0 20px 0 0;
@@ -169,7 +201,7 @@ h2 {
   left: 0;
   z-index: 3;
   flex: 0 0 calc(var(--axis) + 12px);
-  padding-top: 3.25rem;
+  padding-top: var(--head);
   background: var(--page);
 }
 .axis-in {
@@ -186,14 +218,18 @@ h2 {
 .v6 {
   --tall: 27rem;
 }
+.cal.tall {
+  --head: 4.4rem;
+}
 .col {
+  cursor: pointer;
   /* Two days and the edge of a third, so it's plain there is more. */
   flex: 0 0 calc((100% - var(--axis) - 12px) / 2.4);
   min-width: 7.4rem;
   scroll-snap-align: start;
 }
 h3 {
-  height: 3.25rem;
+  height: var(--head);
   padding-left: 6px;
   font-size: 1.02rem;
   font-weight: 600;
@@ -280,6 +316,37 @@ h3 span {
   bottom: auto;
   top: 0;
   border-radius: 0 0 6px 6px;
+}
+.high {
+  position: absolute;
+  inset-inline: 0;
+  transform: translateY(-50%);
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  text-align: center;
+}
+h3 button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+h3 [aria-pressed='true'] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+/* An inline-block doesn't take over the underline. */
+h3 button span {
+  display: inline-block;
+}
+.detail {
+  max-width: 720px;
 }
 .nothing {
   padding: 14px 8px;

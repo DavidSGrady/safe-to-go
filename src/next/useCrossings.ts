@@ -87,6 +87,16 @@ export function useCrossings() {
   })
 
   const status = computed(() => statusByStation.value[stationId.value] ?? null)
+  /** The rule behind every time shown, in words. */
+  const ruleText = computed(() => {
+    const r = rules.value
+    if (!r) return ''
+    return t('nv.rule', {
+      open: signed(r.cautionMaxCm - r.fallMarginCm),
+      close: signed(r.cautionMaxCm - r.floodMarginCm),
+      minutes: r.crossingMinutes + r.bufferMinutes,
+    })
+  })
   const limit = computed(() => rules.value?.cautionMaxCm ?? 50)
 
   const observed = computed(() =>
@@ -103,6 +113,14 @@ export function useCrossings() {
     const a = pts[i - 1]
     const b = pts[i]
     return a.v + ((b.v - a.v) * (ms - a.t)) / (b.t - a.t)
+  }
+  /**
+   * DMI's forecast alone, for holding against a measurement. Before the stored
+   * forecast begins the engine falls back to the tide table, which only shows
+   * how windy it was: left out.
+   */
+  function forecastAt(ms: number): number | null {
+    return ms < weatherFrom.value ? null : (status.value?.levelAt(ms) ?? null)
   }
   /** Measured where we have a measurement, otherwise the forecast. */
   const levelAt = (ms: number): number | null => observedAt(ms) ?? status.value?.levelAt(ms) ?? null
@@ -122,6 +140,14 @@ export function useCrossings() {
   })
   const rangeEnd = computed(() => days.value[DAY_COUNT - 1].end)
 
+  const weatherFrom = computed(() => {
+    const source = status.value?.forecastSource
+    if (source !== 'station' && source !== 'dkss') return -Infinity
+    return (forecastByStation.value[stationId.value] ?? []).reduce(
+      (m, f) => Math.min(m, Date.parse(f.forecastAt) || Infinity),
+      Infinity,
+    )
+  })
   /** Where DMI's weather forecast stops and the plain tide table takes over. */
   const weatherUntil = computed(() => {
     const source = status.value?.forecastSource
@@ -167,12 +193,12 @@ export function useCrossings() {
     if (!s) return null
     const m = momentAt(now.value, s.currentLevelCm)
     if (m.phase === 'go' && s.state !== 'safe') return { ...m, phase: 'wait', window: null }
-    if (m.phase !== 'go' && s.state === 'approaching') {
-      // The forecast may already count the window as open while the measured
-      // water is still at the limit: that window is next, not the tide after it.
-      const due = crossings.value.find((w) => w.start <= now.value && now.value <= w.deadline)
+    // The forecast may already count the window as open while the measured water
+    // is still over the limit. If it's falling, that window is next: it opens a
+    // little late. If it's rising, the window is gone.
+    const due = crossings.value.find((w) => w.start <= now.value && now.value <= w.deadline)
+    if (m.phase !== 'go' && (s.state === 'approaching' || (due && m.phase === 'flooded' && s.rising === false)))
       return { ...m, phase: 'soon', next: due ?? m.next }
-    }
     return m
   })
 
@@ -210,7 +236,7 @@ export function useCrossings() {
   }
 
   return {
-    store, loading, now, stationId, status, limit, levelAt, days, rangeEnd, weatherUntil,
+    store, loading, now, stationId, status, limit, ruleText, levelAt, observedAt, forecastAt, days, rangeEnd, weatherUntil,
     crossings, live, dayName, dayLabel, time, duration, signed,
   }
 }
