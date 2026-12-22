@@ -65,7 +65,7 @@ struct RoadScene: View {
 
             guard let over else { return }
             // Flattened at both ends, so extreme tides stay in the picture.
-            let y = road + (over > 0 ? -min(10, 3.5 + CGFloat(over) * 0.08) : min(15, 3 + CGFloat(-over) * 0.12))
+            let y = road + (over > 0 ? -min(10, 3.5 + CGFloat(over) * 0.08) : min(7, 2.5 + CGFloat(-over) * 0.06))
             fill(wave(y - 1.2, 1.8, 46, w, h, 12), 0x3b8aa0, 0x1f5a70, 0.45)
             fill(wave(y + 1.2, 2.2, 62, w, h, 0), 0x3b8aa0, 0x1f5a70, 0.88)
         }

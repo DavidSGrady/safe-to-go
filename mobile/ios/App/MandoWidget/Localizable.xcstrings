@@ -9,6 +9,12 @@
             "state": "translated",
             "value": "i morgen"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tomorrow"
+          }
         }
       }
     },
@@ -18,6 +24,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ingen friske tal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No fresh numbers"
           }
         }
       }
@@ -29,6 +41,12 @@
             "state": "translated",
             "value": "Tryk for at se vandstanden"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to see the water level"
+          }
         }
       }
     },
@@ -38,6 +56,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kan køres nu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can cross now"
           }
         }
       }
@@ -49,6 +73,12 @@
             "state": "translated",
             "value": "Kan ikke køres nu"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can’t cross now"
+          }
         }
       }
     },
@@ -58,6 +88,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kør senest"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave by"
           }
         }
       }
@@ -69,6 +105,12 @@
             "state": "translated",
             "value": "Vent til"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait until"
+          }
         }
       }
     },
@@ -78,6 +120,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ingen sidste afgang i prognosen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No last departure in the forecast"
           }
         }
       }
@@ -89,6 +137,12 @@
             "state": "translated",
             "value": "Tjek først"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check first"
+          }
         }
       }
     },
@@ -98,6 +152,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vejen bør åbne nu. Tryk for at se vandstanden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The road should be opening. Tap to see the water level"
           }
         }
       }
@@ -109,6 +169,12 @@
             "state": "translated",
             "value": "Ingen tider lige nu"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No times right now"
+          }
         }
       }
     },
@@ -118,6 +184,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ingen tider i prognosen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No times in the forecast"
           }
         }
       }
@@ -129,6 +201,12 @@
             "state": "translated",
             "value": "Vi mangler data"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We’re missing data"
+          }
         }
       }
     },
@@ -138,6 +216,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ cm kl. %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cm at %@"
           }
         }
       }
@@ -149,6 +233,12 @@
             "state": "translated",
             "value": "Grænse %@ cm"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit %@ cm"
+          }
         }
       }
     },
@@ -158,6 +248,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grænse %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit %@"
           }
         }
       }
@@ -169,6 +265,12 @@
             "state": "translated",
             "value": "%@ cm, grænse %@"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cm, limit %@"
+          }
         }
       }
     },
@@ -178,6 +280,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Målestation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measuring station"
           }
         }
       }
@@ -189,12 +297,24 @@
             "state": "translated",
             "value": "Vælg, hvilken måler tiderne kommer fra."
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose which gauge the times come from."
+          }
         }
       }
     },
     "Ribe Kammersluse": {
       "localizations": {
         "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ribe Kammersluse"
+          }
+        },
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ribe Kammersluse"
@@ -209,6 +329,12 @@
             "state": "translated",
             "value": "Mandø"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mandø"
+          }
         }
       }
     },
@@ -219,6 +345,12 @@
             "state": "translated",
             "value": "Kør til Mandø"
           }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive to Mandø"
+          }
         }
       }
     },
@@ -228,6 +360,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hvornår du kan køre, og hvor højt vandet står."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you can cross, and how high the water is."
           }
         }
       }

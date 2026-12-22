@@ -12,6 +12,7 @@ import handler from './api/widget.js'
 http.createServer((req, res) => {
   res.status = (code) => ((res.statusCode = code), res)
   res.json = (body) => (res.setHeader('Content-Type', 'application/json'), res.end(JSON.stringify(body)))
+  res.on('finish', () => console.log(new Date().toISOString(), res.statusCode, req.url))
   handler(req, res)
 }).listen(8787, () => console.log('http://localhost:8787/api/widget'))
 JS

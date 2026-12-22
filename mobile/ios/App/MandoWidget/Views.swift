@@ -97,7 +97,8 @@ struct SmallView: View {
         VStack(alignment: .leading, spacing: 0) {
             AnswerBlock(entry: entry, ink: Ink(entry.answer.tone, night: entry.night, plain: plain))
             Spacer(minLength: 0)
-            LevelLine(entry: entry, color: plain ? .primary : .white)
+            // White on the water; without water it stands on the sand.
+            LevelLine(entry: entry, color: plain ? .primary : entry.over == nil && !entry.night ? Color(hex: 0x12262c) : .white)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(EdgeInsets(top: 14, leading: 15, bottom: 11, trailing: 12))
@@ -142,7 +143,7 @@ struct LevelChart: View {
             let red: Color = plain ? .primary : Color(hex: night ? 0xf0988c : 0xa3352a)
             let green: Color = plain ? .primary : Color(hex: night ? 0x6fd19c : 0x17683f)
 
-            let plot = CGRect(x: 0, y: 14, width: size.width, height: size.height - 14 - 24)
+            let plot = CGRect(x: 0, y: 4, width: size.width - 25, height: size.height - 4 - 24)
             let levels = points.map(\.cm) + [feed.limit]
             let low = CGFloat(levels.min()!) - 6, high = CGFloat(levels.max()!) + 6
             func x(_ d: Date) -> CGFloat { min(max(d.timeIntervalSince(first) / last.timeIntervalSince(first), 0), 1) * plot.width }
@@ -156,7 +157,7 @@ struct LevelChart: View {
 
             let limit = y(feed.limit)
             g.stroke(Path { $0.move(to: CGPoint(x: 0, y: limit)); $0.addLine(to: CGPoint(x: plot.maxX, y: limit)) }, with: .color(red), lineWidth: 1.2)
-            g.draw(Text(say("Limit \(Words.signed(feed.limit))")).font(.system(size: 10, weight: .semibold)).foregroundStyle(red), at: CGPoint(x: plot.maxX, y: limit - 2), anchor: .bottomTrailing)
+            g.draw(Text(verbatim: Words.signed(feed.limit)).font(.system(size: 11, weight: .semibold)).foregroundStyle(red), at: CGPoint(x: size.width, y: limit), anchor: .trailing)
 
             let measured = points.filter(\.measured)
             let forecast = points.filter { !$0.measured }
@@ -195,7 +196,7 @@ struct Backdrop: View {
         ZStack(alignment: .bottom) {
             Sky(night: entry.night)
             if family == .systemSmall {
-                RoadScene(over: entry.over, night: entry.night, roadAt: 0.36, millAt: 0.76).frame(height: 76)
+                RoadScene(over: entry.over, night: entry.night, roadAt: 0.36, millAt: 0.87).frame(height: 76)
             }
         }
     }

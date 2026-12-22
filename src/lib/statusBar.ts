@@ -1,10 +1,34 @@
+import { onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
+
 interface Native {
   Plugins?: { SystemBars?: { setStyle(o: { style: 'DARK' | 'LIGHT' }): Promise<void> } }
 }
 
-/** Phone app only: light or dark text in the phone's status bar. Does nothing in a browser. */
-export function setStatusBar(onDark: boolean): void {
-  const native = (window as unknown as { Capacitor?: Native }).Capacitor
-  // Capacitor names the style after the background, not the text.
-  void native?.Plugins?.SystemBars?.setStyle({ style: onDark ? 'DARK' : 'LIGHT' })?.catch(() => {})
+/**
+ * Phone app only: keeps the phone's clock and battery readable. They sit on the
+ * sky, which is dark at night whatever the phone's theme, and on the page once
+ * the sky has scrolled away.
+ */
+export function useStatusBar(sky: Ref<HTMLElement | null>, night: Ref<boolean>): void {
+  const darkTheme = window.matchMedia('(prefers-color-scheme: dark)')
+  let last: boolean | null = null
+  function update(): void {
+    const onSky = !sky.value || sky.value.getBoundingClientRect().bottom > 40
+    const dark = onSky ? night.value : darkTheme.matches
+    if (dark === last) return
+    last = dark
+    const native = (window as unknown as { Capacitor?: Native }).Capacitor
+    // Capacitor names the style after the background, not the text.
+    void native?.Plugins?.SystemBars?.setStyle({ style: dark ? 'DARK' : 'LIGHT' })?.catch(() => {})
+  }
+  watch(night, update)
+  onMounted(() => {
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    darkTheme.addEventListener('change', update)
+  })
+  onBeforeUnmount(() => {
+    window.removeEventListener('scroll', update)
+    darkTheme.removeEventListener('change', update)
+  })
 }

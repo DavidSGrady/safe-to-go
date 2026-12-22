@@ -57,13 +57,14 @@ jobs:
           set -o pipefail
           xcodebuild test -project mobile/ios/App/App.xcodeproj -scheme App \
             -destination "id=$PHONE" -resultBundlePath "$RUNNER_TEMP/result.xcresult" \
-            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO SITE_URL=http://localhost:8787 2>&1 \
+            -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO SITE_URL=http://localhost:8787 2>&1 \
             | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: .*(MandoWidget|Tests)|Test Case|\*\*|failed|Executed"
       - name: Collect the pictures
         if: always()
         run: |
           mkdir -p pictures
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path pictures || true
+          xcrun simctl spawn "$PHONE" log show --last 12m --style compact --predicate 'process == "MandoWidget" OR eventMessage CONTAINS "koertilmandoe"' 2>/dev/null | grep -iE "error|fail|crash|denied|MandoWidget\[" | tail -400 > "$RUNNER_TEMP/phone.log" || true
           cp "$RUNNER_TEMP"/*.log pictures/ || true
       - uses: actions/upload-artifact@v5
         if: always()

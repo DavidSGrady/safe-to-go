@@ -49,7 +49,7 @@ final class HomeScreenTests: XCTestCase {
             place.tap()
             sleep(3)
             XCUIDevice.shared.press(.home)
-            sleep(12)
+            sleep(35)
             keep("home-\(page)")
         }
     }
