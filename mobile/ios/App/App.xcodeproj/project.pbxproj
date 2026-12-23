@@ -363,15 +363,10 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A0F1C0DE0F1C0DE0F1C0DE02 /* OFL.txt in Resources */,
-				9ADF2C95CD495AACEFAC9782 /* Oswald-Bold.ttf in Resources */,
-				8710CC7A457CF486032034C7 /* Oswald-Bold.ttf in Resources */,
-				D67B70ED5520559520EBD262 /* Oswald-Medium.ttf in Resources */,
-				F61C1142CDB19527007EF7B2 /* Oswald-Medium.ttf in Resources */,
-				11E44CF7EEA92891350E11C6 /* Art.xcassets in Resources */,
 				3BBBCCEB7AD34C9B4C5E2D6D /* Art.xcassets in Resources */,
-				A0B9171D2392A177B343A62B /* Dial.swift in Sources */,
-				985D979BA763F890FD7C4ACD /* Dial.swift in Sources */,
+				F61C1142CDB19527007EF7B2 /* Oswald-Medium.ttf in Resources */,
+				8710CC7A457CF486032034C7 /* Oswald-Bold.ttf in Resources */,
+				A0F1C0DE0F1C0DE0F1C0DE02 /* OFL.txt in Resources */,
 				D1BC1CF6CF042E7FD4397FF8 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -393,6 +388,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				11E44CF7EEA92891350E11C6 /* Art.xcassets in Resources */,
+				D67B70ED5520559520EBD262 /* Oswald-Medium.ttf in Resources */,
+				9ADF2C95CD495AACEFAC9782 /* Oswald-Bold.ttf in Resources */,
 				3E96FC26996378A2E3629DA4 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -420,6 +418,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				985D979BA763F890FD7C4ACD /* Dial.swift in Sources */,
 				998FE6B92808B9B08ED5A1BD /* Feed.swift in Sources */,
 				FF06DDF9EFD12D5A682B8D07 /* MandoWidget.swift in Sources */,
 				A7096B341B2EF94C7C13E7C0 /* Poster.swift in Sources */,
@@ -440,6 +439,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A0B9171D2392A177B343A62B /* Dial.swift in Sources */,
 				847D341471927D9572BF36E3 /* SnapshotTests.swift in Sources */,
 				CB132B1D5DA4B6D9636CF6A4 /* Feed.swift in Sources */,
 				AE0CAC2DFEA7435FFEA3034B /* Poster.swift in Sources */,
