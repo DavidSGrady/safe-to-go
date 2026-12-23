@@ -1,4 +1,23 @@
+import AppIntents
 import Foundation
+
+enum Station: String, AppEnum {
+    case ribe = "9006701"
+    case mando = "9007101"
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Measuring station"
+    static let caseDisplayRepresentations: [Station: DisplayRepresentation] = [
+        .ribe: "Ribe Kammersluse",
+        .mando: "Mandø",
+    ]
+
+    var name: String {
+        switch self {
+        case .ribe: "Ribe Kammersluse"
+        case .mando: "Mandø"
+        }
+    }
+}
 
 /// Mirrors `WidgetFeed` in src/lib/widget.ts. The server decides what to say and
 /// when; nothing in here works out whether the road is open.

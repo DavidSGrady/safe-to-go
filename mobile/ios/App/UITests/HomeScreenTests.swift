@@ -22,7 +22,8 @@ final class HomeScreenTests: XCTestCase {
         keep("app-2")
 
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for page in 0..<2 {
+        // Poster small, clock small, clock medium: how many swipes along each one is.
+        for (page, swipes) in [0, 2, 3].enumerated() {
             XCUIDevice.shared.press(.home)
             sleep(2)
             home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5)
@@ -42,7 +43,7 @@ final class HomeScreenTests: XCTestCase {
             guard let row else { print(home.debugDescription); return XCTFail("Widget not in the gallery") }
             row.tap()
             sleep(4)
-            if page == 1 { home.swipeLeft(); sleep(2) }
+            for _ in 0..<swipes { home.swipeLeft(); sleep(2) }
             keep("choose-\(page)")
             let place = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget' OR label CONTAINS 'Tilføj widget'")).allElementsBoundByIndex.last { $0.isHittable }
             guard let place else { print(home.debugDescription); return XCTFail("Can't place the widget") }

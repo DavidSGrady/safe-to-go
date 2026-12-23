@@ -338,34 +338,194 @@
         }
       }
     },
-    "Drive to Mandø": {
+    "Then %@": {
       "localizations": {
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kør til Mandø"
+            "value": "Derefter %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drive to Mandø"
+            "value": "Then %@"
           }
         }
       }
     },
-    "When you can cross, and how high the water is.": {
+    "Drive %@": {
       "localizations": {
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hvornår du kan køre, og hvor højt vandet står."
+            "value": "Kør %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When you can cross, and how high the water is."
+            "value": "Drive %@"
+          }
+        }
+      }
+    },
+    "from %@": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fra %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from %@"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "now": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "now"
+          }
+        }
+      }
+    },
+    "From": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kør fra"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        }
+      }
+    },
+    "Latest": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senest"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave by"
+          }
+        }
+      }
+    },
+    "Measured at %@": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Målt ved %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measured at %@"
+          }
+        }
+      }
+    },
+    "Mandø poster": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mandø-plakat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mandø poster"
+          }
+        }
+      }
+    },
+    "Mandø clock": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mandø-ur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mandø clock"
+          }
+        }
+      }
+    },
+    "A picture of the road and the water, with the time you need.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Et billede af vejen og vandet med den tid, du skal bruge."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A picture of the road and the water, with the time you need."
+          }
+        }
+      }
+    },
+    "The green part of the ring is when you can drive. The red dot is now.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den grønne del af ringen er, hvornår du kan køre. Den røde prik er nu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The green part of the ring is when you can drive. The red dot is now."
           }
         }
       }

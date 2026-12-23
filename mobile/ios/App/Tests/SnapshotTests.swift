@@ -39,14 +39,18 @@ final class SnapshotTests: XCTestCase {
             ("5-tomorrow", Entry(date: dusk, feed: feed(at: dusk, cm: 73, .wait, moment("2026-12-23T05:35:00Z")))),
             ("6-old", Entry(date: day + 81 * 60, feed: open)),
         ]
+        Art.bundle = Bundle(for: Self.self)
+        XCTAssertNotNil(UIImage(named: "Mill", in: Art.bundle, with: nil))
         for language in ["da", "en"] {
             let path = try XCTUnwrap(Bundle(for: Self.self).path(forResource: language, ofType: "lproj"))
             Words.bundle = try XCTUnwrap(Bundle(path: path))
             Words.language = language
             for (name, entry) in cases {
                 let picture = HStack(spacing: 20) {
-                    card(SmallView(entry: entry), entry, .systemSmall, CGSize(width: 158, height: 158))
-                    card(MediumView(entry: entry), entry, .systemMedium, CGSize(width: 338, height: 158))
+                    card(PosterView(entry: entry, family: .systemSmall), PosterScene(entry: entry, wide: false), small)
+                    card(PosterView(entry: entry, family: .systemMedium), PosterScene(entry: entry, wide: true), medium)
+                    card(DialView(entry: entry, family: .systemSmall), DialBackdrop(night: entry.night), small)
+                    card(DialView(entry: entry, family: .systemMedium), DialBackdrop(night: entry.night), medium)
                     RectangularView(entry: entry).foregroundStyle(.white).frame(width: 160, height: 72).padding(12).background(Color(hex: 0x3c4a5a))
                 }.padding(20).background(Color(hex: 0x9fb0b8))
                 let renderer = ImageRenderer(content: picture)
@@ -59,9 +63,11 @@ final class SnapshotTests: XCTestCase {
         }
     }
 
-    private func card(_ view: some View, _ entry: Entry, _ family: WidgetFamily, _ size: CGSize) -> some View {
+    private let small = CGSize(width: 170, height: 170), medium = CGSize(width: 364, height: 170)
+
+    private func card(_ view: some View, _ backdrop: some View, _ size: CGSize) -> some View {
         view.frame(width: size.width, height: size.height)
-            .background(Backdrop(entry: entry, family: family))
+            .background(backdrop)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
@@ -72,6 +78,17 @@ final class SnapshotTests: XCTestCase {
         XCTAssertEqual(Answer(feed: f, at: f.validUntil).tone, .quiet)
         XCTAssertNil(Answer(feed: f, at: f.validUntil).time)
         XCTAssertEqual(Answer(feed: nil, at: now).tone, .quiet)
+    }
+
+    func testTheRingNeverPromisesMoreThanTheAnswer() {
+        let now = moment("2026-12-22T09:20:00Z")
+        func openings(_ state: Feed.State) -> [Entry.Opening] { Entry(date: now, feed: feed(at: now, cm: 40, state, now + 3600)).openings }
+        XCTAssertEqual(openings(.go).map(\.sure), [true, true])
+        XCTAssertEqual(openings(.due).map(\.sure), [false, true])
+        XCTAssertEqual(openings(.wait).count, 1)
+        let f = feed(at: now, cm: 40, .go, now + 3600)
+        XCTAssertTrue(Entry(date: f.validUntil, feed: f).openings.isEmpty)
+        XCTAssertTrue(Entry(date: f.validUntil, feed: f).trips.isEmpty)
     }
 
     func testStepsFollowTheClock() {

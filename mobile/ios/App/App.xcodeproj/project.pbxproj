@@ -27,12 +27,21 @@
 		998FE6B92808B9B08ED5A1BD /* Feed.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA48FEAC57618F07ABE60D10 /* Feed.swift */; };
 		9B9DDD278044D1F4A3AA8CD4 /* MandoWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 374E9975FF00A98657E8D98E /* MandoWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9D678BA84C199F9C24BB7191 /* HomeScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F260FF1EEC43C9D97D2AD4FA /* HomeScreenTests.swift */; };
-		A7096B341B2EF94C7C13E7C0 /* Scene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0309E7D75241C9684AA9B547 /* Scene.swift */; };
-		AE0CAC2DFEA7435FFEA3034B /* Scene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0309E7D75241C9684AA9B547 /* Scene.swift */; };
+		A7096B341B2EF94C7C13E7C0 /* Poster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0309E7D75241C9684AA9B547 /* Poster.swift */; };
+		AE0CAC2DFEA7435FFEA3034B /* Poster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0309E7D75241C9684AA9B547 /* Poster.swift */; };
 		BDBFFF26E368FDBD1B336352 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B9A7185A1BD4EC6B5DB3761 /* Foundation.framework */; };
 		CB132B1D5DA4B6D9636CF6A4 /* Feed.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA48FEAC57618F07ABE60D10 /* Feed.swift */; };
 		D1BC1CF6CF042E7FD4397FF8 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 17B951AE25FB3EB555A11606 /* Localizable.xcstrings */; };
 		FF06DDF9EFD12D5A682B8D07 /* MandoWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8113882D5D79336E72BAEA8B /* MandoWidget.swift */; };
+		985D979BA763F890FD7C4ACD /* Dial.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF02F14BF7282328930A7AE /* Dial.swift */; };
+		A0B9171D2392A177B343A62B /* Dial.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF02F14BF7282328930A7AE /* Dial.swift */; };
+		3BBBCCEB7AD34C9B4C5E2D6D /* Art.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 17EE82D4364C6284054D5DB3 /* Art.xcassets */; };
+		11E44CF7EEA92891350E11C6 /* Art.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 17EE82D4364C6284054D5DB3 /* Art.xcassets */; };
+		F61C1142CDB19527007EF7B2 /* Oswald-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 755DD9817100D694B22A2E3C /* Oswald-Medium.ttf */; };
+		D67B70ED5520559520EBD262 /* Oswald-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 755DD9817100D694B22A2E3C /* Oswald-Medium.ttf */; };
+		8710CC7A457CF486032034C7 /* Oswald-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C5AC074C13264C682665ABF2 /* Oswald-Bold.ttf */; };
+		9ADF2C95CD495AACEFAC9782 /* Oswald-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C5AC074C13264C682665ABF2 /* Oswald-Bold.ttf */; };
+		A0F1C0DE0F1C0DE0F1C0DE02 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = A0F1C0DE0F1C0DE0F1C0DE01 /* OFL.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -67,7 +76,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		0309E7D75241C9684AA9B547 /* Scene.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Scene.swift; sourceTree = "<group>"; };
+		0309E7D75241C9684AA9B547 /* Poster.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Poster.swift; sourceTree = "<group>"; };
 		17B951AE25FB3EB555A11606 /* Localizable.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		374E9975FF00A98657E8D98E /* MandoWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MandoWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -91,6 +100,11 @@
 		D8BFC53656A1C50A39C345AF /* Views.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
 		DA48FEAC57618F07ABE60D10 /* Feed.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Feed.swift; sourceTree = "<group>"; };
 		F260FF1EEC43C9D97D2AD4FA /* HomeScreenTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeScreenTests.swift; sourceTree = "<group>"; };
+		CFF02F14BF7282328930A7AE /* Dial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Dial.swift"; sourceTree = "<group>"; };
+		17EE82D4364C6284054D5DB3 /* Art.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Art.xcassets"; sourceTree = "<group>"; };
+		755DD9817100D694B22A2E3C /* Oswald-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Oswald-Medium.ttf"; path = "Fonts/Oswald-Medium.ttf"; sourceTree = "<group>"; };
+		C5AC074C13264C682665ABF2 /* Oswald-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Oswald-Bold.ttf"; path = "Fonts/Oswald-Bold.ttf"; sourceTree = "<group>"; };
+		A0F1C0DE0F1C0DE0F1C0DE01 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = OFL.txt; path = Fonts/OFL.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -141,9 +155,14 @@
 		43A0D8F12B53C58B63EAA539 /* MandoWidget */ = {
 			isa = PBXGroup;
 			children = (
+				A0F1C0DE0F1C0DE0F1C0DE01 /* OFL.txt */,
+				C5AC074C13264C682665ABF2 /* Oswald-Bold.ttf */,
+				755DD9817100D694B22A2E3C /* Oswald-Medium.ttf */,
+				17EE82D4364C6284054D5DB3 /* Art.xcassets */,
+				CFF02F14BF7282328930A7AE /* Dial.swift */,
 				DA48FEAC57618F07ABE60D10 /* Feed.swift */,
 				8113882D5D79336E72BAEA8B /* MandoWidget.swift */,
-				0309E7D75241C9684AA9B547 /* Scene.swift */,
+				0309E7D75241C9684AA9B547 /* Poster.swift */,
 				D8BFC53656A1C50A39C345AF /* Views.swift */,
 				D42382D0E794A1AF18B19131 /* Words.swift */,
 				17B951AE25FB3EB555A11606 /* Localizable.xcstrings */,
@@ -344,6 +363,15 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A0F1C0DE0F1C0DE0F1C0DE02 /* OFL.txt in Resources */,
+				9ADF2C95CD495AACEFAC9782 /* Oswald-Bold.ttf in Resources */,
+				8710CC7A457CF486032034C7 /* Oswald-Bold.ttf in Resources */,
+				D67B70ED5520559520EBD262 /* Oswald-Medium.ttf in Resources */,
+				F61C1142CDB19527007EF7B2 /* Oswald-Medium.ttf in Resources */,
+				11E44CF7EEA92891350E11C6 /* Art.xcassets in Resources */,
+				3BBBCCEB7AD34C9B4C5E2D6D /* Art.xcassets in Resources */,
+				A0B9171D2392A177B343A62B /* Dial.swift in Sources */,
+				985D979BA763F890FD7C4ACD /* Dial.swift in Sources */,
 				D1BC1CF6CF042E7FD4397FF8 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -394,7 +422,7 @@
 			files = (
 				998FE6B92808B9B08ED5A1BD /* Feed.swift in Sources */,
 				FF06DDF9EFD12D5A682B8D07 /* MandoWidget.swift in Sources */,
-				A7096B341B2EF94C7C13E7C0 /* Scene.swift in Sources */,
+				A7096B341B2EF94C7C13E7C0 /* Poster.swift in Sources */,
 				27020C4F4F7848EC176628FA /* Views.swift in Sources */,
 				6FA87AB5A324EF83AEEA993C /* Words.swift in Sources */,
 			);
@@ -414,7 +442,7 @@
 			files = (
 				847D341471927D9572BF36E3 /* SnapshotTests.swift in Sources */,
 				CB132B1D5DA4B6D9636CF6A4 /* Feed.swift in Sources */,
-				AE0CAC2DFEA7435FFEA3034B /* Scene.swift in Sources */,
+				AE0CAC2DFEA7435FFEA3034B /* Poster.swift in Sources */,
 				66BC1DEC23AC7D3F6353EFAB /* Views.swift in Sources */,
 				177BEF3F62479E368C65A503 /* Words.swift in Sources */,
 			);

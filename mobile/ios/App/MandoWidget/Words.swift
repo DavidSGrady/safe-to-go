@@ -30,11 +30,26 @@ enum Words {
     static func day(_ date: Date, from now: Date) -> String? {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
         if days == 0 { return nil }
-        if days == 1 { return say("tomorrow") }
+        return days == 1 ? say("tomorrow") : name(date, "EEEE")
+    }
+
+    /// "I dag", "Torsdag", at the start of a row.
+    static func weekday(_ date: Date, from now: Date) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return say("Today") }
+        let day = name(date, "EEEE")
+        return day.prefix(1).uppercased() + day.dropFirst()
+    }
+
+    /// "ons", "Wed"; nil for today.
+    static func shortDay(_ date: Date, from now: Date) -> String? {
+        calendar.isDate(date, inSameDayAs: now) ? nil : name(date, "EEE").replacingOccurrences(of: ".", with: "")
+    }
+
+    private static func name(_ date: Date, _ format: String) -> String {
         let f = DateFormatter()
         f.locale = locale
         f.timeZone = zone
-        f.dateFormat = "EEEE"
+        f.dateFormat = format
         return f.string(from: date)
     }
 
