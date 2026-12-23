@@ -25,7 +25,7 @@ struct PosterView: View {
                     sheet.text(time, .bold, sheet.wide ? 112 : 94, x: left - 2, top: 58, width: room).foregroundStyle(ink).widgetAccentable()
                 } else {
                     sheet.text(a.badge, .bold, sheet.wide ? 44 : 38, x: left, top: 26, width: room).foregroundStyle(ink).widgetAccentable()
-                    sheet.text(a.lead, .medium, sheet.wide ? 28 : 26, x: left, top: sheet.wide ? 82 : 76, width: min(room, 440), lines: 3).foregroundStyle(ink)
+                    sheet.text(a.lead, .medium, sheet.wide ? 28 : 25, x: left, top: sheet.wide ? 82 : 76, width: sheet.wide ? 380 : 218, lines: 3).foregroundStyle(ink)
                 }
                 HStack(spacing: 8 * sheet.scale) {
                     if let feed = entry.feed, let m = feed.measured {
@@ -117,7 +117,7 @@ struct PosterScene: View {
             let r: CGFloat = wide ? 84 : 40
             g.fill(Path(ellipseIn: CGRect(x: mill.x - r, y: top - (wide ? 56 : 28) - r, width: 2 * r, height: 2 * r)), with: .color(c.disc))
             if night {
-                let stars: [(CGFloat, CGFloat)] = wide ? [(328, 44), (258, 92), (38, 40), (208, 34), (356, 120)] : [(90, 40), (34, 72)]
+                let stars: [(CGFloat, CGFloat)] = wide ? [(328, 44), (258, 92), (38, 40), (208, 34), (300, 130)] : [(34, 60), (66, 92)]
                 for (x, y) in stars {
                     g.fill(Path(ellipseIn: CGRect(x: w - x - 2, y: y - 2, width: 4, height: 4)), with: .color(c.disc))
                 }

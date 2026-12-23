@@ -34,7 +34,8 @@ struct DialView: View {
         let a = entry.answer
         return VStack(spacing: 0) {
             if let time = a.time {
-                Text(a.lead).font(.system(size: 24 * u, weight: .semibold)).foregroundStyle(soft).lineLimit(1).frame(width: 164 * u)
+                Text(a.lead).font(.system(size: 23 * u, weight: .semibold)).foregroundStyle(soft).multilineTextAlignment(.center)
+                    .lineLimit(2).frame(width: 140 * u)
                 Text(time).font(.system(size: 66 * u, weight: .bold)).tracking(-2.2 * u).monospacedDigit().foregroundStyle(ink)
                     .lineLimit(1).frame(width: 186 * u).padding(.vertical, -4 * u)
             } else {
