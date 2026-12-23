@@ -43,7 +43,7 @@ struct DialView: View {
                     .lineLimit(3).frame(width: 172 * u).padding(.bottom, 8 * u)
             }
             if let feed = entry.feed, let m = feed.measured {
-                Text(say("\(Words.signed(m.cm)) cm at \(Words.time(m.t))")).font(.system(size: 21 * u, weight: .bold)).foregroundStyle(ink).lineLimit(1).frame(width: 176 * u)
+                Text(say("\(Words.signed(m.cm)) cm at \(Words.time(m.t))")).font(.system(size: 21 * u, weight: .bold)).foregroundStyle(ink).lineLimit(1).frame(width: 158 * u)
                 Text(say("Limit \(Words.signed(feed.limit))")).font(.system(size: 20 * u, weight: .semibold)).foregroundStyle(soft).lineLimit(1).frame(width: 130 * u)
             }
         }
