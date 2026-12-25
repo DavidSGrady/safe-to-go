@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Kør til Mandø</string>
+    <string name="lang">en</string>
+    <string name="go">You can cross now</string>
+    <string name="no">You can’t cross now</string>
+    <string name="check">Check first</string>
+    <string name="missing">We’re missing data</string>
+    <string name="old">No fresh numbers</string>
+    <string name="leave_by">Leave by</string>
+    <string name="wait_until">Wait until</string>
+    <string name="no_last">No last departure in the forecast</string>
+    <string name="opening">The road should be opening. Tap to see the water level</string>
+    <string name="no_times_now">No times right now</string>
+    <string name="no_times">No times in the forecast</string>
+    <string name="tap">Tap to see the water level</string>
+    <string name="tomorrow">tomorrow</string>
+    <string name="today">Today</string>
+    <string name="now">now</string>
+    <string name="latest">Leave by</string>
+    <string name="level">%1$s cm at %2$s</string>
+    <string name="limit">Limit %1$s</string>
+    <string name="limit_cm">Limit %1$s cm</string>
+    <string name="then">Then %1$s</string>
+    <string name="drive">Drive %1$s</string>
+    <string name="from_time">from %1$s</string>
+    <string name="measured_at">Measured at %1$s</string>
+    <string name="station">Measuring station</string>
+    <string name="ribe" translatable="false">Ribe Kammersluse</string>
+    <string name="mando" translatable="false">Mandø</string>
+    <string name="poster">Mandø poster</string>
+    <string name="poster_about">A picture of the road and the water, with the time you need.</string>
+    <string name="clock">Mandø clock</string>
+    <string name="clock_about">The green part of the ring is when you can drive. The red dot is now.</string>
+    <string name="from">Leave from</string>
+</resources>

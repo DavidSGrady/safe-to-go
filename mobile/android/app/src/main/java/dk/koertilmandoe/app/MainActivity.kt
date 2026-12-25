@@ -1,0 +1,12 @@
+package dk.koertilmandoe.app
+
+import com.getcapacitor.BridgeActivity
+import dk.koertilmandoe.app.widget.Widgets
+
+class MainActivity : BridgeActivity() {
+    override fun onStop() {
+        super.onStop()
+        // Someone who just saw fresh numbers in here should find the same on the Home Screen.
+        Widgets.fetchSoon(this)
+    }
+}

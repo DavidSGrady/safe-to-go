@@ -1,7 +1,7 @@
 # Phone app
 
-The website's own pages in a native shell (Capacitor), plus a native widget.
-iPhone first; Android uses the same pages and the same widget feed.
+The website's own pages in a native shell (Capacitor), plus native widgets.
+iPhone and Android use the same pages and the same widget feed.
 
 - **Pages:** `npm run sync` builds the site with `--mode app` (`.env.app`) into `www/` and copies it
   into `ios/`. In the app, `/` is the `/next-v5` page and data comes from the live `/api/conditions`.
@@ -13,4 +13,9 @@ iPhone first; Android uses the same pages and the same widget feed.
 - **An opening is never announced as open** until a measurement confirms it; until then it says "check first".
 - **Build and pictures without a Mac:** put `[build app]` in a commit message and `.github/workflows/mobile.yml` builds on GitHub's macOS runner, draws
   every widget state, puts the widgets on a simulator's Home Screen and uploads it all as `pictures`.
-- **Not there yet:** signing and TestFlight (needs an Apple Developer account), notifications (same), Android.
+- **Android:** Kotlin in `android/app/src/main/java/.../widget/`, one file per design as on the iPhone. The
+  widget is drawn as a picture (`Poster.kt`, `Clock.kt`), with the same words for screen readers. `Widgets.kt`
+  fetches every 15 minutes and redraws from the saved feed when the answer changes, so it goes quiet on time
+  without coverage too. `[build android]` in a commit message builds it on a Linux runner, tries it on an
+  emulator (`android/try.sh`) and keeps the unsigned app beside the pictures.
+- **Not there yet:** signing and TestFlight (needs an Apple Developer account), Google Play, notifications.

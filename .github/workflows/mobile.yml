@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci && npm ci --prefix mobile
-      - run: npm run sync --prefix mobile
+      - run: npm run sync:ios --prefix mobile
       - name: Start the widget feed
         run: |
           nohup mobile/serve-widget.sh > "$RUNNER_TEMP/feed.log" 2>&1 &
@@ -79,25 +79,4 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          import base64, glob, json, os, re, subprocess
-          def note(kind, title, lines):
-              text = '\n'.join(lines).replace('%', '%25').replace('\r', '').replace('\n', '%0A')
-              print(f'::{kind} title={title}::{text[:60000]}')
-          log = open(os.environ['RUNNER_TEMP'] + '/build.log', errors='replace').read().split('\n') if os.path.exists(os.environ['RUNNER_TEMP'] + '/build.log') else []
-          bad = [l for l in log if re.search(r'error:|\*\*|Test Case .*(passed|failed)|Executed', l)]
-          note('notice', 'Build', list(dict.fromkeys(bad))[:60] or log[-40:])
-          names = {}
-          for t in json.load(open('pictures/manifest.json')) if os.path.exists('pictures/manifest.json') else []:
-              for a in t['attachments']:
-                  names[a['exportedFileName']] = a['suggestedHumanReadableName']
-          out = []
-          for f in sorted(glob.glob('pictures/*')):
-              name = os.path.basename(f)
-              if name == 'manifest.json': continue
-              body = json.dumps({'encoding': 'base64', 'content': base64.b64encode(open(f, 'rb').read()).decode()})
-              r = subprocess.run(['gh', 'api', f"repos/{os.environ['GITHUB_REPOSITORY']}/git/blobs", '--input', '-', '--jq', '.sha'], input=body, capture_output=True, text=True)
-              out.append(f'{r.stdout.strip() or r.stderr.strip()[:200]} {names.get(name, name)}')
-          note('notice', 'Pictures', out or ['none'])
-          PY
+        run: python3 mobile/outcome.py "$RUNNER_TEMP/build.log" pictures

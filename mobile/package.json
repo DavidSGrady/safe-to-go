@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "web": "cd .. && vite build --mode app --outDir mobile/www --emptyOutDir",
-    "sync": "npm run web && cap sync"
+    "sync": "npm run web && cap sync",
+    "sync:ios": "npm run web && cap sync ios",
+    "sync:android": "npm run web && cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "8.7.1",
     "@capacitor/core": "8.7.1",
     "@capacitor/ios": "8.7.1"
   },

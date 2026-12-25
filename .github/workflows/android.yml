@@ -1,0 +1,73 @@
+name: Android app
+
+# Runs only when asked: put "[build android]" in the commit message. A failed
+# try doesn't fail the run, so nobody gets mails about it; the job itself still
+# shows what happened.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mobile/**'
+      - 'src/next/**'
+      - 'src/pages/NextV5Page.vue'
+      - 'src/lib/widget.ts'
+      - 'api/widget.ts'
+      - '.github/workflows/android.yml'
+
+permissions:
+  # Write is only for storing the pictures and the app as loose git objects
+  # (last step), which adds no commit or branch.
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build android]')
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci && npm ci --prefix mobile
+      - run: npm run sync:android --prefix mobile
+      - name: Build
+        # The unsigned release is the one for phones; the debug one reads the feed below.
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          cd mobile/android
+          ./gradlew --no-daemon assembleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/out/"
+          ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -PsiteUrl=http://10.0.2.2:8787 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+      - name: Start the widget feed
+        run: |
+          nohup mobile/serve-widget.sh > "$RUNNER_TEMP/out/feed.log" 2>&1 &
+          for i in $(seq 30); do curl -sf localhost:8787/api/widget | head -c 300 && break; sleep 2; done
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Try it on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash mobile/android/try.sh "$RUNNER_TEMP/out"
+      - name: List the outcome on the run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat "$RUNNER_TEMP/out/test.log" >> "$RUNNER_TEMP/build.log" || true
+          python3 mobile/outcome.py "$RUNNER_TEMP/build.log" "$RUNNER_TEMP/out"

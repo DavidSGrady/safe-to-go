@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang">da</string>
+    <string name="go">Kan køres nu</string>
+    <string name="no">Kan ikke køres nu</string>
+    <string name="check">Tjek først</string>
+    <string name="missing">Vi mangler data</string>
+    <string name="old">Ingen friske tal</string>
+    <string name="leave_by">Kør senest</string>
+    <string name="wait_until">Vent til</string>
+    <string name="no_last">Ingen sidste afgang i prognosen</string>
+    <string name="opening">Vejen bør åbne nu. Tryk for at se vandstanden</string>
+    <string name="no_times_now">Ingen tider lige nu</string>
+    <string name="no_times">Ingen tider i prognosen</string>
+    <string name="tap">Tryk for at se vandstanden</string>
+    <string name="tomorrow">i morgen</string>
+    <string name="today">I dag</string>
+    <string name="now">nu</string>
+    <string name="latest">Senest</string>
+    <string name="level">%1$s cm kl. %2$s</string>
+    <string name="limit">Grænse %1$s</string>
+    <string name="limit_cm">Grænse %1$s cm</string>
+    <string name="then">Derefter %1$s</string>
+    <string name="drive">Kør %1$s</string>
+    <string name="from_time">fra %1$s</string>
+    <string name="measured_at">Målt ved %1$s</string>
+    <string name="station">Målestation</string>
+    <string name="poster">Mandø-plakat</string>
+    <string name="poster_about">Et billede af vejen og vandet med den tid, du skal bruge.</string>
+    <string name="clock">Mandø-ur</string>
+    <string name="clock_about">Den grønne del af ringen er, hvornår du kan køre. Den røde prik er nu.</string>
+    <string name="from">Kør fra</string>
+</resources>
