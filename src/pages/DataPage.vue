@@ -205,6 +205,8 @@ interface Row {
   forecast: number | null
   drift: number | null
   safety: RowSafety
+  /** Not measured, and past DMI's forecast: the tide table alone, without wind. */
+  tideOnly: boolean
 }
 
 // Time range covered by the weather-inclusive forecast rows loaded for this
@@ -222,6 +224,13 @@ const weatherCoverage = computed<{ from: number; to: number } | null>(() => {
   }
   return from < to ? { from, to } : null
 })
+
+// Where the numbers stop including wind and air pressure. With the wind toggle
+// off the tide table is the chosen forecast, so there is nothing to mark. With
+// it on and no forecast loaded, every unmeasured number is the tide table's.
+const weatherUntil = computed(() =>
+  viewStatus.value?.windAdjustmentEnabled ? (weatherCoverage.value?.to ?? -Infinity) : Infinity,
+)
 
 const rows = computed<Row[]>(() => {
   if (!viewStatus.value) return []
@@ -253,6 +262,7 @@ const rows = computed<Row[]>(() => {
       // Judged on the rounded value the row displays, so number and color
       // can never disagree.
       safety: safetyFor(t, shown),
+      tideOnly: observed === null && t > weatherUntil.value,
     })
   }
   return out
@@ -295,15 +305,23 @@ function toggleDrift(rowT: number) {
 // "Last safe start" boundary: a marker rendered between the last green row
 // and the first amber row of each window, carrying the exact deadline time
 // (the rows themselves are only slot-aligned).
-const deadlineByRowT = computed<Map<number, string>>(() => {
-  const map = new Map<number, string>()
+interface Mark {
+  time: string
+  /** Rests on the tide table alone, so the time is provisional. */
+  tideOnly: boolean
+}
+const deadlineByRowT = computed<Map<number, Mark>>(() => {
+  const map = new Map<number, Mark>()
+  // The deadline is counted back from when the water gets too high, so that
+  // moment is the one the forecast has to reach.
+  const lead = ((rules.value?.crossingMinutes ?? 0) + (rules.value?.bufferMinutes ?? 0)) * 60_000
   const rs = rows.value
   if (rs.length === 0) return map
   const step = granularity.value * 60_000
   for (const w of dayWindows.value) {
     if (w.deadline <= w.start) continue
     const row = rs.find((r) => w.deadline >= r.t && w.deadline < r.t + step)
-    if (row) map.set(row.t, fmtTime(w.deadline, locale.value))
+    if (row) map.set(row.t, { time: fmtTime(w.deadline, locale.value), tideOnly: w.deadline + lead > weatherUntil.value })
   }
   return map
 })
@@ -312,14 +330,14 @@ const deadlineByRowT = computed<Map<number, string>>(() => {
 // marked like the last departure. Placed above the first row at or after
 // the opening, i.e. the first green row. A window already open at midnight
 // opened the day before, so it gets no marker here.
-const opensBeforeRowT = computed<Map<number, string>>(() => {
-  const map = new Map<number, string>()
+const opensBeforeRowT = computed<Map<number, Mark>>(() => {
+  const map = new Map<number, Mark>()
   const rs = rows.value
   if (rs.length === 0) return map
   for (const w of dayWindows.value) {
     if (w.deadline <= w.start || w.start <= rs[0].t) continue
     const row = rs.find((r) => r.t >= w.start)
-    if (row) map.set(row.t, fmtTime(w.start, locale.value))
+    if (row) map.set(row.t, { time: fmtTime(w.start, locale.value), tideOnly: w.start > weatherUntil.value })
   }
   return map
 })
@@ -420,7 +438,17 @@ const fcBoundaryT = computed<number | null>(() => {
       forecastAfter = true
     }
   }
-  return forecastAfter ? lastObs : null
+  if (!forecastAfter) return null
+  // "Forecast from here on" would be wrong when only the tide table follows.
+  return rows.value.find((r) => r.t > lastObs!)?.tideOnly ? null : lastObs
+})
+
+// Where DMI's forecast hands over to the tide table: the day's first row
+// without wind. `ends` = the forecast stops on this day, rather than before it.
+const windBoundary = computed<{ t: number; ends: boolean } | null>(() => {
+  const i = rows.value.findIndex((r) => r.tideOnly)
+  if (i < 0) return null
+  return { t: rows.value[i].t, ends: i > 0 && weatherUntil.value >= rows.value[0].t }
 })
 
 // The row whose time slot contains "now" (only meaningful on today's view).
@@ -722,16 +750,20 @@ defineExpose({ jumpToNow, scrollToTime })
 
       <ol v-if="rows.length > 0" class="rows" :aria-label="t('data.title')">
         <template v-for="r in rows" :key="r.t">
-          <li v-if="opensBeforeRowT.has(r.t)" class="deadline-row opens-row" role="note">
+          <li v-if="r.t === windBoundary?.t" class="wind-divider" role="note">
+            <strong>{{ t(windBoundary.ends ? 'data.tideOnly.ends' : 'data.tideOnly.beyond') }}</strong>
+            <span>{{ t('data.tideOnly.body') }}</span>
+          </li>
+          <li v-if="opensBeforeRowT.has(r.t)" class="deadline-row opens-row" :class="{ provisional: opensBeforeRowT.get(r.t)?.tideOnly }" role="note">
             <span class="deadline-body">
               <span class="deadline-main">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                   <path d="M2 6h7.5M6.5 3l3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
                 {{ t('data.opensAt') }}
-                <span class="deadline-time mono">{{ opensBeforeRowT.get(r.t) }}</span>
+                <span class="deadline-time mono">{{ opensBeforeRowT.get(r.t)?.time }}</span>
               </span>
-              <span class="deadline-note">{{ t('data.estimateNote') }}</span>
+              <span class="deadline-note">{{ t(opensBeforeRowT.get(r.t)?.tideOnly ? 'data.tideOnly.note' : 'data.estimateNote') }}</span>
             </span>
           </li>
           <li
@@ -749,7 +781,7 @@ defineExpose({ jumpToNow, scrollToTime })
               <div class="bar-track">
                 <div
                   class="bar-fill"
-                  :class="['is-' + r.safety, r.observed === null ? 'is-forecast' : '']"
+                  :class="['is-' + r.safety, r.observed === null ? 'is-forecast' : '', r.tideOnly ? 'is-tide' : '']"
                   :style="{ width: pct(r.observed ?? r.forecast ?? 0) + '%' }"
                 ></div>
                 <div class="road-marker" :style="{ left: roadPct + '%' }" :title="t('data.roadMarker')"></div>
@@ -791,11 +823,11 @@ defineExpose({ jumpToNow, scrollToTime })
               </Transition>
             </div>
             <span v-else-if="r.observed === null && r.time.endsWith('00')" class="tag">{{
-              t('data.forecastTag')
+              t(r.tideOnly ? 'data.tideOnly.tag' : 'data.forecastTag')
             }}</span>
             <span v-else class="tag spacer"></span>
           </li>
-          <li v-if="deadlineByRowT.has(r.t)" class="deadline-row" role="note">
+          <li v-if="deadlineByRowT.has(r.t)" class="deadline-row" :class="{ provisional: deadlineByRowT.get(r.t)?.tideOnly }" role="note">
             <span class="deadline-body">
               <span class="deadline-main">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -803,9 +835,9 @@ defineExpose({ jumpToNow, scrollToTime })
                   <path d="M6 3.2V6l1.9 1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
                 </svg>
                 {{ t('data.lastSafeStart') }}
-                <span class="deadline-time mono">{{ deadlineByRowT.get(r.t) }}</span>
+                <span class="deadline-time mono">{{ deadlineByRowT.get(r.t)?.time }}</span>
               </span>
-              <span class="deadline-note">{{ t('data.estimateNote') }}</span>
+              <span class="deadline-note">{{ t(deadlineByRowT.get(r.t)?.tideOnly ? 'data.tideOnly.note' : 'data.estimateNote') }}</span>
             </span>
           </li>
           <li v-if="r.t === fcBoundaryT" class="fc-divider" role="note">
@@ -1447,6 +1479,15 @@ defineExpose({ jumpToNow, scrollToTime })
   );
 }
 
+/* The tide table alone. Below the limit it gets no colour: without the wind a
+   green would promise more than anyone knows. */
+.bar-fill.is-tide {
+  opacity: 0.4;
+}
+.bar-fill.is-tide:not(.is-flooded) {
+  background-color: var(--text-muted);
+}
+
 /* Invisible tap target over an amber bar — stretched a few px beyond the
    14px track so it's comfortably hittable on a phone without changing the
    dense row layout. */
@@ -1529,6 +1570,24 @@ defineExpose({ jumpToNow, scrollToTime })
   background: var(--verdict-safe-accent);
 }
 
+/* Times from the tide table alone don't get the colours of a real answer. */
+.deadline-row.provisional {
+  color: var(--text-secondary);
+  background: none;
+}
+.deadline-row.provisional::before,
+.deadline-row.provisional::after {
+  height: 0;
+  background: none;
+  border-top: 1px dashed var(--border-strong);
+  opacity: 1;
+}
+.deadline-row.provisional .deadline-time {
+  background: none;
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
 /* Where measurements hand over to forecast. */
 .fc-divider {
   display: flex;
@@ -1545,6 +1604,24 @@ defineExpose({ jumpToNow, scrollToTime })
   height: 0;
   flex: 1;
   border-top: 1px dashed var(--border-strong);
+}
+/* Where DMI's forecast ends: the numbers below leave out the wind, so this one
+   is made to be noticed, unlike the quiet divider above. */
+.wind-divider {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 10px 0 6px;
+  padding: 10px 12px;
+  border-top: 2px solid var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.wind-divider strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
 }
 .road-marker {
   position: absolute;

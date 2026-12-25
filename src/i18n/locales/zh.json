@@ -197,6 +197,13 @@
     },
     "forecastTag": "预测",
     "fcBoundary": "实测数据到此为止 · 以下为预测",
+    "tideOnly": {
+      "ends": "DMI 预报到此为止",
+      "beyond": "DMI 预报尚未覆盖此时段",
+      "body": "此后仅为潮汐表数据，未计入风和气压，实际水位可能更高或更低。",
+      "note": "暂定：未计入风的影响",
+      "tag": "潮汐"
+    },
     "noData": "这一天暂无数据。",
     "jumpToNow": "跳到现在",
     "jumpToNowShort": "跳到现在",

@@ -197,6 +197,13 @@
     },
     "forecastTag": "Prognose",
     "fcBoundary": "Messungen enden hier · ab hier Prognose",
+    "tideOnly": {
+      "ends": "Die DMI-Prognose endet hier",
+      "beyond": "Die DMI-Prognose reicht nicht so weit",
+      "body": "Ab hier gilt nur die Gezeitentabelle. Wind und Luftdruck sind nicht berücksichtigt, das Wasser kann also höher oder niedriger stehen.",
+      "note": "Vorläufig: ohne Wind berechnet",
+      "tag": "Gezeiten"
+    },
     "noData": "Noch keine Daten für diesen Tag.",
     "jumpToNow": "Zu jetzt springen",
     "jumpToNowShort": "Zu jetzt",

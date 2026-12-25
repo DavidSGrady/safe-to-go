@@ -207,6 +207,13 @@
     },
     "forecastTag": "forecast",
     "fcBoundary": "measurements end here · forecast from here on",
+    "tideOnly": {
+      "ends": "DMI's forecast ends here",
+      "beyond": "DMI's forecast doesn't reach this far",
+      "body": "From here on it is the tide table only. Wind and air pressure are not included, so the water may end up higher or lower.",
+      "note": "Provisional: wind is not included",
+      "tag": "tide"
+    },
     "noData": "No data for this day yet.",
     "jumpToNow": "Jump to now",
     "jumpToNowShort": "Jump to now",
