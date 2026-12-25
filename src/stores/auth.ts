@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { Session } from '@supabase/supabase-js'
-import { getSupabase, isDemoMode } from '@/lib/supabase'
+import { getSupabase, hasSupabase } from '@/lib/supabase'
 
 export const useAuthStore = defineStore('auth', () => {
   const session = ref<Session | null>(null)
@@ -24,7 +24,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function init(): Promise<void> {
-    if (initialized.value || isDemoMode) {
+    if (initialized.value || !hasSupabase) {
       initialized.value = true
       return
     }

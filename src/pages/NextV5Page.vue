@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { isApp } from '@/lib/supabase'
+import { useStatusBar } from '@/lib/statusBar'
 import { useCrossings } from '@/next/useCrossings'
 import { useAnswer } from '@/next/useAnswer'
 import { usePlan } from '@/next/usePlan'
@@ -26,6 +28,9 @@ const night = computed(() => {
   const d = days.value[0]
   return now.value < d.rise || now.value > d.set
 })
+// In the phone app the clock and battery sit on the sky, whatever the phone's own theme.
+const hero = ref<HTMLElement | null>(null)
+if (isApp) useStatusBar(hero, night)
 
 const { plan, anyUnsure } = usePlan(model)
 /** What carries over from the day before is already in the list there. */
@@ -38,13 +43,15 @@ const levels = useLevels(model)
 
 <template>
   <div class="nv v5">
-    <header class="hero" :class="{ night }">
+    <header ref="hero" class="hero" :class="{ night }">
       <p class="wrap road">{{ t('nv.road') }}</p>
       <div class="wrap words"><AnswerText v-if="answer" :answer="answer" /></div>
       <!-- No level, no picture: a dry road would be a guess. -->
       <RoadScene v-if="live && live.level !== null" class="scene" :level="live.level" :limit="limit" :can="answer?.can ?? null" :night="night" />
     </header>
 
+    <!-- Keeps the page from running under the phone's clock once the sky has scrolled away. -->
+    <div v-if="isApp" class="under-clock" aria-hidden="true"></div>
     <main class="wrap">
       <NextBar class="gauges" :model="model" />
       <NextNotes :model="model" class="notes" />
@@ -78,15 +85,16 @@ const levels = useLevels(model)
   width: 100%;
   max-width: 1160px;
   margin: 0 auto;
-  padding-left: max(20px, env(safe-area-inset-left));
-  padding-right: max(20px, env(safe-area-inset-right));
+  padding-left: max(20px, var(--safe-area-inset-left, env(safe-area-inset-left)));
+  padding-right: max(20px, var(--safe-area-inset-right, env(safe-area-inset-right)));
 }
 .hero {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   min-height: 356px;
-  padding-top: calc(16px + env(safe-area-inset-top));
+  padding-top: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top)));
   overflow: hidden;
   background: linear-gradient(#d3e8ee, #f3efe1 72%);
   color: #12262c;
@@ -94,6 +102,17 @@ const levels = useLevels(model)
 .hero.night {
   background: linear-gradient(#0c1c28, #2b5364 76%);
   color: #f2f6f5;
+}
+.under-clock {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: var(--safe-area-inset-top, env(safe-area-inset-top));
+  margin-top: calc(-1 * var(--safe-area-inset-top, env(safe-area-inset-top)));
+  background: var(--page);
+}
+.under-clock ~ main {
+  position: relative;
 }
 .road,
 .words {
@@ -219,7 +238,7 @@ h3 span {
   max-width: 70ch;
 }
 .foot {
-  padding: 30px 0 calc(28px + env(safe-area-inset-bottom));
+  padding: 30px 0 calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
 }
 @media (min-width: 800px) {
   .hero {

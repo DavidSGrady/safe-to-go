@@ -1,4 +1,15 @@
-import { getSupabase, isDemoMode } from './supabase'
+import { API_BASE, getSupabase, isDemoMode } from './supabase'
+import {
+  mapForecast,
+  mapPrediction,
+  mapReading,
+  mapRules,
+  type ConditionsBundle,
+  type ForecastRow,
+  type PredictionRow,
+  type ReadingRow,
+  type RulesRow,
+} from './rows'
 import { demoForecast, demoPredictions, demoReadings, demoRules } from './demo'
 import type {
   ForecastPoint,
@@ -7,49 +18,6 @@ import type {
   RuleChangeLogEntry,
   SafetyRules,
 } from './types'
-
-interface ReadingRow {
-  observed_at: string
-  water_level_cm: number
-}
-
-interface PredictionRow {
-  predicted_at: string
-  prediction_type: 'minimum' | 'maximum' | '10minutes'
-  value_cm: number
-}
-
-interface RulesRow {
-  flood_margin_cm: number
-  fall_margin_cm: number
-  caution_max_cm: number
-  crossing_minutes: number
-  buffer_minutes: number
-  min_window_minutes: number
-  wind_adjustment_enabled: boolean
-  puddle_warning_enabled: boolean
-  puddle_warning_range_cm: number
-  playback_speed_pct: number
-  day_trip_mode: 'daytrip' | 'return' | 'off'
-  min_daytrip_minutes: number
-  absolute_min_daytrip_minutes: number
-  daytrip_rollover_hour: number
-  table_granularity_minutes: number
-  updated_at: string
-}
-
-/** Raw rows for one station, exactly as `/api/conditions` returns them. */
-interface StationRows {
-  readings: ReadingRow[]
-  predictions: PredictionRow[]
-  forecast: ForecastRow[]
-}
-
-interface ConditionsBundle {
-  rules: RulesRow | null
-  stations: Record<string, StationRows>
-  generatedAt: string
-}
 
 /** Everything the app needs for one render pass, keyed by station id. */
 export interface ConditionsSnapshot {
@@ -75,7 +43,7 @@ export interface ConditionsSnapshot {
 export async function fetchConditions(bypassCache = false): Promise<ConditionsSnapshot | null> {
   if (isDemoMode) return null
   try {
-    const url = bypassCache ? `/api/conditions?t=${Date.now()}` : '/api/conditions'
+    const url = `${API_BASE}/api/conditions${bypassCache ? `?t=${Date.now()}` : ''}`
     const res = await fetch(url, { headers: { Accept: 'application/json' } })
     if (!res.ok) return null
     const bundle = (await res.json()) as ConditionsBundle
@@ -96,26 +64,6 @@ export async function fetchConditions(bypassCache = false): Promise<ConditionsSn
     return null
   }
 }
-
-// Shared by the cached-bundle path and the direct-Supabase fallback so the two
-// can never drift apart.
-const mapReading = (r: ReadingRow): Reading => ({
-  observedAt: r.observed_at,
-  levelCm: Number(r.water_level_cm),
-})
-
-const mapPrediction = (p: PredictionRow): Prediction => ({
-  predictedAt: p.predicted_at,
-  predictionType: p.prediction_type,
-  levelCm: Number(p.value_cm),
-})
-
-const mapForecast = (r: ForecastRow): ForecastPoint => ({
-  forecastAt: r.forecast_at,
-  levelCm: Number(r.value_cm),
-  source: r.source,
-  generatedAt: r.generated_at,
-})
 
 export async function fetchReadings(stationId: string): Promise<Reading[]> {
   if (isDemoMode) return demoReadings(Date.now())
@@ -148,13 +96,6 @@ export async function fetchPredictions(stationId: string): Promise<Prediction[]>
   return (data as PredictionRow[]).map(mapPrediction)
 }
 
-interface ForecastRow {
-  forecast_at: string
-  value_cm: number
-  source: string
-  generated_at: string | null
-}
-
 export async function fetchForecast(stationId: string): Promise<ForecastPoint[]> {
   if (isDemoMode) return demoForecast(Date.now())
   const from = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
@@ -182,27 +123,6 @@ export async function fetchRules(): Promise<SafetyRules> {
     .single()
   if (error) throw error
   return mapRules(data as RulesRow)
-}
-
-function mapRules(row: RulesRow): SafetyRules {
-  return {
-    floodMarginCm: row.flood_margin_cm,
-    fallMarginCm: row.fall_margin_cm,
-    cautionMaxCm: row.caution_max_cm,
-    crossingMinutes: row.crossing_minutes,
-    bufferMinutes: row.buffer_minutes,
-    minWindowMinutes: row.min_window_minutes,
-    windAdjustmentEnabled: row.wind_adjustment_enabled,
-    puddleWarningEnabled: row.puddle_warning_enabled,
-    puddleWarningRangeCm: row.puddle_warning_range_cm,
-    playbackSpeedPct: row.playback_speed_pct,
-    dayTripMode: row.day_trip_mode,
-    minDaytripMinutes: row.min_daytrip_minutes,
-    absoluteMinDaytripMinutes: row.absolute_min_daytrip_minutes,
-    daytripRolloverHour: row.daytrip_rollover_hour,
-    tableGranularityMinutes: row.table_granularity_minutes,
-    updatedAt: row.updated_at,
-  }
 }
 
 export async function saveRules(rules: SafetyRules): Promise<void> {

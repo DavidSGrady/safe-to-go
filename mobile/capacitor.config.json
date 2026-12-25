@@ -1,0 +1,8 @@
+{
+  "appId": "dk.koertilmandoe.app",
+  "appName": "Kør til Mandø",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

@@ -1,0 +1,82 @@
+name: Phone app
+
+# Runs only when asked: put "[build app]" in the commit message. A failed try
+# doesn't fail the run, so nobody gets mails about it; the job itself still
+# shows what happened.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mobile/**'
+      - 'src/next/**'
+      - 'src/lib/widget.ts'
+      - 'api/widget.ts'
+      - '.github/workflows/mobile.yml'
+
+permissions:
+  # Write is only for storing the pictures as loose git objects (last step), which
+  # adds no commit or branch.
+  contents: write
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build app]')
+    continue-on-error: true
+    # Slower than the arm machines, but those are often all taken.
+    runs-on: macos-26-intel
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci && npm ci --prefix mobile
+      - run: npm run sync:ios --prefix mobile
+      - name: Start the widget feed
+        run: |
+          nohup mobile/serve-widget.sh > "$RUNNER_TEMP/feed.log" 2>&1 &
+          for i in $(seq 30); do curl -sf localhost:8787/api/widget | head -c 300 && break; sleep 2; done
+      - name: Start a Danish iPhone
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          phones = [d for r, ds in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in ds if d['name'].startswith('iPhone') and 'Pro' in d['name'] and 'Max' not in d['name']]
+          print(phones[-1]['udid'])")
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
+          xcrun simctl spawn "$id" defaults write "Apple Global Domain" AppleLanguages -array da-DK
+          xcrun simctl spawn "$id" defaults write "Apple Global Domain" AppleLocale -string da_DK
+          xcrun simctl shutdown "$id" && xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
+          xcrun simctl list devices booted
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test -project mobile/ios/App/App.xcodeproj -scheme App \
+            -destination "id=$PHONE" -resultBundlePath "$RUNNER_TEMP/result.xcresult" \
+            -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO SITE_URL=http://localhost:8787 2>&1 \
+            | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: .*(MandoWidget|Tests)|Test Case|\*\*|failed|Executed"
+      - name: Collect the pictures
+        if: always()
+        run: |
+          mkdir -p pictures
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path pictures || true
+          xcrun simctl spawn "$PHONE" log show --last 12m --style compact --predicate 'process == "MandoWidget" OR eventMessage CONTAINS "koertilmandoe"' 2>/dev/null | grep -iE "error|fail|crash|denied|MandoWidget\[" | tail -400 > "$RUNNER_TEMP/phone.log" || true
+          cp "$RUNNER_TEMP"/*.log pictures/ || true
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: pictures
+          path: pictures
+          retention-days: 14
+      - name: List the outcome on the run
+        # The pictures and errors can then be read through GitHub's API too, where
+        # artifact downloads are blocked: `gh api repos/{repo}/git/blobs/{sha}`.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 mobile/outcome.py "$RUNNER_TEMP/build.log" pictures

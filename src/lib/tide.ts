@@ -1,4 +1,5 @@
-import { startOfNextLocalDay } from './format'
+// ".js": api/widget.ts runs this file unbundled in Node, which wants the extension.
+import { startOfNextLocalDay } from './format.js'
 import type {
   ConfidenceTier,
   CurvePoint,
@@ -8,7 +9,7 @@ import type {
   SafeWindow,
   SafetyRules,
   StatusResult,
-} from './types'
+} from './types.js'
 
 /** Observations older than this are considered stale. */
 const FRESHNESS_MS = 45 * 60 * 1000

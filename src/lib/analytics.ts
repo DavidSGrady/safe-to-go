@@ -14,7 +14,7 @@
 // site, by design -- the numbers are read from the Supabase SQL editor using
 // supabase/visitor_queries.sql.
 
-import { isDemoMode } from './supabase'
+import { hasSupabase } from './supabase'
 
 /**
  * Routes worth counting. Must stay in step with COUNTED_ROUTES in api/visit.ts
@@ -39,7 +39,7 @@ function enabled(): boolean {
     // `vite dev` does not serve api/*, and a `vite preview` of a production
     // build would otherwise write to the real counters.
     import.meta.env.PROD &&
-    !isDemoMode &&
+    hasSupabase &&
     typeof navigator !== 'undefined' &&
     // Cheap automation filter; the real bot filtering is server-side.
     navigator.webdriver !== true
