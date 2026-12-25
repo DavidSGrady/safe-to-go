@@ -11,10 +11,14 @@ interface Native {
  */
 export function useStatusBar(sky: Ref<HTMLElement | null>, night: Ref<boolean>): void {
   const darkTheme = window.matchMedia('(prefers-color-scheme: dark)')
+  // Older Android web views can't draw behind the clock: there it sits on the
+  // phone's own light or dark background instead of the sky.
+  const chrome = Number(/Android.*Chrome\/(\d+)/.exec(navigator.userAgent)?.[1] ?? Infinity)
+  const behindClock = chrome >= 140
   let last: boolean | null = null
   function update(): void {
     const onSky = !sky.value || sky.value.getBoundingClientRect().bottom > 40
-    const dark = onSky ? night.value : darkTheme.matches
+    const dark = onSky && behindClock ? night.value : darkTheme.matches
     if (dark === last) return
     last = dark
     const native = (window as unknown as { Capacitor?: Native }).Capacitor

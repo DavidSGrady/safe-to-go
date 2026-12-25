@@ -102,14 +102,16 @@ class Clock(private val entry: Entry) {
         }
     }
 
+    /** As few lines as fit the width, broken where they come out most alike: "Kør senest / i morgen". */
     private fun wrap(text: String, pen: TextPaint, width: Float, most: Int): List<String> {
-        val lines = mutableListOf<String>()
-        for (word in text.split(" ")) {
-            val last = lines.lastOrNull()
-            if (last == null || lines.size < most && pen.measureText("$last $word") > width) lines += word
-            else lines[lines.size - 1] = "$last $word"
-        }
-        return lines
+        fun split(words: List<String>, count: Int): List<List<String>> =
+            if (count == 1) listOf(listOf(words.joinToString(" ")))
+            else (1..words.size - count + 1).flatMap { n -> split(words.drop(n), count - 1).map { listOf(words.take(n).joinToString(" ")) + it } }
+        fun widest(lines: List<String>) = lines.maxOf(pen::measureText)
+
+        val words = text.split(" ")
+        val best = (1..min(most, words.size)).map { count -> split(words, count).minBy(::widest) }
+        return best.firstOrNull { widest(it) <= width } ?: best.last()
     }
 
     private fun list(g: Canvas, width: Float) {
