@@ -197,6 +197,13 @@
     },
     "forecastTag": "voorspelling",
     "fcBoundary": "metingen eindigen hier · vanaf hier voorspelling",
+    "tideOnly": {
+      "ends": "De DMI-voorspelling eindigt hier",
+      "beyond": "De DMI-voorspelling reikt niet zo ver",
+      "body": "Vanaf hier geldt alleen de getijdentabel. Wind en luchtdruk zijn niet meegerekend, dus het water kan hoger of lager komen te staan.",
+      "note": "Voorlopig: wind is niet meegerekend",
+      "tag": "getij"
+    },
     "noData": "Nog geen gegevens voor deze dag.",
     "jumpToNow": "Spring naar nu",
     "jumpToNowShort": "Naar nu",

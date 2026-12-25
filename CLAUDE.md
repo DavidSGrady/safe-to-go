@@ -243,6 +243,10 @@ station's rows (see the migration header).
 ## Behavior gotchas
 - **Admin preview bar** shows only when `auth.isAdmin` and never in demo mode; it appears on
   `HomePage` after auth resolves (async, so it pops in shortly after load). No URL/route for it.
+- **End of DMI's forecast:** past ~5 days `levelAt()` silently becomes the tide table (no wind), which can
+  jump by a metre in a storm. `DataPage` marks it: a divider at the first such row, grey instead of
+  green/amber bars, tag "tidevand", and window times noted as provisional (`weatherUntil`, `Row.tideOnly`,
+  `data.tideOnly.*`). v5/v6 say "foreløbig" for the same thing. Never show a tide-only level as plain forecast.
 - **Return banner** (`ReturnBanner` → `status.lastDepartureToday`): filter is on the window's
   **deadline** being today (before next local midnight), not its start — otherwise a late window
   whose deadline slips past midnight shows an after-midnight "return today" time.

@@ -207,6 +207,13 @@
     },
     "forecastTag": "prognose",
     "fcBoundary": "målinger slutter her · herfra prognose",
+    "tideOnly": {
+      "ends": "DMI's prognose slutter her",
+      "beyond": "DMI's prognose når ikke hertil",
+      "body": "Herfra er det kun tidevandstabellen. Vind og lufttryk er ikke regnet med, så vandet kan komme til at stå både højere og lavere.",
+      "note": "Foreløbig: vinden er ikke regnet med",
+      "tag": "tidevand"
+    },
     "noData": "Ingen data for denne dag endnu.",
     "jumpToNow": "Hop til nu",
     "jumpToNowShort": "Hop til nu",

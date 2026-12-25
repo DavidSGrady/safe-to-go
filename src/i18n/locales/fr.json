@@ -197,6 +197,13 @@
     },
     "forecastTag": "prévision",
     "fcBoundary": "fin des mesures · prévisions à partir d'ici",
+    "tideOnly": {
+      "ends": "La prévision de DMI s'arrête ici",
+      "beyond": "La prévision de DMI ne va pas jusqu'ici",
+      "body": "À partir d'ici, seule la table des marées est utilisée. Le vent et la pression ne sont pas pris en compte : l'eau peut être plus haute ou plus basse.",
+      "note": "Provisoire : vent non pris en compte",
+      "tag": "marée"
+    },
     "noData": "Pas encore de données pour ce jour.",
     "jumpToNow": "Aller à maintenant",
     "jumpToNowShort": "Maintenant",
