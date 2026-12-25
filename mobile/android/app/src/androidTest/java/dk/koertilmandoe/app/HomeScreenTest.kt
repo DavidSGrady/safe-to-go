@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -36,10 +37,22 @@ class HomeScreenTest {
     }
 
     private fun tap(words: String) {
+        // The web page can redraw between finding a button and pressing it, which makes the found one stale.
+        repeat(3) {
+            try {
+                return press(words)
+            } catch (_: StaleObjectException) {
+                Thread.sleep(500)
+            }
+        }
+        press(words)
+    }
+
+    private fun press(words: String) {
         var found = find(words, 4_000)
         // The web view can be slow to tell about a panel that just opened: open it again.
         if (found == null && words != "Menu") {
-            repeat(2) { find("Menu", 2_000)?.click(); Thread.sleep(1_500) }
+            repeat(2) { tap("Menu"); Thread.sleep(1_500) }
             found = find(words, 6_000)
         }
         if (found == null) {
