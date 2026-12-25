@@ -605,9 +605,12 @@ defineExpose({ jumpToNow, scrollToTime })
 
     <template v-else>
       <div v-if="!embedded" ref="controlsEl" class="controls">
-        <!-- The page opens scrolled to "now", so in the app the menu stays in view. -->
-        <div v-if="isApp" class="ctl-row app-row">
-          <span class="brand-sub">{{ t('app.subtitle') }}</span>
+        <!-- The page opens scrolled to "now", so in the app the menu stays in view
+             and the stations get a row to themselves. -->
+        <div v-if="isApp" class="ctl-row">
+          <select v-model.number="selectedOffset" class="select" :aria-label="t('data.selectDay')">
+            <option v-for="d in dayOptions" :key="d.value" :value="d.value">{{ d.label }}</option>
+          </select>
           <DesignMenu />
         </div>
         <div class="ctl-row">
@@ -624,7 +627,7 @@ defineExpose({ jumpToNow, scrollToTime })
               {{ s.name }}
             </button>
           </div>
-          <select v-model.number="selectedOffset" class="select" :aria-label="t('data.selectDay')">
+          <select v-if="!isApp" v-model.number="selectedOffset" class="select" :aria-label="t('data.selectDay')">
             <option v-for="d in dayOptions" :key="d.value" :value="d.value">{{ d.label }}</option>
           </select>
         </div>
@@ -1050,9 +1053,6 @@ defineExpose({ jumpToNow, scrollToTime })
   background: var(--page);
   border-bottom: 1px solid var(--border);
 }
-.app-row {
-  justify-content: space-between;
-}
 .ctl-row {
   display: flex;
   align-items: center;
@@ -1145,7 +1145,7 @@ defineExpose({ jumpToNow, scrollToTime })
   font-size: 0.78rem;
   color: var(--text-secondary);
   flex: 1;
-  min-width: 0;
+  min-width: 1.3em; /* never cut the arrow */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1154,8 +1154,10 @@ defineExpose({ jumpToNow, scrollToTime })
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--accent);
-  flex: none;
+  min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .now-btn {
   flex: none;

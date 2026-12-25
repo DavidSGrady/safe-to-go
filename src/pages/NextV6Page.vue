@@ -166,7 +166,7 @@ const columns = computed(() =>
   padding-right: max(20px, env(safe-area-inset-right));
 }
 .hero {
-  padding: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top))) 0 22px;
+  padding: calc(16px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))) 0 22px;
   background: var(--grid);
 }
 .road {
@@ -179,8 +179,8 @@ const columns = computed(() =>
   position: sticky;
   z-index: 4;
   top: 0;
-  height: var(--safe-area-inset-top, env(safe-area-inset-top));
-  margin-top: calc(-1 * var(--safe-area-inset-top, env(safe-area-inset-top)));
+  height: max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+  margin-top: calc(-1 * max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)));
   background: var(--page);
 }
 .hero {
@@ -413,7 +413,7 @@ h3 button span {
   max-width: 70ch;
 }
 .foot {
-  padding: 24px 0 calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  padding: 24px 0 calc(28px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
 }
 @media (prefers-color-scheme: dark) {
   /* A full band of these at night should not light up the car. */

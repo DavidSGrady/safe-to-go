@@ -725,12 +725,12 @@ if (isApp) useStatusBar()
   overflow-x: clip;
   /* Room for the dock (now/freshness row + day buttons) and the floating
      "next crossing" pill above it, so nothing hides under them. */
-  padding: 12px 16px calc(172px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  padding: 12px 16px calc(172px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
   min-height: 100vh;
 }
 .shell.compact {
   /* Dock row + the floating "next crossing" pill above it. */
-  padding-bottom: calc(124px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  padding-bottom: calc(124px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
 }
 
 
@@ -998,7 +998,7 @@ if (isApp) useStatusBar()
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
   padding-top: 2px;
   /* The home-indicator inset is generous; the dock can sit partly in it. */
-  padding-bottom: max(2px, calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)) - 16px));
+  padding-bottom: max(2px, calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) - 16px));
 }
 .ctx,
 .days {
@@ -1029,7 +1029,7 @@ if (isApp) useStatusBar()
      plus the inset if the toolbar hides on scroll.
    - Home-screen app: the home indicator, below. */
 .shell.compact .dock {
-  padding-bottom: max(6px, calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)) - 8px));
+  padding-bottom: max(6px, calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) - 8px));
 }
 .shell.compact.ios-safari .dock {
   padding-bottom: 0;
@@ -1039,7 +1039,7 @@ if (isApp) useStatusBar()
    indicator. Clear it there. The inset (34 px on Face ID iPhones) is more than
    the indicator needs; 8 px of it can sit behind the buttons. */
 .shell.compact.home-screen .dock {
-  padding-bottom: max(8px, calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)) - 8px));
+  padding-bottom: max(8px, calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) - 8px));
 }
 .ctx.swapped .now {
   padding: 4px 12px;

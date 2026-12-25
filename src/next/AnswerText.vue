@@ -1,8 +1,34 @@
 <script setup lang="ts">
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { useAnswer } from './useAnswer'
 
 /** The answer in words, with a tick or a cross so it never rests on colour alone. */
-defineProps<{ answer: NonNullable<ReturnType<typeof useAnswer>['value']> }>()
+const props = defineProps<{ answer: NonNullable<ReturnType<typeof useAnswer>['value']> }>()
+
+// The time must never be cut off. Android's text size setting enlarges the
+// letters without the page knowing, so measure and shrink until the line fits.
+const title = ref<HTMLElement | null>(null)
+function fit(): void {
+  const el = title.value
+  if (!el) return
+  el.style.fontSize = ''
+  for (let i = 0; i < 3 && el.scrollWidth > el.clientWidth; i++) {
+    const set = parseFloat(el.style.fontSize || getComputedStyle(el).fontSize)
+    el.style.fontSize = `${Math.floor(set * (el.clientWidth / el.scrollWidth) * 0.98)}px`
+  }
+}
+let width = 0
+const resized = new ResizeObserver(([e]) => {
+  if (e.contentRect.width === width) return
+  width = e.contentRect.width
+  fit()
+})
+onMounted(() => {
+  if (title.value) resized.observe(title.value)
+  void document.fonts?.ready.then(fit)
+})
+onBeforeUnmount(() => resized.disconnect())
+watch(() => props.answer.title, () => void nextTick(fit))
 </script>
 
 <template>
@@ -11,7 +37,7 @@ defineProps<{ answer: NonNullable<ReturnType<typeof useAnswer>['value']> }>()
       <svg viewBox="0 0 20 20" aria-hidden="true"><path :d="answer.can ? 'M4.5 10.5l3.8 3.8 7.2-8' : 'M5.5 5.5l9 9M14.5 5.5l-9 9'" /></svg>
       {{ answer.badge }}
     </p>
-    <h1>{{ answer.title }}</h1>
+    <h1 ref="title">{{ answer.title }}</h1>
     <p v-if="answer.sub" class="sub">{{ answer.sub }}</p>
     <p v-if="answer.level" class="sub level">{{ answer.level }}</p>
   </div>
