@@ -9,6 +9,8 @@ import type { SafeWindow } from '@/lib/types'
 import { STATIONS, stationName } from '@/lib/stations'
 import LangSwitcher from '@/components/LangSwitcher.vue'
 import DesignMenu from '@/components/DesignMenu.vue'
+import { isApp } from '@/lib/supabase'
+import { useStatusBar } from '@/lib/statusBar'
 import FirstVisitNotice from '@/components/FirstVisitNotice.vue'
 import NotifyWhenPassable from '@/components/NotifyWhenPassable.vue'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
@@ -29,6 +31,7 @@ const props = withDefaults(
   defineProps<{ embedded?: boolean; stationId?: string; dayOffset?: number }>(),
   { embedded: false, stationId: undefined, dayOffset: undefined },
 )
+if (isApp && !props.embedded) useStatusBar()
 const emit = defineEmits<{ 'update:stationId': [string]; 'update:dayOffset': [number] }>()
 
 // Which station's data is shown — page-local so it doesn't change the
@@ -537,9 +540,10 @@ watch(
 function scrollToFirstRow() {
   const rowsEl = rootEl.value?.querySelector<HTMLElement>('.rows')
   if (!rowsEl) return
-  const axisH = rootEl.value?.querySelector<HTMLElement>('.axis')?.offsetHeight ?? 0
-  const top = props.embedded ? 0 : controlsH.value
-  window.scrollTo(0, rowsEl.getBoundingClientRect().top + window.scrollY - axisH - top - 8)
+  // The axis' own `top` covers what is stuck above it: controls, phone clock.
+  const axis = rootEl.value?.querySelector<HTMLElement>('.axis')
+  const above = axis ? axis.offsetHeight + parseFloat(getComputedStyle(axis).top) : 0
+  window.scrollTo(0, rowsEl.getBoundingClientRect().top + window.scrollY - above - 8)
 }
 
 /** Scroll the row whose time slot contains `t` to the middle of the screen
@@ -587,7 +591,7 @@ defineExpose({ jumpToNow, scrollToTime })
           <span class="brand-sub">{{ t('app.subtitle') }}</span>
         </div>
         <div class="top-right">
-          <DesignMenu />
+          <DesignMenu v-if="!isApp" />
           <LangSwitcher />
         </div>
       </header>
@@ -601,6 +605,11 @@ defineExpose({ jumpToNow, scrollToTime })
 
     <template v-else>
       <div v-if="!embedded" ref="controlsEl" class="controls">
+        <!-- The page opens scrolled to "now", so in the app the menu stays in view. -->
+        <div v-if="isApp" class="ctl-row app-row">
+          <span class="brand-sub">{{ t('app.subtitle') }}</span>
+          <DesignMenu />
+        </div>
         <div class="ctl-row">
           <div class="seg" role="group" :aria-label="t('data.stationLabel')">
             <button
@@ -693,7 +702,7 @@ defineExpose({ jumpToNow, scrollToTime })
 
       <p v-if="rows.length === 0" class="card none">{{ t('data.noData') }}</p>
 
-      <div v-if="rows.length > 0" class="axis" :style="{ top: (embedded ? 0 : controlsH) + 'px' }">
+      <div v-if="rows.length > 0" class="axis" :style="{ top: `calc(var(--clock, 0px) + ${embedded ? 0 : controlsH}px)` }">
         <span></span>
         <div class="axis-track">
           <div class="axis-tag-wrap" :style="{ left: roadPct + '%' }">
@@ -837,7 +846,7 @@ defineExpose({ jumpToNow, scrollToTime })
           ·
           <a href="https://mandoebussen.dk" target="_blank" rel="noopener">Mandøbussen</a>
         </p>
-        <p class="muted">
+        <p v-if="!isApp" class="muted">
           <RouterLink to="/status">{{ t('footer.status') }}</RouterLink>
           ·
           <RouterLink to="/display">{{ t('footer.display') }}</RouterLink>
@@ -1031,7 +1040,7 @@ defineExpose({ jumpToNow, scrollToTime })
    rows: station + day pickers, then the now-strip + freshness chip. */
 .controls {
   position: sticky;
-  top: 0;
+  top: var(--clock, 0px);
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -1040,6 +1049,9 @@ defineExpose({ jumpToNow, scrollToTime })
   padding: 10px 16px 8px;
   background: var(--page);
   border-bottom: 1px solid var(--border);
+}
+.app-row {
+  justify-content: space-between;
 }
 .ctl-row {
   display: flex;

@@ -243,12 +243,26 @@
     "menu": "Diseño",
     "tryNew": "Nuevo diseño",
     "title": "Elegir diseño",
-    "classic": "Actual",
+    "classic": "Estándar",
     "classicBody": "Opciones en la parte superior de la página",
     "new": "Nuevo",
     "newBody": "Botones abajo, al alcance del pulgar",
     "beta": "Beta",
-    "note": "La elección se guarda en este dispositivo."
+    "note": "La elección se guarda en este dispositivo.",
+    "short": "Respuesta corta",
+    "shortBody": "Una imagen de la carretera y las horas en que puede pasar",
+    "calendar": "Calendario",
+    "calendarBody": "La semana en un calendario, con las horas en verde"
+  },
+  "appMenu": {
+    "menu": "Menú",
+    "title": "Elegir página",
+    "widget": "Widget en la pantalla de inicio",
+    "widgetBody": "Vea la respuesta sin abrir la aplicación.",
+    "poster": "Añadir el cartel",
+    "clock": "Añadir el reloj",
+    "stepsAndroid": "Mantenga pulsado un espacio vacío de la pantalla de inicio, toque Widgets y busque Kør til Mandø.",
+    "stepsIos": "Mantenga pulsado un espacio vacío de la pantalla de inicio, toque Editar y Añadir widget, y busque Kør til Mandø."
   },
   "next": {
     "prototype": "Prototipo",

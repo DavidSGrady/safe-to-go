@@ -59,7 +59,7 @@ class PicturesTest {
             Triple("5-tomorrow", dusk, feed(dusk, 73, Feed.State.WAIT, moment("2026-12-23T05:35:00Z"))),
             Triple("6-old", day + 81 * MINUTE, open),
         )
-        val folder = File(context.getExternalFilesDir(null), "pictures").apply { mkdirs() }
+        val folder = File(context.filesDir, "pictures").apply { mkdirs() }
         // Two by two and four by two on a common phone, then a tall one and a flat one.
         val sizes = listOf(510 to 510, 1092 to 510, 510 to 760, 1092 to 330)
         for (language in listOf("da", "en")) for ((name, now, feed) in cases) {

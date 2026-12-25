@@ -11,6 +11,7 @@ import {
   subscribePassable,
   unsubscribePassable,
 } from '@/lib/push'
+import { isApp } from '@/lib/supabase'
 import type { StatusResult } from '@/lib/types'
 
 const props = defineProps<{
@@ -22,7 +23,7 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 
 const capable = pushCapable()
-const iosHint = needsIOSInstall() && !capable
+const iosHint = !isApp && needsIOSInstall() && !capable
 const armed = ref(false)
 const denied = ref(notificationsDenied())
 const errored = ref(false)

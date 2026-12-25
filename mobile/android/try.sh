@@ -22,6 +22,6 @@ done
 grep -qE "FAILURES|Process crashed|INSTRUMENTATION_FAILED" "$out/test.log" && result=1
 grep -c "^OK" "$out/test.log" | grep -qx 2 || result=1
 adb exec-out screencap -p > "$out/last.png"
-adb pull /sdcard/Android/data/$app/files/pictures "$out/" && mv "$out"/pictures/* "$out/" && rmdir "$out/pictures"
+adb exec-out run-as $app tar -c -C files/pictures . | tar -x -C "$out"
 adb logcat -d | grep -iE "koertil|AndroidRuntime|WM-|RemoteViews|AppWidget" | tail -500 > "$out/phone.log"
 exit $result

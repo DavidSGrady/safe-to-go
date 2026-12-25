@@ -4,7 +4,8 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import { useStatusStore } from '@/stores/status'
-import { isDemoMode } from '@/lib/supabase'
+import { isApp, isDemoMode } from '@/lib/supabase'
+import { useStatusBar } from '@/lib/statusBar'
 import { fmtTime, localTimeMs, startOfNextLocalDay } from '@/lib/format'
 import { findWindows } from '@/lib/tide'
 import { STATIONS } from '@/lib/stations'
@@ -114,8 +115,9 @@ const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').mat
 function scrollToRows(): void {
   const rows = document.querySelector<HTMLElement>('.page.embedded .rows')
   if (!rows) return window.scrollTo(0, 0)
-  const axisH = document.querySelector<HTMLElement>('.page.embedded .axis')?.offsetHeight ?? 0
-  window.scrollTo(0, rows.getBoundingClientRect().top + window.scrollY - axisH - 8)
+  const axis = document.querySelector<HTMLElement>('.page.embedded .axis')
+  const above = axis ? axis.offsetHeight + parseFloat(getComputedStyle(axis).top) : 0
+  window.scrollTo(0, rows.getBoundingClientRect().top + window.scrollY - above - 8)
 }
 
 function goToDay(offset: number): void {
@@ -463,8 +465,10 @@ const nowTone = computed(() => verdictTone(nowInfo.value?.state))
 
 // Opened from the home screen ("Add to Home Screen"), not in the browser.
 // `navigator.standalone` is the iPhone's own flag; the media query covers
-// Android and desktop installs. Read once: it can't change while open.
+// Android and desktop installs. The phone app counts too: no browser around it
+// either. Read once: it can't change while open.
 const homeScreen =
+  isApp ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true ||
   window.matchMedia('(display-mode: standalone)').matches
 // Safari on iPhone/iPad, in a browser tab. Only Safari puts a strip of the
@@ -478,6 +482,7 @@ const iosSafari =
   (/iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) &&
   /Version\/[\d.]+.*Safari\//.test(ua) &&
   !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua)
+if (isApp) useStatusBar()
 </script>
 
 <template>
@@ -720,12 +725,12 @@ const iosSafari =
   overflow-x: clip;
   /* Room for the dock (now/freshness row + day buttons) and the floating
      "next crossing" pill above it, so nothing hides under them. */
-  padding: 12px 16px calc(172px + env(safe-area-inset-bottom));
+  padding: 12px 16px calc(172px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
   min-height: 100vh;
 }
 .shell.compact {
   /* Dock row + the floating "next crossing" pill above it. */
-  padding-bottom: calc(124px + env(safe-area-inset-bottom));
+  padding-bottom: calc(124px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
 }
 
 
@@ -993,7 +998,7 @@ const iosSafari =
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
   padding-top: 2px;
   /* The home-indicator inset is generous; the dock can sit partly in it. */
-  padding-bottom: max(2px, calc(env(safe-area-inset-bottom) - 16px));
+  padding-bottom: max(2px, calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)) - 16px));
 }
 .ctx,
 .days {
@@ -1024,7 +1029,7 @@ const iosSafari =
      plus the inset if the toolbar hides on scroll.
    - Home-screen app: the home indicator, below. */
 .shell.compact .dock {
-  padding-bottom: max(6px, calc(env(safe-area-inset-bottom) - 8px));
+  padding-bottom: max(6px, calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)) - 8px));
 }
 .shell.compact.ios-safari .dock {
   padding-bottom: 0;
@@ -1034,7 +1039,7 @@ const iosSafari =
    indicator. Clear it there. The inset (34 px on Face ID iPhones) is more than
    the indicator needs; 8 px of it can sit behind the buttons. */
 .shell.compact.home-screen .dock {
-  padding-bottom: max(8px, calc(env(safe-area-inset-bottom) - 8px));
+  padding-bottom: max(8px, calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)) - 8px));
 }
 .ctx.swapped .now {
   padding: 4px 12px;

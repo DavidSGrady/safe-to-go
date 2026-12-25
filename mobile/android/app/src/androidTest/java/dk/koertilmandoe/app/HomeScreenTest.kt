@@ -22,7 +22,14 @@ import java.util.regex.Pattern
 class HomeScreenTest {
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
-    private fun keep(name: String) = device.takeScreenshot(File(File(context.getExternalFilesDir(null), "pictures").apply { mkdirs() }, "$name.png"))
+    private fun keep(name: String) = device.takeScreenshot(File(File(context.filesDir, "pictures").apply { mkdirs() }, "$name.png"))
+
+    private fun tap(words: String) {
+        val found = device.wait(Until.findObject(By.pkg(context.packageName).text(Pattern.compile(Pattern.quote(words) + "( .*)?"))), 10_000)
+        if (found == null) keep("missing-${words.replace(' ', '-')}")
+        assertNotNull("Can't find $words", found)
+        found.click()
+    }
 
     @Test
     fun appAndWidgets() {
@@ -34,14 +41,26 @@ class HomeScreenTest {
         keep("app-2")
 
         val manager = AppWidgetManager.getInstance(context)
-        for (design in Design.entries) {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync { manager.requestPinAppWidget(ComponentName(context, design.provider), null, null) }
+        // Through the app's own menu, as a person would.
+        for ((design, button) in listOf(Design.POSTER to "Tilføj plakaten", Design.CLOCK to "Tilføj uret")) {
+            tap("Menu")
+            Thread.sleep(1_000)
+            keep("menu-${design.name.lowercase()}")
+            tap(button)
             Thread.sleep(4_000)
             keep("add-${design.name.lowercase()}")
-            val add = device.wait(Until.findObject(By.text(Pattern.compile("(?i)(add to home screen|add automatically|add|føj til startskærm|tilføj.*)"))), 10_000)
+            val words = Pattern.compile("(?i)(add to home screen|add automatically|add|føj til startskærm|tilføj.*)")
+            val add = device.wait(Until.findObject(By.text(words).pkg(Pattern.compile("(?!${Pattern.quote(context.packageName)}).*"))), 10_000)
             assertNotNull("No button to add the widget", add)
             add.click()
             Thread.sleep(3_000)
+            tap("Menu")
+        }
+        for ((page, name) in listOf("Kort svar" to "short", "Kalender" to "calendar", "Nyt" to "new", "Standard" to "standard")) {
+            tap("Menu")
+            tap(page)
+            Thread.sleep(3_000)
+            keep("page-$name")
         }
         device.pressHome()
         Thread.sleep(20_000)

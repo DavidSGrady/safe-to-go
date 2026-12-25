@@ -8,18 +8,13 @@ import FrontPage from '@/pages/FrontPage.vue'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    // The phone app (mobile/) opens on the short answer and has no other pages.
-    ...(isApp
-      ? [
-          { path: '/', name: 'app', component: () => import('@/pages/NextV5Page.vue') },
-          { path: '/:pathMatch(.*)*', redirect: '/' },
-        ]
-      : []),
     // The raw-data page is the public front page while the verdict page is
     // still being iterated on with users. Old /data links keep working.
-    // FrontPage shows it, or the new bottom-dock design for visitors who
-    // picked that in the Design menu.
+    // FrontPage shows it, or another page for visitors who picked one in the
+    // Design menu.
     { path: '/', name: 'home', component: FrontPage },
+    // The phone app (mobile/) has the front page and its menu, nothing else.
+    ...(isApp ? [{ path: '/:pathMatch(.*)*', redirect: '/' }] : []),
     { path: '/data', redirect: '/' },
     {
       path: '/status',
@@ -56,7 +51,7 @@ const router = createRouter({
         ]
       : []),
     // Proposals for returning visitors, live so they can be tried on a real
-    // phone. Linked from nowhere, kept out of search by an X-Robots-Tag header
+    // phone, and reachable from the Design menu at `/`. These URLs are kept out of search by an X-Robots-Tag header
     // (vercel.json), not counted as visits.
     // The first round, dropped as confusing; the links were shared.
     { path: '/next-v2', redirect: '/next-v5' },
@@ -110,7 +105,7 @@ router.beforeEach(async (to) => {
 // only counts the routes in its whitelist.
 router.afterEach((to, from) => {
   // The static FAQ below #app (index.html) belongs to the public front page only.
-  document.documentElement.classList.toggle('seo-hide', to.name !== 'home')
+  document.documentElement.classList.toggle('seo-hide', to.name !== 'home' || isApp)
   // Compare `path`, not `fullPath`, so a query-only change is not a second
   // pageview. `from === START_LOCATION` is the first load, which does count.
   if (from !== START_LOCATION && to.path === from.path) return

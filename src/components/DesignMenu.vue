@@ -1,17 +1,25 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useDesign, type Design } from '@/composables/useDesign'
+import { isApp } from '@/lib/supabase'
+import WidgetHelp from './WidgetHelp.vue'
 
-// Header menu for choosing the front-page design: the current one or the new
-// bottom-dock one (beta). The choice is remembered on this device; picking
-// one from a prototype URL also takes you to the front page.
+// Header menu for choosing which page `/` shows. The choice is remembered on
+// this device; picking one from a prototype URL also takes you to the front
+// page. In the phone app the same menu helps with the Home Screen widgets.
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { design, setDesign } = useDesign()
+/** The page showing now, which a direct link can make another than the chosen one. */
+const shown = computed<Design>(() =>
+  route.name === 'next-v5' ? 'short' : route.name === 'next-v6' ? 'calendar' : design.value,
+)
+
+const heading = computed(() => (isApp ? t('appMenu.title') : t('design.title')))
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
@@ -59,7 +67,13 @@ onBeforeUnmount(() => {
 const options: { value: Design; title: string; body: string }[] = [
   { value: 'classic', title: 'design.classic', body: 'design.classicBody' },
   { value: 'new', title: 'design.new', body: 'design.newBody' },
+  { value: 'short', title: 'design.short', body: 'design.shortBody' },
+  { value: 'calendar', title: 'design.calendar', body: 'design.calendarBody' },
 ]
+// The last two are written in Danish and English only (src/next/messages.ts).
+const offered = computed(() =>
+  options.filter((o) => o.value === 'classic' || o.value === 'new' || o.value === shown.value || ['da', 'en'].includes(locale.value)),
+)
 </script>
 
 <template>
@@ -67,7 +81,7 @@ const options: { value: Design; title: string; body: string }[] = [
     <button
       type="button"
       class="trigger"
-      :class="{ invite: design === 'classic' }"
+      :class="{ invite: !isApp && shown === 'classic' }"
       :aria-expanded="open"
       aria-haspopup="true"
       @click="toggle"
@@ -76,32 +90,33 @@ const options: { value: Design; title: string; body: string }[] = [
         <rect x="2" y="2.5" width="12" height="11" rx="2" />
         <path d="M2 10h12" />
       </svg>
-      {{ design === 'classic' ? t('design.tryNew') : t('design.menu') }}
+      {{ isApp ? t('appMenu.menu') : shown === 'classic' ? t('design.tryNew') : t('design.menu') }}
     </button>
 
     <Transition name="pop">
-      <div v-if="open" class="panel" :style="{ left: panelLeft + 'px' }" role="menu" :aria-label="t('design.title')">
-        <p class="panel-title">{{ t('design.title') }}</p>
+      <div v-if="open" class="panel" :style="{ left: panelLeft + 'px' }" role="menu" :aria-label="heading">
+        <p class="panel-title">{{ heading }}</p>
         <button
-          v-for="o in options"
+          v-for="o in offered"
           :key="o.value"
           type="button"
           role="menuitemradio"
           class="option"
-          :class="{ on: design === o.value }"
-          :aria-checked="design === o.value"
+          :class="{ on: shown === o.value }"
+          :aria-checked="shown === o.value"
           @click="choose(o.value)"
         >
           <span class="radio" aria-hidden="true"></span>
           <span class="option-text">
             <span class="option-title">
               {{ t(o.title) }}
-              <span v-if="o.value === 'new'" class="beta">{{ t('design.beta') }}</span>
+              <span v-if="o.value !== 'classic'" class="beta">{{ t('design.beta') }}</span>
             </span>
             <span class="option-body">{{ t(o.body) }}</span>
           </span>
         </button>
         <p class="panel-note">{{ t('design.note') }}</p>
+        <WidgetHelp v-if="isApp" />
       </div>
     </Transition>
   </div>
@@ -149,6 +164,8 @@ const options: { value: Design; title: string; body: string }[] = [
   top: calc(100% + 8px);
   z-index: 40;
   width: min(300px, calc(100vw - 32px));
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
   padding: 10px;
   background: var(--surface);
   border: 1px solid var(--border);

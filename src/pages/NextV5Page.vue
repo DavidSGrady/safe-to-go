@@ -13,10 +13,11 @@ import DayLevels from '@/next/DayLevels.vue'
 import NextBar from '@/next/NextBar.vue'
 import NextNotes from '@/next/NextNotes.vue'
 import NextFoot from '@/next/NextFoot.vue'
+import DesignMenu from '@/components/DesignMenu.vue'
 import '@/next/messages'
 import '@/next/next.css'
 
-// Proposal /next-v5: one sentence, one picture, then the times you can drive,
+// `short` in the Design menu, and /next-v5: one sentence, one picture, then the times you can drive,
 // written the way a flight or train is: earliest, a line, latest.
 
 const { t } = useI18n()
@@ -44,7 +45,7 @@ const levels = useLevels(model)
 <template>
   <div class="nv v5">
     <header ref="hero" class="hero" :class="{ night }">
-      <p class="wrap road">{{ t('nv.road') }}</p>
+      <div class="wrap road"><p>{{ t('nv.road') }}</p><DesignMenu /></div>
       <div class="wrap words"><AnswerText v-if="answer" :answer="answer" /></div>
       <!-- No level, no picture: a dry road would be a guess. -->
       <RoadScene v-if="live && live.level !== null" class="scene" :level="live.level" :limit="limit" :can="answer?.can ?? null" :night="night" />
@@ -95,7 +96,6 @@ const levels = useLevels(model)
   flex-direction: column;
   min-height: 356px;
   padding-top: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top)));
-  overflow: hidden;
   background: linear-gradient(#d3e8ee, #f3efe1 72%);
   color: #12262c;
 }
@@ -119,6 +119,13 @@ const levels = useLevels(model)
   position: relative;
   z-index: 1;
 }
+.road {
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .words {
   flex: 1;
   padding-top: 18px;
@@ -126,6 +133,7 @@ const levels = useLevels(model)
 .scene {
   flex: none;
   height: 180px;
+  overflow: hidden;
   margin-top: -22px;
 }
 .gauges {

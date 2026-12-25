@@ -96,7 +96,9 @@ here are written to be backward-compatible so either order is safe, but keep thi
   `HomePage` (the verdict page, parked at `/status` while it's iterated on with users),
   `DisplayPage` (`/display`, shop kiosk), `AdminPage` (threshold tuning, gated), `LoginPage`.
 - `/next-v5`, `/next-v6` (`NextV5Page`, `NextV6Page`, shared code in `src/next/`) — **proposals for
-  returning visitors**, live but linked from nowhere and `noindex` via `vercel.json`. Both open with one
+  returning visitors**, `noindex` via `vercel.json`, and choosable at `/` in the Design menu
+  (`DesignMenu.vue`, `useDesign.ts`: `short` = v5, `calendar` = v6, offered in da + en). A new page must be in that menu, and
+  the standard page (`DataPage`) stays the default on the site and in the phone app. Both open with one
   plain instruction (`useAnswer.ts`); v5 then lists earliest/latest departure under a picture of the road
   (`RoadScene.vue`), v6 shows the week as a calendar. v2–v4 were dropped as confusing and redirect to v5:
   keep these to few marks and full sentences. The list and the calendar both draw `src/next/usePlan.ts`

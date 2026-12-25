@@ -359,11 +359,25 @@
     "menu": "Design",
     "tryNew": "New design",
     "title": "Choose design",
-    "classic": "Current",
+    "classic": "Standard",
     "classicBody": "Choices at the top of the page",
     "new": "New",
     "newBody": "Buttons at the bottom, within reach of your thumb",
     "beta": "Beta",
-    "note": "Your choice is remembered on this device."
+    "note": "Your choice is remembered on this device.",
+    "short": "Short answer",
+    "shortBody": "A picture of the road and the times you can drive",
+    "calendar": "Calendar",
+    "calendarBody": "The week as a calendar, with the times in green"
+  },
+  "appMenu": {
+    "menu": "Menu",
+    "title": "Choose page",
+    "widget": "Widget on your Home Screen",
+    "widgetBody": "See the answer without opening the app.",
+    "poster": "Add the poster",
+    "clock": "Add the clock",
+    "stepsAndroid": "Touch and hold an empty spot on your Home Screen, tap Widgets and find Kør til Mandø.",
+    "stepsIos": "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget, and search for Kør til Mandø."
   }
 }

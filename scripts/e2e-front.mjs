@@ -342,6 +342,26 @@ test('header on a wide screen: Design sits next to the language', async () => {
 
 // ---- Design menu ----
 
+test('design menu: short answer and calendar open at /, are remembered, and lead back', async () => {
+  for (const [n, value, cls] of [[3, 'short', '.v5'], [4, 'calendar', '.v6']]) {
+    await reset('/')
+    await click('.design-menu .trigger')
+    await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu panel')
+    await click(`.design-menu .option:nth-of-type(${n})`)
+    await waitFor(`!!document.querySelector('${cls}')`, `${value} page`)
+    await evaluate(`location.reload()`).catch(() => {})
+    await waitFor(`!!document.querySelector('${cls} .design-menu .trigger')`, `${value} page after reload`)
+    const s = await evaluate(`return { path: location.pathname, stored: localStorage.getItem('design') }`)
+    assert(s.path === '/' && s.stored === value, `path ${s.path}, stored ${s.stored}`)
+    await click('.design-menu .trigger')
+    await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu panel')
+    const on = await evaluate(`return [...document.querySelectorAll('.design-menu .option')].findIndex((o) => o.classList.contains('on')) + 1`)
+    assert(on === n, `menu marks option ${on}, expected ${n}`)
+    await click('.design-menu .option:nth-of-type(1)')
+    await waitFor(`!!document.querySelector('.page .rows')`, 'standard page')
+  }
+})
+
 test('design menu: switch to new, remembered across reload, and back', async () => {
   await reset('/')
   await click('.design-menu .trigger')

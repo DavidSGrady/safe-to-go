@@ -243,12 +243,26 @@
     "menu": "Design",
     "tryNew": "Neues Design",
     "title": "Design wählen",
-    "classic": "Aktuell",
+    "classic": "Standard",
     "classicBody": "Auswahl oben auf der Seite",
     "new": "Neu",
     "newBody": "Bedienung unten, in Reichweite des Daumens",
     "beta": "Beta",
-    "note": "Ihre Wahl wird auf diesem Gerät gespeichert."
+    "note": "Ihre Wahl wird auf diesem Gerät gespeichert.",
+    "short": "Kurze Antwort",
+    "shortBody": "Ein Bild der Straße und die Zeiten, zu denen Sie fahren können",
+    "calendar": "Kalender",
+    "calendarBody": "Die Woche als Kalender mit den Zeiten in Grün"
+  },
+  "appMenu": {
+    "menu": "Menü",
+    "title": "Seite wählen",
+    "widget": "Widget auf dem Startbildschirm",
+    "widgetBody": "So sehen Sie die Antwort, ohne die App zu öffnen.",
+    "poster": "Plakat hinzufügen",
+    "clock": "Uhr hinzufügen",
+    "stepsAndroid": "Halten Sie eine leere Stelle auf dem Startbildschirm gedrückt, tippen Sie auf Widgets und suchen Sie Kør til Mandø.",
+    "stepsIos": "Halten Sie eine leere Stelle auf dem Home-Bildschirm gedrückt, tippen Sie auf Bearbeiten und Widget hinzufügen und suchen Sie nach Kør til Mandø."
   },
   "next": {
     "prototype": "Prototyp",

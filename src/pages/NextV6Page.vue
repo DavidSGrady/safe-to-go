@@ -12,16 +12,25 @@ import DaySheet from '@/next/DaySheet.vue'
 import NextBar from '@/next/NextBar.vue'
 import NextNotes from '@/next/NextNotes.vue'
 import NextFoot from '@/next/NextFoot.vue'
+import DesignMenu from '@/components/DesignMenu.vue'
+import { isApp } from '@/lib/supabase'
+import { useStatusBar } from '@/lib/statusBar'
 import '@/next/messages'
 import '@/next/next.css'
 
-// Proposal /next-v6: the calendar everyone already has on their phone. A green
+// `calendar` in the Design menu, and /next-v6: the calendar everyone already has on their phone. A green
 // block is a time you can set off; it says from when and until when.
 
 const { t } = useI18n()
 const model = useCrossings()
 const { status, ruleText, live, days, now, time, signed, dayLabel, stationId } = model
 const answer = useAnswer(model)
+
+// In the phone app the clock and battery sit on the band of colour at the top.
+const hero = ref<HTMLElement | null>(null)
+const darkTheme = window.matchMedia('(prefers-color-scheme: dark)')
+const coloured = computed(() => typeof answer.value?.can === 'boolean' || darkTheme.matches)
+if (isApp) useStatusBar(hero, coloured)
 
 const HOURS = [3, 6, 9, 12, 15, 18, 21]
 const hourMs = (h: number): number => wallTime(days.value[0].start, h)
@@ -80,13 +89,14 @@ const columns = computed(() =>
 
 <template>
   <div class="nv v6">
-    <header class="hero" :class="{ can: answer?.can === true, no: answer?.can === false }">
+    <header ref="hero" class="hero" :class="{ can: answer?.can === true, no: answer?.can === false }">
       <div class="wrap">
-        <p>{{ t('nv.road') }}</p>
+        <div class="road"><p>{{ t('nv.road') }}</p><DesignMenu /></div>
         <AnswerText v-if="answer" class="answer" :answer="answer" />
       </div>
     </header>
 
+    <div v-if="isApp" class="under-clock" aria-hidden="true"></div>
     <main class="wrap">
       <NextBar class="gauges" :model="model" />
       <NextNotes :model="model" class="notes" />
@@ -156,8 +166,26 @@ const columns = computed(() =>
   padding-right: max(20px, env(safe-area-inset-right));
 }
 .hero {
-  padding: calc(16px + env(safe-area-inset-top)) 0 22px;
+  padding: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top))) 0 22px;
   background: var(--grid);
+}
+.road {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.under-clock {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  height: var(--safe-area-inset-top, env(safe-area-inset-top));
+  margin-top: calc(-1 * var(--safe-area-inset-top, env(safe-area-inset-top)));
+  background: var(--page);
+}
+.hero {
+  position: relative;
+  z-index: 5;
 }
 .hero.can {
   background: var(--go);
@@ -385,7 +413,7 @@ h3 button span {
   max-width: 70ch;
 }
 .foot {
-  padding: 24px 0 calc(28px + env(safe-area-inset-bottom));
+  padding: 24px 0 calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
 }
 @media (prefers-color-scheme: dark) {
   /* A full band of these at night should not light up the car. */
