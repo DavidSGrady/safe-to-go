@@ -506,25 +506,29 @@ if (isApp) useStatusBar()
         <span class="proto">{{ props.front ? t('design.beta') : t('next.prototype') }}</span>
       </div>
       <div class="top-right">
-        <DesignMenu />
+        <DesignMenu v-if="!isApp" />
         <LangSwitcher />
       </div>
     </header>
 
     <FirstVisitNotice />
 
-    <div class="seg" role="group" :aria-label="t('data.stationLabel')">
-      <button
-        v-for="s in STATIONS"
-        :key="s.id"
-        type="button"
-        class="seg-btn"
-        :class="{ active: s.id === stationId }"
-        :aria-pressed="s.id === stationId"
-        @click="stationId = s.id"
-      >
-        {{ s.name }}
-      </button>
+    <!-- The page opens scrolled to "now", so in the app this row stays in view. -->
+    <div class="stations" :class="{ stuck: isApp }">
+      <div class="seg" role="group" :aria-label="t('data.stationLabel')">
+        <button
+          v-for="s in STATIONS"
+          :key="s.id"
+          type="button"
+          class="seg-btn"
+          :class="{ active: s.id === stationId }"
+          :aria-pressed="s.id === stationId"
+          @click="stationId = s.id"
+        >
+          {{ s.name }}
+        </button>
+      </div>
+      <DesignMenu v-if="isApp" />
     </div>
 
     <p v-if="isDemoMode" class="banner demo">{{ t('demo.banner') }}</p>
@@ -716,6 +720,34 @@ if (isApp) useStatusBar()
 </template>
 
 <style scoped>
+.stations.stuck {
+  position: sticky;
+  top: var(--clock, 0px);
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  background: var(--page);
+}
+.stuck .seg {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.stuck .seg-btn {
+  flex: 1 1 auto;
+  padding: 7px 6px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stuck ~ * {
+  --stuck: calc(var(--clock, 0px) + 52px);
+}
 .shell {
   max-width: 640px;
   margin: 0 auto;

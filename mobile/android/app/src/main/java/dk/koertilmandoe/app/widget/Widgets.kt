@@ -80,7 +80,9 @@ object Widgets {
     private fun choices(context: Context) = context.getSharedPreferences("widgets", Context.MODE_PRIVATE)
     fun station(context: Context, id: Int) = Station.of(choices(context).getString("station.$id", null))
     fun choose(context: Context, id: Int, station: Station) = choices(context).edit().putString("station.$id", station.id).apply()
-    fun forget(context: Context, id: Int) = choices(context).edit().remove("station.$id").apply()
+    fun levelFirst(context: Context, id: Int) = choices(context).getBoolean("level.$id", true)
+    fun chooseLevelFirst(context: Context, id: Int, yes: Boolean) = choices(context).edit().putBoolean("level.$id", yes).apply()
+    fun forget(context: Context, id: Int) = choices(context).edit().remove("station.$id").remove("level.$id").apply()
 
     fun all(context: Context): List<Pair<Design, Int>> {
         val manager = AppWidgetManager.getInstance(context)
@@ -117,7 +119,7 @@ object Widgets {
         val words = Words(context)
         var wake: Long? = null
         for ((design, id) in all(context)) {
-            val entry = Entry(now, Feed.saved(context, station(context, id)), words)
+            val entry = Entry(now, Feed.saved(context, station(context, id)), words, design == Design.POSTER && levelFirst(context, id))
             manager.updateAppWidget(id, views(context, design, entry, manager.getAppWidgetOptions(id)))
             val change = entry.feed?.nextChange(now) ?: continue
             // The clock's dot moves every ten minutes, while there is an answer to point at.

@@ -705,7 +705,7 @@ defineExpose({ jumpToNow, scrollToTime })
 
       <p v-if="rows.length === 0" class="card none">{{ t('data.noData') }}</p>
 
-      <div v-if="rows.length > 0" class="axis" :style="{ top: `calc(var(--clock, 0px) + ${embedded ? 0 : controlsH}px)` }">
+      <div v-if="rows.length > 0" class="axis" :style="{ top: embedded ? 'var(--stuck, 0px)' : `calc(var(--clock, 0px) + ${controlsH}px)` }">
         <span></span>
         <div class="axis-track">
           <div class="axis-tag-wrap" :style="{ left: roadPct + '%' }">

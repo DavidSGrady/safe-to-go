@@ -10,8 +10,11 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import dk.koertilmandoe.app.widget.Design
+import dk.koertilmandoe.app.widget.StationActivity
+import dk.koertilmandoe.app.widget.Widgets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -29,6 +32,23 @@ class HomeScreenTest {
         if (found == null) keep("missing-${words.replace(' ', '-')}")
         assertNotNull("Can't find $words", found)
         found.click()
+    }
+
+    /** The poster's settings: the time largest, and back. */
+    private fun settings(id: Int) {
+        assertTrue("The water level should be largest to begin with", Widgets.levelFirst(context, id))
+        for ((choice, level) in listOf("Tid" to false, "Vandstand" to true)) {
+            context.startActivity(Intent(context, StationActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            tap(choice)
+            Thread.sleep(500)
+            keep("settings-$choice")
+            tap("OK")
+            Thread.sleep(2_000)
+            assertEquals(level, Widgets.levelFirst(context, id))
+            device.pressHome()
+            Thread.sleep(2_000)
+            keep("home-$choice")
+        }
     }
 
     @Test
@@ -65,6 +85,7 @@ class HomeScreenTest {
         device.pressHome()
         Thread.sleep(20_000)
         keep("home-1")
+        settings(manager.getAppWidgetIds(ComponentName(context, Design.POSTER.provider)).single())
         device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
         Thread.sleep(3_000)
         keep("home-2")

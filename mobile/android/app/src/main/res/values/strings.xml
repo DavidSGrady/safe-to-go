@@ -33,4 +33,8 @@
     <string name="clock">Mandø clock</string>
     <string name="clock_about">The green part of the ring is when you can drive. The red dot is now.</string>
     <string name="from">Leave from</string>
+    <string name="largest">Largest on the poster</string>
+    <string name="water_level">Water level</string>
+    <string name="time">Time</string>
+    <string name="measured">Measured at %1$s</string>
 </resources>

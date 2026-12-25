@@ -71,7 +71,15 @@ class Poster(private val context: Context, private val entry: Entry) {
         fun line(text: String, face: Typeface, size: Float, color: Long, x: Float, top: Float) =
             g.drawText(text, x, top + size * 0.952f, ink(face, size, color).fit(text, room))
 
-        if (a.time != null) {
+        val level = entry.first
+        if (level != null) {
+            val size = if (wide) 112f else 94f
+            line(level.at, medium, if (wide) 30f else 27f, c.label, left, 24f)
+            line(level.cm, bold, size, c.ink, left - 2, 58f)
+            val x = left + ink(bold, size, c.ink).measureText(level.cm) + 8
+            line("cm", medium, size * 0.36f, c.ink, x, 58f + size * 0.61f)
+            level.rising?.let { arrow(g, x + 2, 58f + size * 0.24f, size * 0.24f, it) }
+        } else if (a.time != null) {
             line(a.lead, medium, if (wide) 30f else 27f, c.label, left, 24f)
             line(a.time, bold, if (wide) 112f else 94f, c.ink, left - 2, 58f)
         } else {
@@ -85,9 +93,28 @@ class Poster(private val context: Context, private val entry: Entry) {
         }
     }
 
+    /** Which way the water is going. */
+    private fun arrow(g: Canvas, x: Float, y: Float, size: Float, up: Boolean) {
+        val pen = paint(c.ink).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = size * 0.19f
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        val tip = if (up) 0f else size
+        val path = Path().apply {
+            moveTo(0f, size - tip)
+            lineTo(size, tip)
+            moveTo(size * 0.25f, tip)
+            lineTo(size, tip)
+            lineTo(size, if (up) size * 0.75f else size * 0.25f)
+        }
+        g.withTranslation(x, y) { drawPath(path, pen) }
+    }
+
     private fun strip(g: Canvas, w: Float, wide: Boolean) {
         val left = if (wide) 34f else 26f
-        val parts = (if (wide) listOf(entry.level, entry.limitCm, entry.next) else listOf(entry.level, entry.limit)).filterNotNull()
+        val parts = (entry.first?.answer ?: entry.level).let { if (wide) listOf(it, entry.limitCm, entry.next) else listOf(it, entry.limit) }.filterNotNull()
         if (parts.isEmpty()) return
         val pen = ink(medium, 22f, 0xfbf5e6)
         val gap = 10f

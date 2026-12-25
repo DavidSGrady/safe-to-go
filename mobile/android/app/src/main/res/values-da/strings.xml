@@ -30,4 +30,8 @@
     <string name="clock">Mandø-ur</string>
     <string name="clock_about">Den grønne del af ringen er, hvornår du kan køre. Den røde prik er nu.</string>
     <string name="from">Kør fra</string>
+    <string name="largest">Størst på plakaten</string>
+    <string name="water_level">Vandstand</string>
+    <string name="time">Tid</string>
+    <string name="measured">Målt kl. %1$s</string>
 </resources>

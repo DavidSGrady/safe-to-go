@@ -11,6 +11,8 @@ iPhone and Android use the same pages and the same widget feed.
   Swift. After `validUntil` (90 minutes after the oldest number used) it stops giving an answer.
 - **Two designs** people choose between where they add a widget: the poster (`Poster.swift`, same drawing as the
   printed sign) and the clock (`Dial.swift`). Same answer, same words; only the drawing differs.
+- **What the poster shows largest** is the water level as measured, with the time in the strip; on Android the widget's
+  settings can turn it round (`StationActivity.kt`). The iPhone poster still has the time largest.
 - **An opening is never announced as open** until a measurement confirms it; until then it says "check first".
 - **Build and pictures without a Mac:** put `[build app]` in a commit message and `.github/workflows/mobile.yml` builds on GitHub's macOS runner, draws
   every widget state, puts the widgets on a simulator's Home Screen and uploads it all as `pictures`.

@@ -7,6 +7,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlin.math.abs
 
 enum class Station(val id: String, val label: Int) {
     // The website's own default comes first.
@@ -30,17 +31,26 @@ class Feed(
     val steps: List<Step>,
     val windows: List<Window>,
     val sun: List<Sun>,
+    val curve: List<Point> = emptyList(),
 ) {
     enum class State { GO, DUE, WAIT, NONE, UNKNOWN }
     data class Step(val from: Long, val state: State, val time: Long?)
     data class Measured(val t: Long, val cm: Int)
     data class Window(val start: Long, val deadline: Long?)
+    data class Point(val t: Long, val cm: Int)
     data class Sun(val rise: Long, val set: Long)
 
     /** Null once the numbers are too old to give an answer. */
     fun step(at: Long): Step? = if (at >= validUntil) null else steps.lastOrNull { it.from <= at } ?: steps.firstOrNull()
 
     fun isNight(at: Long) = sun.none { at in it.rise..it.set }
+
+    /** Up or down from the measurement, as the curve runs over the half hour after it; null when it stands still. */
+    val rising: Boolean? get() {
+        val from = measured ?: return null
+        val then = curve.filter { it.t > from.t }.minByOrNull { abs(it.t - from.t - 1_800_000) } ?: return null
+        return if (then.t - from.t > 3_600_000 || abs(then.cm - from.cm) < 2) null else then.cm > from.cm
+    }
 
     /** When the widget next has something else to say. */
     fun nextChange(after: Long): Long? =
@@ -57,6 +67,7 @@ class Feed(
                 steps = o.getJSONArray("steps").each { Step(it.time("from")!!, State.valueOf(it.getString("state").uppercase()), it.time("time")) },
                 windows = o.getJSONArray("windows").each { Window(it.time("start")!!, it.time("deadline")) },
                 sun = o.getJSONArray("sun").each { Sun(it.time("rise")!!, it.time("set")!!) },
+                curve = o.optJSONArray("curve")?.each { Point(it.time("t")!!, it.getInt("cm")) }.orEmpty(),
             )
         }
 
