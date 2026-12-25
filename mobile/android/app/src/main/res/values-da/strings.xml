@@ -26,7 +26,7 @@
     <string name="measured_at">Målt ved %1$s</string>
     <string name="station">Målestation</string>
     <string name="poster">Mandø-plakat</string>
-    <string name="poster_about">Et billede af vejen og vandet med den tid, du skal bruge.</string>
+    <string name="poster_about">Et billede af vejen og vandet med vandstanden nu og den tid, du skal bruge.</string>
     <string name="clock">Mandø-ur</string>
     <string name="clock_about">Den grønne del af ringen er, hvornår du kan køre. Den røde prik er nu.</string>
     <string name="from">Kør fra</string>
