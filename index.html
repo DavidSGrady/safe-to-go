@@ -85,7 +85,11 @@
         var p = location.pathname
         if (p !== '/' && p !== '/data') c.add('seo-hide')
         try {
-          if (localStorage.getItem('design') === 'new') c.add('design-new')
+          var d = localStorage.getItem('design')
+          if (d === 'new') c.add('design-new')
+          var t = localStorage.getItem('theme')
+          if (t === 'dark' || t === 'light') document.documentElement.style.setProperty('--page', t === 'dark' ? '#101513' : '#f7f8f6')
+          if (d === 'short' || d === 'calendar') c.add('design-own-foot')
         } catch (e) {}
       })()
     </script>
@@ -93,7 +97,7 @@
       /* Reserve a viewport so the static FAQ below #app can never show
          above the fold before the app mounts. */
       #app { min-height: 100vh; }
-      .seo-hide #seo-info { display: none; }
+      .seo-hide #seo-info, .design-own-foot #seo-info { display: none; }
       #seo-info {
         box-sizing: border-box;
         max-width: 640px;

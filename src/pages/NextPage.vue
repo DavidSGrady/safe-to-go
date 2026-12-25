@@ -4,15 +4,14 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import { useStatusStore } from '@/stores/status'
-import { isDemoMode } from '@/lib/supabase'
+import { isApp, isDemoMode } from '@/lib/supabase'
+import { useStatusBar } from '@/lib/statusBar'
 import { fmtTime, localTimeMs, startOfNextLocalDay } from '@/lib/format'
 import { findWindows } from '@/lib/tide'
 import { STATIONS } from '@/lib/stations'
 import { useFreshness } from '@/composables/useFreshness'
 import { verdictTone } from '@/lib/verdictTone'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
-import LangSwitcher from '@/components/LangSwitcher.vue'
-import DesignMenu from '@/components/DesignMenu.vue'
 import FirstVisitNotice from '@/components/FirstVisitNotice.vue'
 import DataPage from '@/pages/DataPage.vue'
 
@@ -114,8 +113,9 @@ const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').mat
 function scrollToRows(): void {
   const rows = document.querySelector<HTMLElement>('.page.embedded .rows')
   if (!rows) return window.scrollTo(0, 0)
-  const axisH = document.querySelector<HTMLElement>('.page.embedded .axis')?.offsetHeight ?? 0
-  window.scrollTo(0, rows.getBoundingClientRect().top + window.scrollY - axisH - 8)
+  const axis = document.querySelector<HTMLElement>('.page.embedded .axis')
+  const above = axis ? axis.offsetHeight + parseFloat(getComputedStyle(axis).top) : 0
+  window.scrollTo(0, rows.getBoundingClientRect().top + window.scrollY - above - 8)
 }
 
 function goToDay(offset: number): void {
@@ -463,8 +463,10 @@ const nowTone = computed(() => verdictTone(nowInfo.value?.state))
 
 // Opened from the home screen ("Add to Home Screen"), not in the browser.
 // `navigator.standalone` is the iPhone's own flag; the media query covers
-// Android and desktop installs. Read once: it can't change while open.
+// Android and desktop installs. The phone app counts too: no browser around it
+// either. Read once: it can't change while open.
 const homeScreen =
+  isApp ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true ||
   window.matchMedia('(display-mode: standalone)').matches
 // Safari on iPhone/iPad, in a browser tab. Only Safari puts a strip of the
@@ -478,6 +480,7 @@ const iosSafari =
   (/iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) &&
   /Version\/[\d.]+.*Safari\//.test(ua) &&
   !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua)
+if (isApp) useStatusBar()
 </script>
 
 <template>
@@ -493,33 +496,30 @@ const iosSafari =
       <svg class="ptr-icon" :class="{ spin: refreshing, ready }" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v4.5h-4.5" /></svg>
     </div>
 
-    <!-- Title on its own line (never wrapped by the buttons), the menus on
-         the line below, as on the current design. -->
     <header class="top">
       <div class="brand-wrap">
         <component :is="props.front ? 'h1' : 'span'" class="brand">{{ t('app.title') }}</component>
         <span class="proto">{{ props.front ? t('design.beta') : t('next.prototype') }}</span>
       </div>
-      <div class="top-right">
-        <DesignMenu />
-        <LangSwitcher />
-      </div>
     </header>
 
     <FirstVisitNotice />
 
-    <div class="seg" role="group" :aria-label="t('data.stationLabel')">
-      <button
-        v-for="s in STATIONS"
-        :key="s.id"
-        type="button"
-        class="seg-btn"
-        :class="{ active: s.id === stationId }"
-        :aria-pressed="s.id === stationId"
-        @click="stationId = s.id"
-      >
-        {{ s.name }}
-      </button>
+    <!-- The page opens scrolled to "now", so this row comes first and stays in view. -->
+    <div class="stations beside-menu">
+      <div class="seg" role="group" :aria-label="t('data.stationLabel')">
+        <button
+          v-for="s in STATIONS"
+          :key="s.id"
+          type="button"
+          class="seg-btn"
+          :class="{ active: s.id === stationId }"
+          :aria-pressed="s.id === stationId"
+          @click="stationId = s.id"
+        >
+          {{ s.name }}
+        </button>
+      </div>
     </div>
 
     <p v-if="isDemoMode" class="banner demo">{{ t('demo.banner') }}</p>
@@ -711,6 +711,35 @@ const iosSafari =
 </template>
 
 <style scoped>
+.stations {
+  position: sticky;
+  top: var(--clock, 0px);
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  order: -1;
+  height: 56px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  background: var(--page);
+}
+.stations .seg {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.stations .seg-btn {
+  flex: 1 1 auto;
+  padding: 7px 6px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stations ~ * {
+  --stuck: calc(var(--clock, 0px) + 56px);
+}
 .shell {
   max-width: 640px;
   margin: 0 auto;
@@ -720,12 +749,23 @@ const iosSafari =
   overflow-x: clip;
   /* Room for the dock (now/freshness row + day buttons) and the floating
      "next crossing" pill above it, so nothing hides under them. */
-  padding: 12px 16px calc(172px + env(safe-area-inset-bottom));
+  padding: 12px 16px calc(172px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
   min-height: 100vh;
+}
+.shell {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--clock, 0px);
+}
+.shell > * {
+  flex: none;
+}
+.shell .ptr {
+  order: -2;
 }
 .shell.compact {
   /* Dock row + the floating "next crossing" pill above it. */
-  padding-bottom: calc(124px + env(safe-area-inset-bottom));
+  padding-bottom: calc(124px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
 }
 
 
@@ -754,24 +794,6 @@ const iosSafari =
 }
 /* Phones: Design menu on the left, language at the right edge, on the line
    under the title. Wider screens: title left, both menus together right. */
-.top-right {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  align-self: stretch;
-}
-@media (min-width: 560px) {
-  .top {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .top-right {
-    align-self: auto;
-    justify-content: flex-end;
-  }
-}
 .proto {
   font-size: 0.68rem;
   text-transform: uppercase;
@@ -993,7 +1015,7 @@ const iosSafari =
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
   padding-top: 2px;
   /* The home-indicator inset is generous; the dock can sit partly in it. */
-  padding-bottom: max(2px, calc(env(safe-area-inset-bottom) - 16px));
+  padding-bottom: max(2px, calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) - 16px));
 }
 .ctx,
 .days {
@@ -1024,7 +1046,7 @@ const iosSafari =
      plus the inset if the toolbar hides on scroll.
    - Home-screen app: the home indicator, below. */
 .shell.compact .dock {
-  padding-bottom: max(6px, calc(env(safe-area-inset-bottom) - 8px));
+  padding-bottom: max(6px, calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) - 8px));
 }
 .shell.compact.ios-safari .dock {
   padding-bottom: 0;
@@ -1034,7 +1056,7 @@ const iosSafari =
    indicator. Clear it there. The inset (34 px on Face ID iPhones) is more than
    the indicator needs; 8 px of it can sit behind the buttons. */
 .shell.compact.home-screen .dock {
-  padding-bottom: max(8px, calc(env(safe-area-inset-bottom) - 8px));
+  padding-bottom: max(8px, calc(max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)) - 8px));
 }
 .ctx.swapped .now {
   padding: 4px 12px;

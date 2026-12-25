@@ -240,15 +240,31 @@
     "notAdmin": "此账户没有管理员权限。"
   },
   "design": {
-    "menu": "界面",
-    "tryNew": "新界面",
-    "title": "选择界面",
-    "classic": "当前",
+    "classic": "默认",
     "classicBody": "选项位于页面顶部",
     "new": "新版",
     "newBody": "按钮位于底部，拇指即可触及",
     "beta": "测试版",
-    "note": "您的选择会保存在此设备上。"
+    "note": "您的选择会保存在此设备上。",
+    "short": "简短回答",
+    "shortBody": "道路图示和可通行时间",
+    "calendar": "日历",
+    "calendarBody": "以日历显示一周，可通行时间为绿色"
+  },
+  "appMenu": {
+    "menu": "菜单",
+    "title": "选择页面",
+    "widget": "主屏幕小组件",
+    "widgetBody": "无需打开应用即可查看结果。",
+    "poster": "添加海报",
+    "clock": "添加时钟",
+    "stepsAndroid": "长按主屏幕空白处，点按“小组件”，找到 Kør til Mandø。",
+    "stepsIos": "长按主屏幕空白处，点按“编辑”和“添加小组件”，搜索 Kør til Mandø。",
+    "colours": "颜色",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色",
+    "language": "语言"
   },
   "next": {
     "prototype": "原型",

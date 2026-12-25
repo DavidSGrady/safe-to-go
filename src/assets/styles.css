@@ -141,10 +141,38 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* The row the menu button sits in leaves room for it, unless the page is so
+   much narrower than the screen that the button is outside it. */
+@media (max-width: 1290px) {
+  .beside-menu > :first-child {
+    margin-left: 52px;
+  }
+}
+@media (min-width: 768px) {
+  .page .beside-menu > :first-child,
+  .shell .beside-menu > :first-child {
+    margin-left: 0;
+  }
+}
+
+/* Phone app, on pages that start below the phone's clock: a strip that keeps
+   the rows from running behind it, and the height sticky parts must clear. */
+.below-clock {
+  --clock: max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+}
+.below-clock body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  height: var(--clock);
+  background: var(--page);
+}
+
 .page {
   max-width: 640px;
   margin: 0 auto;
-  padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  padding: calc(16px + var(--clock, 0px)) 16px calc(32px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
 }
 
 .card {

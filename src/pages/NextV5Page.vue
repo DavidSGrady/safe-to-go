@@ -16,7 +16,7 @@ import NextFoot from '@/next/NextFoot.vue'
 import '@/next/messages'
 import '@/next/next.css'
 
-// Proposal /next-v5: one sentence, one picture, then the times you can drive,
+// `short` in the Design menu, and /next-v5: one sentence, one picture, then the times you can drive,
 // written the way a flight or train is: earliest, a line, latest.
 
 const { t } = useI18n()
@@ -44,7 +44,7 @@ const levels = useLevels(model)
 <template>
   <div class="nv v5">
     <header ref="hero" class="hero" :class="{ night }">
-      <p class="wrap road">{{ t('nv.road') }}</p>
+      <div class="wrap road beside-menu"><p>{{ t('nv.road') }}</p></div>
       <div class="wrap words"><AnswerText v-if="answer" :answer="answer" /></div>
       <!-- No level, no picture: a dry road would be a guess. -->
       <RoadScene v-if="live && live.level !== null" class="scene" :level="live.level" :limit="limit" :can="answer?.can ?? null" :night="night" />
@@ -85,8 +85,8 @@ const levels = useLevels(model)
   width: 100%;
   max-width: 1160px;
   margin: 0 auto;
-  padding-left: max(20px, var(--safe-area-inset-left, env(safe-area-inset-left)));
-  padding-right: max(20px, var(--safe-area-inset-right, env(safe-area-inset-right)));
+  padding-left: max(20px, max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px)));
+  padding-right: max(20px, max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px)));
 }
 .hero {
   position: relative;
@@ -94,8 +94,7 @@ const levels = useLevels(model)
   display: flex;
   flex-direction: column;
   min-height: 356px;
-  padding-top: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top)));
-  overflow: hidden;
+  padding-top: calc(16px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)));
   background: linear-gradient(#d3e8ee, #f3efe1 72%);
   color: #12262c;
 }
@@ -107,8 +106,8 @@ const levels = useLevels(model)
   position: sticky;
   z-index: 1;
   top: 0;
-  height: var(--safe-area-inset-top, env(safe-area-inset-top));
-  margin-top: calc(-1 * var(--safe-area-inset-top, env(safe-area-inset-top)));
+  height: max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+  margin-top: calc(-1 * max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)));
   background: var(--page);
 }
 .under-clock ~ main {
@@ -119,6 +118,13 @@ const levels = useLevels(model)
   position: relative;
   z-index: 1;
 }
+.road {
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .words {
   flex: 1;
   padding-top: 18px;
@@ -126,6 +132,7 @@ const levels = useLevels(model)
 .scene {
   flex: none;
   height: 180px;
+  overflow: hidden;
   margin-top: -22px;
 }
 .gauges {
@@ -238,7 +245,7 @@ h3 span {
   max-width: 70ch;
 }
 .foot {
-  padding: 30px 0 calc(28px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  padding: 30px 0 calc(28px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
 }
 @media (min-width: 800px) {
   .hero {

@@ -3,6 +3,7 @@
   "appName": "Kør til Mandø",
   "webDir": "www",
   "plugins": {
-    "CapacitorHttp": { "enabled": true }
+    "CapacitorHttp": { "enabled": true },
+    "SystemBars": { "initialViewportFitValueHint": "cover" }
   }
 }

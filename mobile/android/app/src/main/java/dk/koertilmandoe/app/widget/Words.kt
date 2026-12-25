@@ -54,7 +54,7 @@ class Answer(
 )
 
 /** What a widget shows at one moment. */
-class Entry(val now: Long, val feed: Feed?, val words: Words) {
+class Entry(val now: Long, val feed: Feed?, val words: Words, levelFirst: Boolean = false) {
     private val step = feed?.step(now)
     val known = step != null
     val night = feed?.isNight(now) ?: false
@@ -73,6 +73,22 @@ class Entry(val now: Long, val feed: Feed?, val words: Words) {
             Feed.State.NONE -> Answer(Tone.NO, words.say(R.string.no), words.say(R.string.no_times))
             Feed.State.UNKNOWN -> Answer(Tone.QUIET, words.say(R.string.missing), words.say(R.string.tap))
         }
+    }
+
+    /** The water as the largest thing, for those who judge for themselves. Never when the numbers are too old. */
+    class Level(val cm: String, val at: String, val rising: Boolean?, val answer: String)
+
+    val first: Level? = feed?.measured?.takeIf { levelFirst && step != null && step.state != Feed.State.UNKNOWN }?.let {
+        // Within half a day the hour alone can't be misread.
+        fun short(text: Int, t: Long) =
+            listOfNotNull(words.say(text), if (t - now < 43_200_000) null else words.shortDay(t, now), words.time(t)).joinToString(" ")
+        val time = step?.time
+        val said = when {
+            time != null && step.state == Feed.State.GO -> short(R.string.leave_by, time)
+            time != null && step.state == Feed.State.WAIT -> short(R.string.wait_until, time)
+            else -> answer.badge
+        }
+        Level(words.signed(it.cm), words.say(R.string.measured, words.time(it.t)), feed.rising, said)
     }
 
     /** The measured water, so people can judge for themselves. */
@@ -118,6 +134,7 @@ class Entry(val now: Long, val feed: Feed?, val words: Words) {
     /** Everything the picture says, for a screen reader. */
     val spoken: String get() {
         val first = listOfNotNull(answer.lead, answer.time).joinToString(" ")
-        return listOfNotNull(answer.badge, first, level, limitCm).joinToString(". ")
+        val said = if (this.first != null) listOf(level, limitCm, answer.badge, first) else listOf(answer.badge, first, level, limitCm)
+        return said.filterNotNull().joinToString(". ")
     }
 }

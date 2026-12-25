@@ -7,8 +7,8 @@ import { fmtTime, localTimeMs, startOfNextLocalDay } from '@/lib/format'
 import { findWindows } from '@/lib/tide'
 import type { SafeWindow } from '@/lib/types'
 import { STATIONS, stationName } from '@/lib/stations'
-import LangSwitcher from '@/components/LangSwitcher.vue'
-import DesignMenu from '@/components/DesignMenu.vue'
+import { isApp } from '@/lib/supabase'
+import { useStatusBar } from '@/lib/statusBar'
 import FirstVisitNotice from '@/components/FirstVisitNotice.vue'
 import NotifyWhenPassable from '@/components/NotifyWhenPassable.vue'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
@@ -29,6 +29,7 @@ const props = withDefaults(
   defineProps<{ embedded?: boolean; stationId?: string; dayOffset?: number }>(),
   { embedded: false, stationId: undefined, dayOffset: undefined },
 )
+if (isApp && !props.embedded) useStatusBar()
 const emit = defineEmits<{ 'update:stationId': [string]; 'update:dayOffset': [number] }>()
 
 // Which station's data is shown — page-local so it doesn't change the
@@ -537,9 +538,10 @@ watch(
 function scrollToFirstRow() {
   const rowsEl = rootEl.value?.querySelector<HTMLElement>('.rows')
   if (!rowsEl) return
-  const axisH = rootEl.value?.querySelector<HTMLElement>('.axis')?.offsetHeight ?? 0
-  const top = props.embedded ? 0 : controlsH.value
-  window.scrollTo(0, rowsEl.getBoundingClientRect().top + window.scrollY - axisH - top - 8)
+  // The axis' own `top` covers what is stuck above it: controls, phone clock.
+  const axis = rootEl.value?.querySelector<HTMLElement>('.axis')
+  const above = axis ? axis.offsetHeight + parseFloat(getComputedStyle(axis).top) : 0
+  window.scrollTo(0, rowsEl.getBoundingClientRect().top + window.scrollY - above - 8)
 }
 
 /** Scroll the row whose time slot contains `t` to the middle of the screen
@@ -569,7 +571,7 @@ defineExpose({ jumpToNow, scrollToTime })
 </script>
 
 <template>
-  <div ref="rootEl" class="page" :class="{ embedded }">
+  <div ref="rootEl" class="page" :class="{ embedded, front: !embedded }">
     <div
       v-if="pullPx > 0 || refreshing"
       class="ptr"
@@ -586,10 +588,6 @@ defineExpose({ jumpToNow, scrollToTime })
           <h1 class="brand">{{ t('app.title') }}</h1>
           <span class="brand-sub">{{ t('app.subtitle') }}</span>
         </div>
-        <div class="top-right">
-          <DesignMenu />
-          <LangSwitcher />
-        </div>
       </header>
 
       <p class="secondary intro">{{ t('data.intro', { station: viewStationName }) }}</p>
@@ -601,6 +599,12 @@ defineExpose({ jumpToNow, scrollToTime })
 
     <template v-else>
       <div v-if="!embedded" ref="controlsEl" class="controls">
+        <!-- The stations get a row to themselves, beside the menu button. -->
+        <div class="ctl-row beside-menu">
+          <select v-model.number="selectedOffset" class="select" :aria-label="t('data.selectDay')">
+            <option v-for="d in dayOptions" :key="d.value" :value="d.value">{{ d.label }}</option>
+          </select>
+        </div>
         <div class="ctl-row">
           <div class="seg" role="group" :aria-label="t('data.stationLabel')">
             <button
@@ -615,9 +619,6 @@ defineExpose({ jumpToNow, scrollToTime })
               {{ s.name }}
             </button>
           </div>
-          <select v-model.number="selectedOffset" class="select" :aria-label="t('data.selectDay')">
-            <option v-for="d in dayOptions" :key="d.value" :value="d.value">{{ d.label }}</option>
-          </select>
         </div>
         <div class="ctl-row">
           <button v-if="nowInfo" type="button" class="now-strip" @click="jumpToNow()">
@@ -693,7 +694,7 @@ defineExpose({ jumpToNow, scrollToTime })
 
       <p v-if="rows.length === 0" class="card none">{{ t('data.noData') }}</p>
 
-      <div v-if="rows.length > 0" class="axis" :style="{ top: (embedded ? 0 : controlsH) + 'px' }">
+      <div v-if="rows.length > 0" class="axis" :style="{ top: embedded ? 'var(--stuck, 0px)' : `calc(var(--clock, 0px) + ${controlsH}px)` }">
         <span></span>
         <div class="axis-track">
           <div class="axis-tag-wrap" :style="{ left: roadPct + '%' }">
@@ -837,7 +838,7 @@ defineExpose({ jumpToNow, scrollToTime })
           ·
           <a href="https://mandoebussen.dk" target="_blank" rel="noopener">Mandøbussen</a>
         </p>
-        <p class="muted">
+        <p v-if="!isApp" class="muted">
           <RouterLink to="/status">{{ t('footer.status') }}</RouterLink>
           ·
           <RouterLink to="/display">{{ t('footer.display') }}</RouterLink>
@@ -850,6 +851,25 @@ defineExpose({ jumpToNow, scrollToTime })
 </template>
 
 <style scoped>
+/* The controls come first, so the menu button and they stay put. */
+.front {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--clock, 0px);
+}
+.front > * {
+  flex: none;
+}
+.front .ptr {
+  order: -2;
+}
+.front .controls {
+  order: -1;
+  padding-top: 8px;
+}
+.front .beside-menu {
+  min-height: 40px;
+}
 .page.embedded {
   padding: 0;
 }
@@ -862,27 +882,6 @@ defineExpose({ jumpToNow, scrollToTime })
   flex-wrap: wrap;
 }
 
-/* Phones (row wrapped under the title): Design menu on the left, language
-   at the right edge. Wider screens (row beside the title): both together
-   at the right. */
-.top-right {
-  /* Below 560 px always its own full-width row under the title, even when a
-     short title (e.g. English) would leave room beside it. */
-  flex: 1 1 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-@media (min-width: 560px) {
-  .top {
-    flex-wrap: nowrap;
-  }
-  .top-right {
-    flex: 0 0 auto;
-    justify-content: flex-end;
-  }
-}
 
 .brand {
   /* 700 is the heaviest weight the font link actually loads — asking for
@@ -1031,7 +1030,7 @@ defineExpose({ jumpToNow, scrollToTime })
    rows: station + day pickers, then the now-strip + freshness chip. */
 .controls {
   position: sticky;
-  top: 0;
+  top: var(--clock, 0px);
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -1133,7 +1132,7 @@ defineExpose({ jumpToNow, scrollToTime })
   font-size: 0.78rem;
   color: var(--text-secondary);
   flex: 1;
-  min-width: 0;
+  min-width: 1.3em; /* never cut the arrow */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1142,8 +1141,10 @@ defineExpose({ jumpToNow, scrollToTime })
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--accent);
-  flex: none;
+  min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .now-btn {
   flex: none;

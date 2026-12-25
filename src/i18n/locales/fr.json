@@ -240,15 +240,31 @@
     "notAdmin": "Ce compte n'a pas d'accès admin."
   },
   "design": {
-    "menu": "Apparence",
-    "tryNew": "Nouveau design",
-    "title": "Choisir le design",
-    "classic": "Actuel",
+    "classic": "Standard",
     "classicBody": "Réglages en haut de la page",
     "new": "Nouveau",
     "newBody": "Boutons en bas, à portée du pouce",
     "beta": "Bêta",
-    "note": "Votre choix est mémorisé sur cet appareil."
+    "note": "Votre choix est mémorisé sur cet appareil.",
+    "short": "Réponse courte",
+    "shortBody": "Une image de la route et les heures où vous pouvez passer",
+    "calendar": "Calendrier",
+    "calendarBody": "La semaine en calendrier, avec les heures en vert"
+  },
+  "appMenu": {
+    "menu": "Menu",
+    "title": "Choisir la page",
+    "widget": "Widget sur l’écran d’accueil",
+    "widgetBody": "Voyez la réponse sans ouvrir l’application.",
+    "poster": "Ajouter l’affiche",
+    "clock": "Ajouter l’horloge",
+    "stepsAndroid": "Appuyez longuement sur un endroit vide de l’écran d’accueil, touchez Widgets et cherchez Kør til Mandø.",
+    "stepsIos": "Appuyez longuement sur un endroit vide de l’écran d’accueil, touchez Modifier puis Ajouter un widget, et cherchez Kør til Mandø.",
+    "colours": "Couleurs",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre",
+    "language": "Langue"
   },
   "next": {
     "prototype": "Prototype",

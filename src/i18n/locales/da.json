@@ -356,14 +356,30 @@
     }
   },
   "design": {
-    "menu": "Design",
-    "tryNew": "Nyt design",
-    "title": "Vælg design",
-    "classic": "Nuværende",
+    "classic": "Standard",
     "classicBody": "Valg øverst på siden",
     "new": "Nyt",
     "newBody": "Knapper nederst, inden for tommelfingerens rækkevidde",
     "beta": "Beta",
-    "note": "Dit valg huskes på denne enhed."
+    "note": "Dit valg huskes på denne enhed.",
+    "short": "Kort svar",
+    "shortBody": "Et billede af vejen og de tider, du kan køre",
+    "calendar": "Kalender",
+    "calendarBody": "Ugen som en kalender med de grønne tider"
+  },
+  "appMenu": {
+    "menu": "Menu",
+    "title": "Vælg side",
+    "widget": "Widget på startskærmen",
+    "widgetBody": "Så ser du svaret uden at åbne appen.",
+    "poster": "Tilføj plakaten",
+    "clock": "Tilføj uret",
+    "stepsAndroid": "Hold fingeren på et tomt sted på startskærmen, tryk på Widgets og find Kør til Mandø.",
+    "stepsIos": "Hold fingeren på et tomt sted på hjemmeskærmen, tryk på Rediger og Tilføj widget, og søg efter Kør til Mandø.",
+    "colours": "Farver",
+    "system": "System",
+    "light": "Lys",
+    "dark": "Mørk",
+    "language": "Sprog"
   }
 }

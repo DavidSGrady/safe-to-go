@@ -43,6 +43,7 @@ class PicturesTest {
             Feed.Window(moment("2026-12-23T18:05:00Z"), null),
         ),
         sun = listOf(Feed.Sun(moment("2026-12-22T07:50:00Z"), moment("2026-12-22T14:55:00Z"))),
+        curve = listOf(Feed.Point(now + 20 * MINUTE, cm + if (state == Feed.State.GO) -9 else 9)),
     )
 
     @Test
@@ -59,20 +60,20 @@ class PicturesTest {
             Triple("5-tomorrow", dusk, feed(dusk, 73, Feed.State.WAIT, moment("2026-12-23T05:35:00Z"))),
             Triple("6-old", day + 81 * MINUTE, open),
         )
-        val folder = File(context.getExternalFilesDir(null), "pictures").apply { mkdirs() }
+        val folder = File(context.filesDir, "pictures").apply { mkdirs() }
         // Two by two and four by two on a common phone, then a tall one and a flat one.
         val sizes = listOf(510 to 510, 1092 to 510, 510 to 760, 1092 to 330)
         for (language in listOf("da", "en")) for ((name, now, feed) in cases) {
-            val sheet = Bitmap.createBitmap(2 * (sizes.sumOf { it.first } + 40 * sizes.size) + 40, 840, Bitmap.Config.ARGB_8888)
+            val sheet = Bitmap.createBitmap(3 * (sizes.sumOf { it.first } + 40 * sizes.size) + 40, 840, Bitmap.Config.ARGB_8888)
             val g = Canvas(sheet).apply { drawColor(0xff9fb0b8.toInt()) }
             var x = 40f
-            for (design in Design.entries) for ((w, h) in sizes) {
-                g.drawBitmap(design.draw(context, Entry(now, feed, words(language)), w, h, 60f), x, 40f, null)
+            for ((design, level) in listOf(Design.POSTER to true, Design.POSTER to false, Design.CLOCK to false)) for ((w, h) in sizes) {
+                g.drawBitmap(design.draw(context, Entry(now, feed, words(language), level), w, h, 60f), x, 40f, null)
                 x += w + 40
             }
             File(folder, "$language-$name.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
-        val example = Entry(day, open, words("da"))
+        val example = Entry(day, open, words("da"), levelFirst = true)
         for (design in Design.entries) File(folder, "preview-${design.name.lowercase()}.png").outputStream().use {
             design.draw(context, example, 440, 440, 60f).compress(Bitmap.CompressFormat.PNG, 100, it)
         }

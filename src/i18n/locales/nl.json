@@ -240,15 +240,31 @@
     "notAdmin": "Dit account heeft geen admin-toegang."
   },
   "design": {
-    "menu": "Ontwerp",
-    "tryNew": "Nieuw ontwerp",
-    "title": "Kies ontwerp",
-    "classic": "Huidig",
+    "classic": "Standaard",
     "classicBody": "Keuzes bovenaan de pagina",
     "new": "Nieuw",
     "newBody": "Knoppen onderaan, binnen bereik van je duim",
     "beta": "Bèta",
-    "note": "Je keuze wordt op dit apparaat onthouden."
+    "note": "Je keuze wordt op dit apparaat onthouden.",
+    "short": "Kort antwoord",
+    "shortBody": "Een beeld van de weg en de tijden waarop je kunt rijden",
+    "calendar": "Kalender",
+    "calendarBody": "De week als kalender, met de tijden in groen"
+  },
+  "appMenu": {
+    "menu": "Menu",
+    "title": "Kies een pagina",
+    "widget": "Widget op je startscherm",
+    "widgetBody": "Zo zie je het antwoord zonder de app te openen.",
+    "poster": "Poster toevoegen",
+    "clock": "Klok toevoegen",
+    "stepsAndroid": "Houd een lege plek op je startscherm ingedrukt, tik op Widgets en zoek Kør til Mandø.",
+    "stepsIos": "Houd een lege plek op je beginscherm ingedrukt, tik op Wijzig en Voeg widget toe, en zoek naar Kør til Mandø.",
+    "colours": "Kleuren",
+    "system": "Systeem",
+    "light": "Licht",
+    "dark": "Donker",
+    "language": "Taal"
   },
   "next": {
     "prototype": "Prototype",

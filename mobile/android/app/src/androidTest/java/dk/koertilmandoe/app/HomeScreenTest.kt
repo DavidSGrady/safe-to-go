@@ -7,11 +7,16 @@ import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import dk.koertilmandoe.app.widget.Design
+import dk.koertilmandoe.app.widget.StationActivity
+import dk.koertilmandoe.app.widget.Widgets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -22,7 +27,59 @@ import java.util.regex.Pattern
 class HomeScreenTest {
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
-    private fun keep(name: String) = device.takeScreenshot(File(File(context.getExternalFilesDir(null), "pictures").apply { mkdirs() }, "$name.png"))
+    private fun keep(name: String) = device.takeScreenshot(File(File(context.filesDir, "pictures").apply { mkdirs() }, "$name.png"))
+
+    private fun find(words: String, wait: Long): UiObject2? {
+        val name = Pattern.compile(Pattern.quote(words) + "( .*)?")
+        // Web pages give a button without words, like the menu's, a description instead.
+        return device.wait(Until.findObject(By.pkg(context.packageName).text(name)), wait)
+            ?: device.wait(Until.findObject(By.pkg(context.packageName).desc(name)), wait)
+    }
+
+    private fun tap(words: String) {
+        // The web page can redraw between finding a button and pressing it, which makes the found one stale.
+        repeat(3) {
+            try {
+                return press(words)
+            } catch (_: StaleObjectException) {
+                Thread.sleep(500)
+            }
+        }
+        press(words)
+    }
+
+    private fun press(words: String) {
+        var found = find(words, 4_000)
+        // The web view can be slow to tell about a panel that just opened: open it again.
+        if (found == null && words != "Menu") {
+            repeat(2) { tap("Menu"); Thread.sleep(1_500) }
+            found = find(words, 6_000)
+        }
+        if (found == null) {
+            keep("missing-${words.replace(' ', '-')}")
+            // What a screen reader would find there instead.
+            val tree = File(context.filesDir, "tree.xml").also(device::dumpWindowHierarchy).readText()
+            throw AssertionError("Can't find $words among: " + Regex("(?:text|content-desc)=\"([^\"]+)\"").findAll(tree).map { it.groupValues[1] }.joinToString(" | ").take(400))
+        }
+        found.click()
+    }
+
+    /** The poster's settings: the time largest, and back. */
+    private fun settings(id: Int) {
+        assertTrue("The water level should be largest to begin with", Widgets.levelFirst(context, id))
+        for ((choice, level) in listOf("Tid" to false, "Vandstand" to true)) {
+            context.startActivity(Intent(context, StationActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            tap(choice)
+            Thread.sleep(500)
+            keep("settings-$choice")
+            tap("OK")
+            Thread.sleep(2_000)
+            assertEquals(level, Widgets.levelFirst(context, id))
+            device.pressHome()
+            Thread.sleep(2_000)
+            keep("home-$choice")
+        }
+    }
 
     @Test
     fun appAndWidgets() {
@@ -34,18 +91,38 @@ class HomeScreenTest {
         keep("app-2")
 
         val manager = AppWidgetManager.getInstance(context)
-        for (design in Design.entries) {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync { manager.requestPinAppWidget(ComponentName(context, design.provider), null, null) }
+        // Through the app's own menu, as a person would.
+        for ((design, button) in listOf(Design.POSTER to "Tilføj plakaten", Design.CLOCK to "Tilføj uret")) {
+            tap("Menu")
+            Thread.sleep(1_000)
+            keep("menu-${design.name.lowercase()}")
+            tap(button)
             Thread.sleep(4_000)
             keep("add-${design.name.lowercase()}")
-            val add = device.wait(Until.findObject(By.text(Pattern.compile("(?i)(add to home screen|add automatically|add|føj til startskærm|tilføj.*)"))), 10_000)
+            val words = Pattern.compile("(?i)(add to home screen|add automatically|add|føj til startskærm|tilføj.*)")
+            val add = device.wait(Until.findObject(By.text(words).pkg(Pattern.compile("(?!${Pattern.quote(context.packageName)}).*"))), 10_000)
             assertNotNull("No button to add the widget", add)
             add.click()
             Thread.sleep(3_000)
+            tap("Menu")
+        }
+        for ((page, name) in listOf("Kort svar" to "short", "Kalender" to "calendar", "Nyt" to "new", "Standard" to "standard")) {
+            tap("Menu")
+            tap(page)
+            Thread.sleep(3_000)
+            keep("page-$name")
+        }
+        for (colour in listOf("Mørk", "System")) {
+            tap("Menu")
+            tap(colour)
+            Thread.sleep(1_000)
+            keep("colour-$colour")
+            tap("Menu")
         }
         device.pressHome()
         Thread.sleep(20_000)
         keep("home-1")
+        settings(manager.getAppWidgetIds(ComponentName(context, Design.POSTER.provider)).single())
         device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2, device.displayWidth / 5, device.displayHeight / 2, 20)
         Thread.sleep(3_000)
         keep("home-2")
