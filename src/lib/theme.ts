@@ -28,6 +28,15 @@ export const dark = computed(() => (theme.value === 'system' ? phoneDark.value :
 const written = new Map<CSSMediaRule, string>()
 
 function apply(): void {
+  // index.html painted the page colour before the styles arrived.
+  document.documentElement.style.removeProperty('--page')
+  // The browser's own bar: one colour per theme, both the same once chosen.
+  const bars = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')]
+  for (const m of bars) {
+    m.dataset.own ??= m.content
+    const from = theme.value === 'system' ? m : (bars.find((b) => b.media.includes(theme.value)) ?? m)
+    m.content = from.dataset.own ?? from.content
+  }
   document.documentElement.style.colorScheme = theme.value === 'system' ? '' : theme.value
   for (const sheet of document.styleSheets) {
     let rules: CSSRuleList

@@ -12,8 +12,6 @@ import { STATIONS } from '@/lib/stations'
 import { useFreshness } from '@/composables/useFreshness'
 import { verdictTone } from '@/lib/verdictTone'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
-import LangSwitcher from '@/components/LangSwitcher.vue'
-import DesignMenu from '@/components/DesignMenu.vue'
 import FirstVisitNotice from '@/components/FirstVisitNotice.vue'
 import DataPage from '@/pages/DataPage.vue'
 
@@ -488,7 +486,7 @@ if (isApp) useStatusBar()
 <template>
   <div
     class="shell"
-    :class="{ compact: props.compact, tinted: props.tinted, 'home-screen': homeScreen, 'ios-safari': iosSafari, 'in-app': isApp }"
+    :class="{ compact: props.compact, tinted: props.tinted, 'home-screen': homeScreen, 'ios-safari': iosSafari }"
     @touchstart.passive="onTouchStart"
     @touchmove="onTouchMove"
     @touchend.passive="onTouchEnd"
@@ -498,23 +496,17 @@ if (isApp) useStatusBar()
       <svg class="ptr-icon" :class="{ spin: refreshing, ready }" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v4.5h-4.5" /></svg>
     </div>
 
-    <!-- Title on its own line (never wrapped by the buttons), the menus on
-         the line below, as on the current design. -->
     <header class="top">
       <div class="brand-wrap">
         <component :is="props.front ? 'h1' : 'span'" class="brand">{{ t('app.title') }}</component>
         <span class="proto">{{ props.front ? t('design.beta') : t('next.prototype') }}</span>
       </div>
-      <div v-if="!isApp" class="top-right">
-        <DesignMenu />
-        <LangSwitcher />
-      </div>
     </header>
 
     <FirstVisitNotice />
 
-    <!-- The page opens scrolled to "now", so in the app this row comes first and stays in view. -->
-    <div class="stations" :class="{ stuck: isApp, 'beside-menu': isApp }">
+    <!-- The page opens scrolled to "now", so this row comes first and stays in view. -->
+    <div class="stations beside-menu">
       <div class="seg" role="group" :aria-label="t('data.stationLabel')">
         <button
           v-for="s in STATIONS"
@@ -719,7 +711,7 @@ if (isApp) useStatusBar()
 </template>
 
 <style scoped>
-.stations.stuck {
+.stations {
   position: sticky;
   top: var(--clock, 0px);
   z-index: 11;
@@ -732,12 +724,12 @@ if (isApp) useStatusBar()
   padding: 0 16px;
   background: var(--page);
 }
-.stuck .seg {
+.stations .seg {
   flex: 1;
   min-width: 0;
   margin-bottom: 0;
 }
-.stuck .seg-btn {
+.stations .seg-btn {
   flex: 1 1 auto;
   padding: 7px 6px;
   font-size: 0.85rem;
@@ -745,7 +737,7 @@ if (isApp) useStatusBar()
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.stuck ~ * {
+.stations ~ * {
   --stuck: calc(var(--clock, 0px) + 56px);
 }
 .shell {
@@ -760,15 +752,15 @@ if (isApp) useStatusBar()
   padding: 12px 16px calc(172px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
   min-height: 100vh;
 }
-.shell.in-app {
+.shell {
   display: flex;
   flex-direction: column;
-  padding-top: var(--clock);
+  padding-top: var(--clock, 0px);
 }
-.shell.in-app > * {
+.shell > * {
   flex: none;
 }
-.shell.in-app .ptr {
+.shell .ptr {
   order: -2;
 }
 .shell.compact {
@@ -802,24 +794,6 @@ if (isApp) useStatusBar()
 }
 /* Phones: Design menu on the left, language at the right edge, on the line
    under the title. Wider screens: title left, both menus together right. */
-.top-right {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  align-self: stretch;
-}
-@media (min-width: 560px) {
-  .top {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .top-right {
-    align-self: auto;
-    justify-content: flex-end;
-  }
-}
 .proto {
   font-size: 0.68rem;
   text-transform: uppercase;

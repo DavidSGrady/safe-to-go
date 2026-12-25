@@ -240,9 +240,6 @@
     "notAdmin": "Ce compte n'a pas d'accès admin."
   },
   "design": {
-    "menu": "Apparence",
-    "tryNew": "Nouveau design",
-    "title": "Choisir le design",
     "classic": "Standard",
     "classicBody": "Réglages en haut de la page",
     "new": "Nouveau",

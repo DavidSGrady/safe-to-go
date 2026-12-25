@@ -240,9 +240,6 @@
     "notAdmin": "Dit account heeft geen admin-toegang."
   },
   "design": {
-    "menu": "Ontwerp",
-    "tryNew": "Nieuw ontwerp",
-    "title": "Kies ontwerp",
     "classic": "Standaard",
     "classicBody": "Keuzes bovenaan de pagina",
     "new": "Nieuw",

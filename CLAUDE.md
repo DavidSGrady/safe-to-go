@@ -96,8 +96,8 @@ here are written to be backward-compatible so either order is safe, but keep thi
   `HomePage` (the verdict page, parked at `/status` while it's iterated on with users),
   `DisplayPage` (`/display`, shop kiosk), `AdminPage` (threshold tuning, gated), `LoginPage`.
 - `/next-v5`, `/next-v6` (`NextV5Page`, `NextV6Page`, shared code in `src/next/`) — **proposals for
-  returning visitors**, `noindex` via `vercel.json`, and choosable at `/` in the Design menu
-  (`DesignMenu.vue`, `useDesign.ts`: `short` = v5, `calendar` = v6, offered in da + en). A new page must be in that menu, and
+  returning visitors**, `noindex` via `vercel.json`, and choosable at `/` in the menu
+  (`DesignMenu.vue`, mounted once in `App.vue` behind a fixed button at the left; `useDesign.ts`: `short` = v5, `calendar` = v6, offered in da + en). A new page must be in that menu, and
   the standard page (`DataPage`) stays the default on the site and in the phone app. Both open with one
   plain instruction (`useAnswer.ts`); v5 then lists earliest/latest departure under a picture of the road
   (`RoadScene.vue`), v6 shows the week as a calendar. v2–v4 were dropped as confusing and redirect to v5:
@@ -107,6 +107,8 @@ here are written to be backward-compatible so either order is safe, but keep thi
   forecast): the times are calculated, and near the limit people must be able to judge for themselves. `src/next/useCrossings.ts` runs the same `findWindows()`
   over the same curve as the front page's rows, so times must match `/` exactly. Their words live in
   `src/next/messages.ts` (da + en only) so the public bundle doesn't carry them.
+- `src/lib/theme.ts` — light/dark/system from the menu. Write dark styles as plain `prefers-color-scheme: dark`
+  rules; a chosen theme switches those rules on or off. In code use its `dark`, not `matchMedia`.
 - `src/components/` — `StatusHero`/`StickyVerdict` (verdict), `RoadCrossSection` (road sim),
   `WindowsList`, `ReturnBanner`, `DiveDeeper`, `AdminPreviewBar`.
 - `src/i18n/locales/*.json` — 7 locales (da, en, de, nl, fr, es, zh). `fallbackLocale: 'en'`.

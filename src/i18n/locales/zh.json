@@ -240,9 +240,6 @@
     "notAdmin": "此账户没有管理员权限。"
   },
   "design": {
-    "menu": "界面",
-    "tryNew": "新界面",
-    "title": "选择界面",
     "classic": "默认",
     "classicBody": "选项位于页面顶部",
     "new": "新版",

@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import dk.koertilmandoe.app.widget.Design
 import dk.koertilmandoe.app.widget.StationActivity
@@ -27,14 +28,26 @@ class HomeScreenTest {
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private fun keep(name: String) = device.takeScreenshot(File(File(context.filesDir, "pictures").apply { mkdirs() }, "$name.png"))
 
-    private fun tap(words: String) {
+    private fun find(words: String, wait: Long): UiObject2? {
         val name = Pattern.compile(Pattern.quote(words) + "( .*)?")
-        val ours = By.pkg(context.packageName)
         // Web pages give a button without words, like the menu's, a description instead.
-        val found = device.wait(Until.findObject(ours.text(name)), 4_000)
-            ?: device.wait(Until.findObject(By.pkg(context.packageName).desc(name)), 6_000)
-        if (found == null) keep("missing-${words.replace(' ', '-')}")
-        assertNotNull("Can't find $words", found)
+        return device.wait(Until.findObject(By.pkg(context.packageName).text(name)), wait)
+            ?: device.wait(Until.findObject(By.pkg(context.packageName).desc(name)), wait)
+    }
+
+    private fun tap(words: String) {
+        var found = find(words, 4_000)
+        // The web view can be slow to tell about a panel that just opened: open it again.
+        if (found == null && words != "Menu") {
+            repeat(2) { find("Menu", 2_000)?.click(); Thread.sleep(1_500) }
+            found = find(words, 6_000)
+        }
+        if (found == null) {
+            keep("missing-${words.replace(' ', '-')}")
+            // What a screen reader would find there instead.
+            val tree = File(context.filesDir, "tree.xml").also(device::dumpWindowHierarchy).readText()
+            throw AssertionError("Can't find $words among: " + Regex("(?:text|content-desc)=\"([^\"]+)\"").findAll(tree).map { it.groupValues[1] }.joinToString(" | ").take(400))
+        }
         found.click()
     }
 

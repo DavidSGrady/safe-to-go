@@ -285,12 +285,12 @@ test('current design: front page renders rows and no dock', async () => {
     rows: document.querySelectorAll('.rows li.row').length,
     dock: !!document.querySelector('.dock'),
     h1: document.querySelector('h1')?.textContent.trim(),
-    trigger: document.querySelector('.design-menu .trigger')?.textContent.trim(),
+    trigger: document.querySelector('.design-menu .burger')?.getAttribute('aria-label'),
   }`)
   assert(s.rows >= 24, `expected a day of rows, got ${s.rows}`)
   assert(!s.dock, 'current design must not show the bottom dock')
   assert(s.h1 === 'Kan man køre til Mandø?', `h1 was ${s.h1}`)
-  assert(s.trigger === 'Nyt design', `design button text was ${s.trigger}`)
+  assert(s.trigger === 'Menu', `menu button is called ${s.trigger}`)
 })
 
 test('current design: day picker still changes the day', async () => {
@@ -304,40 +304,43 @@ test('current design: day picker still changes the day', async () => {
   assert(!nowRow, 'a future day must not mark a "now" row')
 })
 
-test('language picker: no globe icon', async () => {
-  await reset('/')
-  const txt = await evaluate(`return document.querySelector('.lang').textContent`)
-  assert(!txt.includes('🌐'), 'globe still present')
-})
-
-test('header on phones (375–500 px, 4 languages): menus on their own row, Design left, language right', async () => {
-  for (const design of [null, 'new'])
-    for (const width of [375, 430, 500])
-      for (const locale of ['da', 'en', 'de', 'zh']) {
-        const tag = `${design ?? 'current'} ${width}px ${locale}`
-        await reset('/', { design, width, locale })
-        const h = await rect('header.top')
-        const title = await rect('header.top .brand')
-        const lang = await rect('.lang select')
-        const d = await rect('.design-menu .trigger')
-        assert(d.top >= title.bottom - 2, `${tag}: menus share the title's row`)
-        assert(near(lang.right, h.right, 1), `${tag}: language not at right edge (${lang.right} vs ${h.right})`)
-        assert(near(d.left, h.left, 1), `${tag}: Design not at left edge (${d.left} vs ${h.left})`)
+test('menu button: same spot on all four pages, scrolled or not, and over nothing', async () => {
+  for (const width of [320, 375, 500, 800, 1280]) {
+    const spots = new Set()
+    for (const design of [null, 'new', 'short', 'calendar']) {
+      await reset('/', { design, width, rows: design === null || design === 'new' })
+      await waitFor(`!!document.querySelector('.design-menu .burger') && !!document.querySelector('.beside-menu > *')`, 'menu button')
+      for (const y of [0, 500]) {
+        await evaluate(`window.scrollTo(0, ${y})`)
+        const b = await rect('.design-menu .burger')
+        spots.add(`${b.left},${b.top}`)
+        assert(b.width >= 44 && b.height >= 44, `button ${b.width}x${b.height}`)
+        const r = await rect('.beside-menu > *')
+        assert(r.bottom <= b.top || r.left >= b.right, `${design ?? 'standard'} ${width}px, y ${y}: the row runs under the button`)
       }
+    }
+    assert(spots.size === 1, `${width}px: button at ${[...spots].join(' and ')}`)
+  }
 })
 
-test('header on a wide screen: Design sits next to the language', async () => {
-  for (const design of [null, 'new']) {
-    await reset('/', { design, width: 1024 })
-    const h = await rect('header.top')
-    const lang = await rect('.lang select')
-    const d = await rect('.design-menu .trigger')
-    const title = await rect('header.top .brand')
-    assert(near(lang.right, h.right, 1), `${design ?? 'current'}: language not at right edge`)
-    assert(lang.left - d.right <= 16 && lang.left - d.right >= 0, `${design ?? 'current'}: gap Design→language is ${lang.left - d.right}px`)
-    assert(near(d.top + d.height / 2, lang.top + lang.height / 2, 3), `${design ?? 'current'}: Design and language not on one row`)
-    assert(near(title.top, h.top, 6), `${design ?? 'current'}: title not on the same row as the menus`)
-  }
+test('menu: dark, light and system colours, remembered; language', async () => {
+  const page = () => evaluate(`return getComputedStyle(document.body).backgroundColor`)
+  await reset('/')
+  const system = await page()
+  await click('.design-menu .burger')
+  await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu panel')
+  await click('.themes button:nth-child(3)')
+  assert((await page()) === 'rgb(16, 21, 19)', `dark page is ${await page()}`)
+  await goto('/')
+  await waitFor(`document.querySelectorAll('.rows li.row').length > 0`, 'rows after reload')
+  assert((await page()) === 'rgb(16, 21, 19)', `after reload: ${await page()}`)
+  await click('.design-menu .burger')
+  await waitFor(`!!document.querySelector('.design-menu .panel .lang select')`, 'menu with language')
+  await click('.themes button:nth-child(2)')
+  assert((await page()) === 'rgb(247, 248, 246)', `light page is ${await page()}`)
+  await click('.themes button:nth-child(1)')
+  assert((await page()) === system, `system page is ${await page()}, was ${system}`)
+  assert((await evaluate(`return localStorage.getItem('theme')`)) === null, 'system leaves a stored theme')
 })
 
 // ---- Design menu ----
@@ -345,15 +348,15 @@ test('header on a wide screen: Design sits next to the language', async () => {
 test('design menu: short answer and calendar open at /, are remembered, and lead back', async () => {
   for (const [n, value, cls] of [[3, 'short', '.v5'], [4, 'calendar', '.v6']]) {
     await reset('/')
-    await click('.design-menu .trigger')
+    await click('.design-menu .burger')
     await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu panel')
     await click(`.design-menu .option:nth-of-type(${n})`)
     await waitFor(`!!document.querySelector('${cls}')`, `${value} page`)
     await evaluate(`location.reload()`).catch(() => {})
-    await waitFor(`!!document.querySelector('${cls} .design-menu .trigger')`, `${value} page after reload`)
+    await waitFor(`!!document.querySelector('${cls}') && !!document.querySelector('.design-menu .burger')`, `${value} page after reload`)
     const s = await evaluate(`return { path: location.pathname, stored: localStorage.getItem('design') }`)
     assert(s.path === '/' && s.stored === value, `path ${s.path}, stored ${s.stored}`)
-    await click('.design-menu .trigger')
+    await click('.design-menu .burger')
     await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu panel')
     const on = await evaluate(`return [...document.querySelectorAll('.design-menu .option')].findIndex((o) => o.classList.contains('on')) + 1`)
     assert(on === n, `menu marks option ${on}, expected ${n}`)
@@ -364,7 +367,7 @@ test('design menu: short answer and calendar open at /, are remembered, and lead
 
 test('design menu: switch to new, remembered across reload, and back', async () => {
   await reset('/')
-  await click('.design-menu .trigger')
+  await click('.design-menu .burger')
   await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu panel')
   const p = await rect('.design-menu .panel')
   const vw = await evaluate(`return document.documentElement.clientWidth`)
@@ -378,7 +381,7 @@ test('design menu: switch to new, remembered across reload, and back', async () 
   await waitFor(`!!document.querySelector('.dock')`, 'dock after reload')
 
   await evaluate(`window.scrollTo(0,0)`)
-  await click('.design-menu .trigger')
+  await click('.design-menu .burger')
   await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu panel (new design)')
   const p2 = await rect('.design-menu .panel')
   assert(p2.left >= 0 && p2.right <= vw, `panel off-screen on new design: ${p2.left}..${p2.right}`)
@@ -390,11 +393,11 @@ test('design menu: switch to new, remembered across reload, and back', async () 
 
 test('design menu: closes on a tap outside and on Escape', async () => {
   await reset('/')
-  await click('.design-menu .trigger')
+  await click('.design-menu .burger')
   await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu open')
   await clickAt(200, 700)
   await waitFor(`!document.querySelector('.design-menu .panel')`, 'menu closed by outside tap', 2000)
-  await click('.design-menu .trigger')
+  await click('.design-menu .burger')
   await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu open again')
   await key('Escape')
   await waitFor(`!document.querySelector('.design-menu .panel')`, 'menu closed by Escape', 2000)
@@ -402,7 +405,7 @@ test('design menu: closes on a tap outside and on Escape', async () => {
 
 test('design menu: choosing from a prototype URL lands on /', async () => {
   await reset('/next3')
-  await click('.design-menu .trigger')
+  await click('.design-menu .burger')
   await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu panel')
   await click('.design-menu .option:nth-of-type(2)')
   await waitFor(`location.pathname === '/' && !!document.querySelector('.dock')`, 'redirect to / with new design')
@@ -488,7 +491,7 @@ test('station and day carry over when switching design', async () => {
   await evaluate(`const s = document.querySelector('select.select'); s.value = '2'; s.dispatchEvent(new Event('change'))`)
   await waitFor(`document.querySelector('.rows li.row .time')?.textContent.trim() === '00.00'`, 'day +2')
   await evaluate(`window.scrollTo(0, 0)`)
-  await click('.design-menu .trigger')
+  await click('.design-menu .burger')
   await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu')
   await click('.design-menu .option:nth-of-type(2)')
   await waitFor(`!!document.querySelector('.dock') && document.querySelectorAll('.rows li.row').length > 0`, 'new design')
@@ -498,7 +501,7 @@ test('station and day carry over when switching design', async () => {
   await evaluate(`window.scrollTo(0, 0)`)
   await pickDay(3)
   await click('.seg .seg-btn:nth-of-type(1)')
-  await click('.design-menu .trigger')
+  await click('.design-menu .burger')
   await waitFor(`!!document.querySelector('.design-menu .panel')`, 'menu')
   await click('.design-menu .option:nth-of-type(1)')
   await waitFor(`!document.querySelector('.dock') && document.querySelectorAll('.rows li.row').length > 0`, 'current design')
@@ -1011,7 +1014,7 @@ test('all 7 languages, both designs: no missing-string warnings, raw keys or {pl
       i18nWarnings.length = 0
       await goto(design === 'new' ? '/next3?offline=1' : '/')
       await waitFor(`document.querySelectorAll('.rows li.row').length > 0`, `${loc} rows`)
-      await evaluate(`document.querySelector('.design-menu .trigger').click()`)
+      await evaluate(`document.querySelector('.design-menu .burger').click()`)
       await waitFor(`!!document.querySelector('.design-menu .panel')`, `${loc} menu`)
       await sleep(200)
       const txt = await evaluate(`return document.body.innerText`)

@@ -356,9 +356,6 @@
     }
   },
   "design": {
-    "menu": "Design",
-    "tryNew": "Nyt design",
-    "title": "Vælg design",
     "classic": "Standard",
     "classicBody": "Valg øverst på siden",
     "new": "Nyt",

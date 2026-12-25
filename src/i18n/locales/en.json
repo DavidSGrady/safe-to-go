@@ -356,9 +356,6 @@
     }
   },
   "design": {
-    "menu": "Design",
-    "tryNew": "New design",
-    "title": "Choose design",
     "classic": "Standard",
     "classicBody": "Choices at the top of the page",
     "new": "New",

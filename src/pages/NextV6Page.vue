@@ -12,7 +12,6 @@ import DaySheet from '@/next/DaySheet.vue'
 import NextBar from '@/next/NextBar.vue'
 import NextNotes from '@/next/NextNotes.vue'
 import NextFoot from '@/next/NextFoot.vue'
-import DesignMenu from '@/components/DesignMenu.vue'
 import { isApp } from '@/lib/supabase'
 import { useStatusBar } from '@/lib/statusBar'
 import { dark } from '@/lib/theme'
@@ -91,7 +90,7 @@ const columns = computed(() =>
   <div class="nv v6">
     <header ref="hero" class="hero" :class="{ can: answer?.can === true, no: answer?.can === false }">
       <div class="wrap">
-        <div class="road" :class="{ 'beside-menu': isApp }"><p>{{ t('nv.road') }}</p><DesignMenu v-if="!isApp" /></div>
+        <div class="road beside-menu"><p>{{ t('nv.road') }}</p></div>
         <AnswerText v-if="answer" class="answer" :answer="answer" />
       </div>
     </header>

@@ -7,8 +7,6 @@ import { fmtTime, localTimeMs, startOfNextLocalDay } from '@/lib/format'
 import { findWindows } from '@/lib/tide'
 import type { SafeWindow } from '@/lib/types'
 import { STATIONS, stationName } from '@/lib/stations'
-import LangSwitcher from '@/components/LangSwitcher.vue'
-import DesignMenu from '@/components/DesignMenu.vue'
 import { isApp } from '@/lib/supabase'
 import { useStatusBar } from '@/lib/statusBar'
 import FirstVisitNotice from '@/components/FirstVisitNotice.vue'
@@ -573,7 +571,7 @@ defineExpose({ jumpToNow, scrollToTime })
 </script>
 
 <template>
-  <div ref="rootEl" class="page" :class="{ embedded, 'in-app': isApp && !embedded }">
+  <div ref="rootEl" class="page" :class="{ embedded, front: !embedded }">
     <div
       v-if="pullPx > 0 || refreshing"
       class="ptr"
@@ -590,10 +588,6 @@ defineExpose({ jumpToNow, scrollToTime })
           <h1 class="brand">{{ t('app.title') }}</h1>
           <span class="brand-sub">{{ t('app.subtitle') }}</span>
         </div>
-        <div v-if="!isApp" class="top-right">
-          <DesignMenu />
-          <LangSwitcher />
-        </div>
       </header>
 
       <p class="secondary intro">{{ t('data.intro', { station: viewStationName }) }}</p>
@@ -605,8 +599,8 @@ defineExpose({ jumpToNow, scrollToTime })
 
     <template v-else>
       <div v-if="!embedded" ref="controlsEl" class="controls">
-        <!-- In the app the stations get a row to themselves, beside the menu button. -->
-        <div v-if="isApp" class="ctl-row beside-menu">
+        <!-- The stations get a row to themselves, beside the menu button. -->
+        <div class="ctl-row beside-menu">
           <select v-model.number="selectedOffset" class="select" :aria-label="t('data.selectDay')">
             <option v-for="d in dayOptions" :key="d.value" :value="d.value">{{ d.label }}</option>
           </select>
@@ -625,9 +619,6 @@ defineExpose({ jumpToNow, scrollToTime })
               {{ s.name }}
             </button>
           </div>
-          <select v-if="!isApp" v-model.number="selectedOffset" class="select" :aria-label="t('data.selectDay')">
-            <option v-for="d in dayOptions" :key="d.value" :value="d.value">{{ d.label }}</option>
-          </select>
         </div>
         <div class="ctl-row">
           <button v-if="nowInfo" type="button" class="now-strip" @click="jumpToNow()">
@@ -860,23 +851,23 @@ defineExpose({ jumpToNow, scrollToTime })
 </template>
 
 <style scoped>
-/* Phone app: the controls come first, so the menu button and they stay put. */
-.in-app {
+/* The controls come first, so the menu button and they stay put. */
+.front {
   display: flex;
   flex-direction: column;
-  padding-top: var(--clock);
+  padding-top: var(--clock, 0px);
 }
-.in-app > * {
+.front > * {
   flex: none;
 }
-.in-app .ptr {
+.front .ptr {
   order: -2;
 }
-.in-app .controls {
+.front .controls {
   order: -1;
   padding-top: 8px;
 }
-.in-app .beside-menu {
+.front .beside-menu {
   min-height: 40px;
 }
 .page.embedded {
@@ -891,27 +882,6 @@ defineExpose({ jumpToNow, scrollToTime })
   flex-wrap: wrap;
 }
 
-/* Phones (row wrapped under the title): Design menu on the left, language
-   at the right edge. Wider screens (row beside the title): both together
-   at the right. */
-.top-right {
-  /* Below 560 px always its own full-width row under the title, even when a
-     short title (e.g. English) would leave room beside it. */
-  flex: 1 1 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-@media (min-width: 560px) {
-  .top {
-    flex-wrap: nowrap;
-  }
-  .top-right {
-    flex: 0 0 auto;
-    justify-content: flex-end;
-  }
-}
 
 .brand {
   /* 700 is the heaviest weight the font link actually loads — asking for

@@ -13,7 +13,6 @@ import DayLevels from '@/next/DayLevels.vue'
 import NextBar from '@/next/NextBar.vue'
 import NextNotes from '@/next/NextNotes.vue'
 import NextFoot from '@/next/NextFoot.vue'
-import DesignMenu from '@/components/DesignMenu.vue'
 import '@/next/messages'
 import '@/next/next.css'
 
@@ -45,7 +44,7 @@ const levels = useLevels(model)
 <template>
   <div class="nv v5">
     <header ref="hero" class="hero" :class="{ night }">
-      <div class="wrap road" :class="{ 'beside-menu': isApp }"><p>{{ t('nv.road') }}</p><DesignMenu v-if="!isApp" /></div>
+      <div class="wrap road beside-menu"><p>{{ t('nv.road') }}</p></div>
       <div class="wrap words"><AnswerText v-if="answer" :answer="answer" /></div>
       <!-- No level, no picture: a dry road would be a guess. -->
       <RoadScene v-if="live && live.level !== null" class="scene" :level="live.level" :limit="limit" :can="answer?.can ?? null" :night="night" />

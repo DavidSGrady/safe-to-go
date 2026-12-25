@@ -87,6 +87,8 @@
         try {
           var d = localStorage.getItem('design')
           if (d === 'new') c.add('design-new')
+          var t = localStorage.getItem('theme')
+          if (t === 'dark' || t === 'light') document.documentElement.style.setProperty('--page', t === 'dark' ? '#101513' : '#f7f8f6')
           if (d === 'short' || d === 'calendar') c.add('design-own-foot')
         } catch (e) {}
       })()
