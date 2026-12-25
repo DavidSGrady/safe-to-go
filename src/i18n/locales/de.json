@@ -262,7 +262,12 @@
     "poster": "Plakat hinzufügen",
     "clock": "Uhr hinzufügen",
     "stepsAndroid": "Halten Sie eine leere Stelle auf dem Startbildschirm gedrückt, tippen Sie auf Widgets und suchen Sie Kør til Mandø.",
-    "stepsIos": "Halten Sie eine leere Stelle auf dem Home-Bildschirm gedrückt, tippen Sie auf Bearbeiten und Widget hinzufügen und suchen Sie nach Kør til Mandø."
+    "stepsIos": "Halten Sie eine leere Stelle auf dem Home-Bildschirm gedrückt, tippen Sie auf Bearbeiten und Widget hinzufügen und suchen Sie nach Kør til Mandø.",
+    "colours": "Farben",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "language": "Sprache"
   },
   "next": {
     "prototype": "Prototyp",

@@ -378,6 +378,11 @@
     "poster": "Add the poster",
     "clock": "Add the clock",
     "stepsAndroid": "Touch and hold an empty spot on your Home Screen, tap Widgets and find Kør til Mandø.",
-    "stepsIos": "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget, and search for Kør til Mandø."
+    "stepsIos": "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget, and search for Kør til Mandø.",
+    "colours": "Colours",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language"
   }
 }

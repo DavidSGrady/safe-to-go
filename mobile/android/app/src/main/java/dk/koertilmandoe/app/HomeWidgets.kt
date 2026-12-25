@@ -2,6 +2,7 @@ package dk.koertilmandoe.app
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.graphics.Color
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -9,7 +10,7 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import dk.koertilmandoe.app.widget.Design
 
-/** Lets the pages' menu ask Android to put a widget on the Home Screen (src/components/WidgetHelp.vue). */
+/** What the pages ask of Android: a widget on the Home Screen (WidgetHelp.vue), and the colour behind the clock (statusBar.ts). */
 @CapacitorPlugin(name = "HomeWidgets")
 class HomeWidgets : Plugin() {
     @PluginMethod
@@ -20,5 +21,14 @@ class HomeWidgets : Plugin() {
         val asked = design != null && manager.isRequestPinAppWidgetSupported &&
             manager.requestPinAppWidget(ComponentName(context, design.provider), null, null)
         call.resolve(JSObject().put("asked", asked))
+    }
+
+    @PluginMethod
+    fun behindClock(call: PluginCall) {
+        val color = Color.parseColor(call.getString("color") ?: return call.reject("No colour"))
+        activity.runOnUiThread {
+            activity.window.decorView.setBackgroundColor(color)
+            call.resolve()
+        }
     }
 }

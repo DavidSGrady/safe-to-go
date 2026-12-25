@@ -262,7 +262,12 @@
     "poster": "Ajouter l’affiche",
     "clock": "Ajouter l’horloge",
     "stepsAndroid": "Appuyez longuement sur un endroit vide de l’écran d’accueil, touchez Widgets et cherchez Kør til Mandø.",
-    "stepsIos": "Appuyez longuement sur un endroit vide de l’écran d’accueil, touchez Modifier puis Ajouter un widget, et cherchez Kør til Mandø."
+    "stepsIos": "Appuyez longuement sur un endroit vide de l’écran d’accueil, touchez Modifier puis Ajouter un widget, et cherchez Kør til Mandø.",
+    "colours": "Couleurs",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre",
+    "language": "Langue"
   },
   "next": {
     "prototype": "Prototype",

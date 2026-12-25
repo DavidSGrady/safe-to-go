@@ -262,7 +262,12 @@
     "poster": "Añadir el cartel",
     "clock": "Añadir el reloj",
     "stepsAndroid": "Mantenga pulsado un espacio vacío de la pantalla de inicio, toque Widgets y busque Kør til Mandø.",
-    "stepsIos": "Mantenga pulsado un espacio vacío de la pantalla de inicio, toque Editar y Añadir widget, y busque Kør til Mandø."
+    "stepsIos": "Mantenga pulsado un espacio vacío de la pantalla de inicio, toque Editar y Añadir widget, y busque Kør til Mandø.",
+    "colours": "Colores",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "language": "Idioma"
   },
   "next": {
     "prototype": "Prototipo",

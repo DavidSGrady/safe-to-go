@@ -4,11 +4,14 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useDesign, type Design } from '@/composables/useDesign'
 import { isApp } from '@/lib/supabase'
+import { setTheme, theme, type Theme } from '@/lib/theme'
+import LangSwitcher from './LangSwitcher.vue'
 import WidgetHelp from './WidgetHelp.vue'
 
 // Header menu for choosing which page `/` shows. The choice is remembered on
 // this device; picking one from a prototype URL also takes you to the front
-// page. In the phone app the same menu helps with the Home Screen widgets.
+// page. In the phone app it is the app's one menu, behind a button that never
+// moves, and also has the colours, the language and help with the widgets.
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -27,7 +30,7 @@ const root = ref<HTMLElement | null>(null)
 // panel under it but clamped to stay 16 px inside the screen.
 const panelLeft = ref(0)
 function toggle(): void {
-  if (!open.value && root.value) {
+  if (!isApp && !open.value && root.value) {
     const r = root.value.getBoundingClientRect()
     const vw = document.documentElement.clientWidth
     const w = Math.min(300, vw - 32)
@@ -71,17 +74,22 @@ const options: { value: Design; title: string; body: string }[] = [
   { value: 'calendar', title: 'design.calendar', body: 'design.calendarBody' },
 ]
 // The last two are written in Danish and English only (src/next/messages.ts).
+const THEMES: Theme[] = ['system', 'light', 'dark']
 const offered = computed(() =>
   options.filter((o) => o.value === 'classic' || o.value === 'new' || o.value === shown.value || ['da', 'en'].includes(locale.value)),
 )
 </script>
 
 <template>
-  <div ref="root" class="design-menu">
+  <div ref="root" class="design-menu" :class="{ app: isApp }">
+    <button v-if="isApp" type="button" class="burger" :aria-label="t('appMenu.menu')" :aria-expanded="open" aria-haspopup="true" @click="toggle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'" /></svg>
+    </button>
     <button
+      v-else
       type="button"
       class="trigger"
-      :class="{ invite: !isApp && shown === 'classic' }"
+      :class="{ invite: shown === 'classic' }"
       :aria-expanded="open"
       aria-haspopup="true"
       @click="toggle"
@@ -90,11 +98,11 @@ const offered = computed(() =>
         <rect x="2" y="2.5" width="12" height="11" rx="2" />
         <path d="M2 10h12" />
       </svg>
-      {{ isApp ? t('appMenu.menu') : shown === 'classic' ? t('design.tryNew') : t('design.menu') }}
+      {{ shown === 'classic' ? t('design.tryNew') : t('design.menu') }}
     </button>
 
     <Transition name="pop">
-      <div v-if="open" class="panel" :style="{ left: panelLeft + 'px' }" role="menu" :aria-label="heading">
+      <div v-if="open" class="panel" :style="isApp ? undefined : { left: panelLeft + 'px' }" role="menu" :aria-label="heading">
         <p class="panel-title">{{ heading }}</p>
         <button
           v-for="o in offered"
@@ -116,7 +124,19 @@ const offered = computed(() =>
           </span>
         </button>
         <p class="panel-note">{{ t('design.note') }}</p>
-        <WidgetHelp v-if="isApp" />
+        <template v-if="isApp">
+          <div class="setting">
+            <h2 id="menu-colours">{{ t('appMenu.colours') }}</h2>
+            <div class="themes" role="radiogroup" aria-labelledby="menu-colours">
+              <button v-for="c in THEMES" :key="c" type="button" role="radio" :aria-checked="theme === c" :class="{ on: theme === c }" @click="setTheme(c)">{{ t(`appMenu.${c}`) }}</button>
+            </div>
+          </div>
+          <div class="setting line">
+            <h2>{{ t('appMenu.language') }}</h2>
+            <LangSwitcher />
+          </div>
+          <WidgetHelp />
+        </template>
       </div>
     </Transition>
   </div>
@@ -242,6 +262,92 @@ const offered = computed(() =>
   margin: 8px 6px 2px;
   font-size: 0.76rem;
   color: var(--text-muted);
+}
+
+/* The phone app's button and panel: fixed, so they are where they were. */
+.app {
+  --top: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) + 6px);
+  position: static;
+}
+.burger {
+  position: fixed;
+  top: var(--top);
+  left: max(12px, env(safe-area-inset-left, 0px));
+  z-index: 41;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+}
+.burger svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.app .panel {
+  position: fixed;
+  top: calc(var(--top) + 52px);
+  left: max(12px, env(safe-area-inset-left, 0px));
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--top) - 72px - max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+  overscroll-behavior: contain;
+}
+.app .option {
+  padding: 8px 10px;
+}
+.setting {
+  margin: 12px 6px 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.setting h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-primary);
+}
+.setting.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.setting :deep(select) {
+  min-height: 44px;
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 8px;
+  padding: 3px;
+  background: var(--grid);
+  border-radius: 12px;
+}
+.themes button {
+  min-height: 44px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  border-radius: 9px;
+}
+.themes .on {
+  color: var(--text-primary);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .pop-enter-active,

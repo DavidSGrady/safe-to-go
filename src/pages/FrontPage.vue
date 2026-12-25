@@ -2,6 +2,7 @@
 import { defineAsyncComponent, watchEffect } from 'vue'
 import { useDesign } from '@/composables/useDesign'
 import { isApp } from '@/lib/supabase'
+import DesignMenu from '@/components/DesignMenu.vue'
 import DataPage from '@/pages/DataPage.vue'
 
 // The public front page at `/`: the standard page, or another one for visitors
@@ -25,6 +26,8 @@ watchEffect(() => {
 </script>
 
 <template>
+  <!-- In the app: one button, at the same spot on every page. -->
+  <DesignMenu v-if="isApp" />
   <NextPage v-if="design === 'new'" compact tinted front />
   <NextV5Page v-else-if="design === 'short'" />
   <NextV6Page v-else-if="design === 'calendar'" />

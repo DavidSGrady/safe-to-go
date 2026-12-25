@@ -28,7 +28,11 @@ class HomeScreenTest {
     private fun keep(name: String) = device.takeScreenshot(File(File(context.filesDir, "pictures").apply { mkdirs() }, "$name.png"))
 
     private fun tap(words: String) {
-        val found = device.wait(Until.findObject(By.pkg(context.packageName).text(Pattern.compile(Pattern.quote(words) + "( .*)?"))), 10_000)
+        val name = Pattern.compile(Pattern.quote(words) + "( .*)?")
+        val ours = By.pkg(context.packageName)
+        // Web pages give a button without words, like the menu's, a description instead.
+        val found = device.wait(Until.findObject(ours.text(name)), 4_000)
+            ?: device.wait(Until.findObject(By.pkg(context.packageName).desc(name)), 6_000)
         if (found == null) keep("missing-${words.replace(' ', '-')}")
         assertNotNull("Can't find $words", found)
         found.click()
@@ -81,6 +85,13 @@ class HomeScreenTest {
             tap(page)
             Thread.sleep(3_000)
             keep("page-$name")
+        }
+        for (colour in listOf("Mørk", "System")) {
+            tap("Menu")
+            tap(colour)
+            Thread.sleep(1_000)
+            keep("colour-$colour")
+            tap("Menu")
         }
         device.pressHome()
         Thread.sleep(20_000)

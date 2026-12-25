@@ -15,6 +15,7 @@ import NextFoot from '@/next/NextFoot.vue'
 import DesignMenu from '@/components/DesignMenu.vue'
 import { isApp } from '@/lib/supabase'
 import { useStatusBar } from '@/lib/statusBar'
+import { dark } from '@/lib/theme'
 import '@/next/messages'
 import '@/next/next.css'
 
@@ -28,8 +29,7 @@ const answer = useAnswer(model)
 
 // In the phone app the clock and battery sit on the band of colour at the top.
 const hero = ref<HTMLElement | null>(null)
-const darkTheme = window.matchMedia('(prefers-color-scheme: dark)')
-const coloured = computed(() => typeof answer.value?.can === 'boolean' || darkTheme.matches)
+const coloured = computed(() => typeof answer.value?.can === 'boolean' || dark.value)
 if (isApp) useStatusBar(hero, coloured)
 
 const HOURS = [3, 6, 9, 12, 15, 18, 21]
@@ -91,7 +91,7 @@ const columns = computed(() =>
   <div class="nv v6">
     <header ref="hero" class="hero" :class="{ can: answer?.can === true, no: answer?.can === false }">
       <div class="wrap">
-        <div class="road"><p>{{ t('nv.road') }}</p><DesignMenu /></div>
+        <div class="road" :class="{ 'beside-menu': isApp }"><p>{{ t('nv.road') }}</p><DesignMenu v-if="!isApp" /></div>
         <AnswerText v-if="answer" class="answer" :answer="answer" />
       </div>
     </header>

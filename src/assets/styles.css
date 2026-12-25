@@ -141,6 +141,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Phone app: the row the menu button sits in leaves room for it. */
+.beside-menu > :first-child {
+  margin-left: 52px;
+}
+
 /* Phone app, on pages that start below the phone's clock: a strip that keeps
    the rows from running behind it, and the height sticky parts must clear. */
 .below-clock {

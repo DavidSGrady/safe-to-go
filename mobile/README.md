@@ -4,8 +4,8 @@ The website's own pages in a native shell (Capacitor), plus native widgets.
 iPhone and Android use the same pages and the same widget feed.
 
 - **Pages:** `npm run sync` builds the site with `--mode app` (`.env.app`) into `www/` and copies it
-  into `ios/`. In the app, `/` is the same front page as on the site, with the page menu (`DesignMenu.vue`) always
-  in view and help with the widgets in it (`WidgetHelp.vue`; on Android one tap, `HomeWidgets.kt`). Data comes from the live `/api/conditions`.
+  into `ios/`. In the app, `/` is the same front page as on the site, with one menu (`DesignMenu.vue`) behind a button
+  that sits at the same spot on every page: page, light/dark/system (`src/lib/theme.ts`), language, and help with the widgets (`WidgetHelp.vue`; on Android one tap, `HomeWidgets.kt`). Data comes from the live `/api/conditions`.
 - **Widget:** SwiftUI in `ios/App/MandoWidget/`. It reads `/api/widget` (`api/widget.ts`,
   `src/lib/widget.ts`), where the server has already worked out what to say and when. No safety logic in
   Swift. After `validUntil` (90 minutes after the oldest number used) it stops giving an answer.

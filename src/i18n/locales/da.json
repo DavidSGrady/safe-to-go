@@ -378,6 +378,11 @@
     "poster": "Tilføj plakaten",
     "clock": "Tilføj uret",
     "stepsAndroid": "Hold fingeren på et tomt sted på startskærmen, tryk på Widgets og find Kør til Mandø.",
-    "stepsIos": "Hold fingeren på et tomt sted på hjemmeskærmen, tryk på Rediger og Tilføj widget, og søg efter Kør til Mandø."
+    "stepsIos": "Hold fingeren på et tomt sted på hjemmeskærmen, tryk på Rediger og Tilføj widget, og søg efter Kør til Mandø.",
+    "colours": "Farver",
+    "system": "System",
+    "light": "Lys",
+    "dark": "Mørk",
+    "language": "Sprog"
   }
 }

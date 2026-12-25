@@ -262,7 +262,12 @@
     "poster": "添加海报",
     "clock": "添加时钟",
     "stepsAndroid": "长按主屏幕空白处，点按“小组件”，找到 Kør til Mandø。",
-    "stepsIos": "长按主屏幕空白处，点按“编辑”和“添加小组件”，搜索 Kør til Mandø。"
+    "stepsIos": "长按主屏幕空白处，点按“编辑”和“添加小组件”，搜索 Kør til Mandø。",
+    "colours": "颜色",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色",
+    "language": "语言"
   },
   "next": {
     "prototype": "原型",

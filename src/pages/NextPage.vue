@@ -488,7 +488,7 @@ if (isApp) useStatusBar()
 <template>
   <div
     class="shell"
-    :class="{ compact: props.compact, tinted: props.tinted, 'home-screen': homeScreen, 'ios-safari': iosSafari }"
+    :class="{ compact: props.compact, tinted: props.tinted, 'home-screen': homeScreen, 'ios-safari': iosSafari, 'in-app': isApp }"
     @touchstart.passive="onTouchStart"
     @touchmove="onTouchMove"
     @touchend.passive="onTouchEnd"
@@ -505,16 +505,16 @@ if (isApp) useStatusBar()
         <component :is="props.front ? 'h1' : 'span'" class="brand">{{ t('app.title') }}</component>
         <span class="proto">{{ props.front ? t('design.beta') : t('next.prototype') }}</span>
       </div>
-      <div class="top-right">
-        <DesignMenu v-if="!isApp" />
+      <div v-if="!isApp" class="top-right">
+        <DesignMenu />
         <LangSwitcher />
       </div>
     </header>
 
     <FirstVisitNotice />
 
-    <!-- The page opens scrolled to "now", so in the app this row stays in view. -->
-    <div class="stations" :class="{ stuck: isApp }">
+    <!-- The page opens scrolled to "now", so in the app this row comes first and stays in view. -->
+    <div class="stations" :class="{ stuck: isApp, 'beside-menu': isApp }">
       <div class="seg" role="group" :aria-label="t('data.stationLabel')">
         <button
           v-for="s in STATIONS"
@@ -528,7 +528,6 @@ if (isApp) useStatusBar()
           {{ s.name }}
         </button>
       </div>
-      <DesignMenu v-if="isApp" />
     </div>
 
     <p v-if="isDemoMode" class="banner demo">{{ t('demo.banner') }}</p>
@@ -727,7 +726,8 @@ if (isApp) useStatusBar()
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 52px;
+  order: -1;
+  height: 56px;
   margin: 0 -16px;
   padding: 0 16px;
   background: var(--page);
@@ -735,7 +735,7 @@ if (isApp) useStatusBar()
 .stuck .seg {
   flex: 1;
   min-width: 0;
-  margin: 0;
+  margin-bottom: 0;
 }
 .stuck .seg-btn {
   flex: 1 1 auto;
@@ -746,7 +746,7 @@ if (isApp) useStatusBar()
   text-overflow: ellipsis;
 }
 .stuck ~ * {
-  --stuck: calc(var(--clock, 0px) + 52px);
+  --stuck: calc(var(--clock, 0px) + 56px);
 }
 .shell {
   max-width: 640px;
@@ -759,6 +759,17 @@ if (isApp) useStatusBar()
      "next crossing" pill above it, so nothing hides under them. */
   padding: 12px 16px calc(172px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
   min-height: 100vh;
+}
+.shell.in-app {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--clock);
+}
+.shell.in-app > * {
+  flex: none;
+}
+.shell.in-app .ptr {
+  order: -2;
 }
 .shell.compact {
   /* Dock row + the floating "next crossing" pill above it. */

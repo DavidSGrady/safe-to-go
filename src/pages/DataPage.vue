@@ -573,7 +573,7 @@ defineExpose({ jumpToNow, scrollToTime })
 </script>
 
 <template>
-  <div ref="rootEl" class="page" :class="{ embedded }">
+  <div ref="rootEl" class="page" :class="{ embedded, 'in-app': isApp && !embedded }">
     <div
       v-if="pullPx > 0 || refreshing"
       class="ptr"
@@ -590,8 +590,8 @@ defineExpose({ jumpToNow, scrollToTime })
           <h1 class="brand">{{ t('app.title') }}</h1>
           <span class="brand-sub">{{ t('app.subtitle') }}</span>
         </div>
-        <div class="top-right">
-          <DesignMenu v-if="!isApp" />
+        <div v-if="!isApp" class="top-right">
+          <DesignMenu />
           <LangSwitcher />
         </div>
       </header>
@@ -605,13 +605,11 @@ defineExpose({ jumpToNow, scrollToTime })
 
     <template v-else>
       <div v-if="!embedded" ref="controlsEl" class="controls">
-        <!-- The page opens scrolled to "now", so in the app the menu stays in view
-             and the stations get a row to themselves. -->
-        <div v-if="isApp" class="ctl-row">
+        <!-- In the app the stations get a row to themselves, beside the menu button. -->
+        <div v-if="isApp" class="ctl-row beside-menu">
           <select v-model.number="selectedOffset" class="select" :aria-label="t('data.selectDay')">
             <option v-for="d in dayOptions" :key="d.value" :value="d.value">{{ d.label }}</option>
           </select>
-          <DesignMenu />
         </div>
         <div class="ctl-row">
           <div class="seg" role="group" :aria-label="t('data.stationLabel')">
@@ -862,6 +860,25 @@ defineExpose({ jumpToNow, scrollToTime })
 </template>
 
 <style scoped>
+/* Phone app: the controls come first, so the menu button and they stay put. */
+.in-app {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--clock);
+}
+.in-app > * {
+  flex: none;
+}
+.in-app .ptr {
+  order: -2;
+}
+.in-app .controls {
+  order: -1;
+  padding-top: 8px;
+}
+.in-app .beside-menu {
+  min-height: 40px;
+}
 .page.embedded {
   padding: 0;
 }

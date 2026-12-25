@@ -262,7 +262,12 @@
     "poster": "Poster toevoegen",
     "clock": "Klok toevoegen",
     "stepsAndroid": "Houd een lege plek op je startscherm ingedrukt, tik op Widgets en zoek Kør til Mandø.",
-    "stepsIos": "Houd een lege plek op je beginscherm ingedrukt, tik op Wijzig en Voeg widget toe, en zoek naar Kør til Mandø."
+    "stepsIos": "Houd een lege plek op je beginscherm ingedrukt, tik op Wijzig en Voeg widget toe, en zoek naar Kør til Mandø.",
+    "colours": "Kleuren",
+    "system": "Systeem",
+    "light": "Licht",
+    "dark": "Donker",
+    "language": "Taal"
   },
   "next": {
     "prototype": "Prototype",

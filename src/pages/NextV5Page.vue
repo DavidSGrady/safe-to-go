@@ -45,7 +45,7 @@ const levels = useLevels(model)
 <template>
   <div class="nv v5">
     <header ref="hero" class="hero" :class="{ night }">
-      <div class="wrap road"><p>{{ t('nv.road') }}</p><DesignMenu /></div>
+      <div class="wrap road" :class="{ 'beside-menu': isApp }"><p>{{ t('nv.road') }}</p><DesignMenu v-if="!isApp" /></div>
       <div class="wrap words"><AnswerText v-if="answer" :answer="answer" /></div>
       <!-- No level, no picture: a dry road would be a guess. -->
       <RoadScene v-if="live && live.level !== null" class="scene" :level="live.level" :limit="limit" :can="answer?.can ?? null" :night="night" />
