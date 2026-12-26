@@ -21,4 +21,5 @@ iPhone and Android use the same pages and the same widget feed.
   fetches every 15 minutes and redraws from the saved feed when the answer changes, so it goes quiet on time
   without coverage too. `[build android]` in a commit message builds it on a Linux runner, tries it on an
   emulator (`android/try.sh`) and keeps the unsigned app beside the pictures.
-- **Not there yet:** signing and TestFlight (needs an Apple Developer account), Google Play, notifications.
+- **Google Play:** the build also makes `app-release.aab`. It is signed outside GitHub with the upload key, which is not in this repository. `public/privatliv.html` is the privacy policy for app and site; keep it true when the app starts sending or storing anything new.
+- **Not there yet:** signing and TestFlight (needs an Apple Developer account), notifications.

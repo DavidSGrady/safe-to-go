@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 import { execSync } from 'node:child_process'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { seoContent } from './seo/plugin'
 
@@ -16,12 +16,18 @@ function resolveCommit(): string {
   }
 }
 
-export default defineConfig({
+/** The phone app has its fonts inside (src/assets/app-fonts.css), so its page asks Google for nothing. */
+const ownFonts: Plugin = {
+  name: 'own-fonts',
+  transformIndexHtml: (html) => html.replace(/\s*<link\s[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>/g, ''),
+}
+
+export default defineConfig(({ mode }) => ({
   define: {
     __COMMIT_SHA__: JSON.stringify(resolveCommit()),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
-  plugins: [vue(), seoContent()],
+  plugins: [vue(), seoContent(), ...(mode === 'app' ? [ownFonts] : [])],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -30,4 +36,4 @@ export default defineConfig({
   server: {
     port: 5173,
   },
-})
+}))

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Privatliv / Privacy · Kør til Mandø</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- A plain page, not a route: Google Play and Apple need an address that works without JavaScript. -->
+    <script>
+      // The theme and language chosen in the menu (theme.ts, i18n) apply here too.
+      try {
+        var t = localStorage.getItem('theme')
+        if (t === 'dark' || t === 'light') document.documentElement.style.colorScheme = t
+        var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('locale') || navigator.language
+        if (!/^da/.test(l)) document.documentElement.className = 'english-first'
+      } catch (e) {}
+    </script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: light-dark(#f7f8f6, #101513);
+        --text: light-dark(#1b2622, #eef2ef);
+        --soft: light-dark(#4c5c56, #a9b7b1);
+        --line: light-dark(#e2e6e1, #2a3330);
+        --accent: light-dark(#0f6e66, #63c4b8);
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) + 8px) 20px 48px;
+        font: 17px/1.55 'IBM Plex Sans', system-ui, sans-serif;
+        color: var(--text);
+        background: var(--page);
+      }
+      a { color: var(--accent); }
+      .back { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; font-weight: 600; text-decoration: none; }
+      h1 { margin: 16px 0 4px; font-size: 1.7rem; line-height: 1.2; }
+      h2 { margin: 28px 0 4px; font-size: 1.1rem; }
+      p { margin: 0 0 10px; }
+      .date { color: var(--soft); font-size: 0.9rem; }
+      section + section { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+      .english-first section[lang='en'] { order: -1; margin-top: 0; padding-top: 0; border: 0; }
+      .english-first section[lang='da'] { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+      .english-first .back { order: -2; }
+    </style>
+  </head>
+  <body>
+    <a class="back" href="/">← Kør til Mandø</a>
+
+    <section lang="da">
+      <h1>Privatliv</h1>
+      <p class="date">Gælder appen Kør til Mandø og hjemmesiden kørtilmandø.dk. Senest ændret 26. december 2026.</p>
+      <p>Du kan bruge appen uden konto. Vi beder ikke om dit navn, din placering eller andre oplysninger om dig. Der er ingen reklamer, og vi sælger ikke data.</p>
+
+      <h2>I appen</h2>
+      <p>Appen og dens widgets henter vandstand og tider fra vores egen server. Som ved al trafik på internettet får serveren telefonens IP-adresse for at kunne svare. Vi bruger den ikke til at genkende dig og gemmer den ikke i vores database. Appen tæller ikke dine besøg.</p>
+      <p>Dine valg, for eksempel sprog, farver og målestation, bliver på telefonen. De forsvinder, når du sletter appen. Har du slået sikkerhedskopiering til på telefonen, kan de indgå i din egen kopi hos Google eller Apple.</p>
+
+      <h2>På hjemmesiden</h2>
+      <p>Hjemmesiden tæller besøg uden cookies. Når du åbner siden, laver serveren din IP-adresse og browsertype om til en kode, som skifter hver dag og slettes efter cirka to døgn. Selve IP-adressen bliver ikke gemt. Tilbage er kun samlede tal for besøg, land, sprog og den side, folk kom fra.</p>
+      <p>Beder du om en besked, når vejen kan køres, gemmer vi den adresse, din browser giver os til beskeden, og den målestation, du har valgt. Vi bruger dem kun til den ene besked og sletter dem bagefter, også hvis den ikke er sendt inden for et døgn. Du kan slå den fra igen på siden.</p>
+      <p>Skrifttyperne på hjemmesiden hentes fra Google Fonts, og Google får derfor din IP-adresse. I appen ligger skrifttyperne i selve appen.</p>
+
+      <h2>Hvem hjælper os</h2>
+      <p>Serveren drives af Vercel, og databasen drives af Supabase. De behandler data for os og kan have korte tekniske logfiler, hvor IP-adresser indgår. Vercel er et amerikansk firma, så data kan blive behandlet uden for EU. Al trafik er krypteret.</p>
+
+      <h2>Links til andre</h2>
+      <p>Trykker du på et link til for eksempel DMI eller Esbjerg Kommune, gælder deres egne regler.</p>
+
+      <h2>Dine rettigheder</h2>
+      <p>Du kan spørge, hvad vi har om dig, og bede os rette eller slette det. Skriv til [E-MAIL]. Du kan også klage til <a href="https://www.datatilsynet.dk">Datatilsynet</a>.</p>
+      <p>Ansvarlig: [NAVN], Danmark.</p>
+    </section>
+
+    <section lang="en">
+      <h1>Privacy</h1>
+      <p class="date">Covers the app Kør til Mandø and the website kørtilmandø.dk. Last changed 26 December 2026.</p>
+      <p>You can use the app without an account. We don’t ask for your name, your location or anything else about you. There are no ads, and we don’t sell data.</p>
+
+      <h2>In the app</h2>
+      <p>The app and its widgets get water levels and times from our own server. As with all internet traffic, the server receives your phone’s IP address so that it can reply. We don’t use it to recognise you and don’t keep it in our database. The app doesn’t count your visits.</p>
+      <p>Your choices, such as language, colours and measuring station, stay on the phone. They are gone when you delete the app. If you have backup turned on, they can be part of your own backup with Google or Apple.</p>
+
+      <h2>On the website</h2>
+      <p>The website counts visits without cookies. When you open it, the server turns your IP address and browser type into a code that changes every day and is deleted after about two days. The IP address itself isn’t kept. What remains is only totals for visits, country, language and the site people came from.</p>
+      <p>If you ask for a message when the road can be driven, we keep the address your browser gives us for the message and the measuring station you chose. We use them only for that one message and delete them afterwards, also if it hasn’t been sent within a day. You can turn it off again on the page.</p>
+      <p>The website’s fonts come from Google Fonts, so Google receives your IP address. In the app, the fonts are part of the app itself.</p>
+
+      <h2>Who helps us</h2>
+      <p>The server is run by Vercel and the database by Supabase. They process data for us and may keep short technical logs that include IP addresses. Vercel is an American company, so data may be processed outside the EU. All traffic is encrypted.</p>
+
+      <h2>Links to others</h2>
+      <p>If you follow a link to, for example, DMI or Esbjerg Kommune, their own rules apply.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask what we have about you, and ask us to correct or delete it. Write to [E-MAIL]. You can also complain to the Danish Data Protection Agency, <a href="https://www.datatilsynet.dk/english">Datatilsynet</a>.</p>
+      <p>Responsible: [NAVN], Denmark.</p>
+    </section>
+  </body>
+</html>

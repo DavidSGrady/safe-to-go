@@ -259,6 +259,7 @@
     "calendarBody": "De week als kalender, met de tijden in groen"
   },
   "appMenu": {
+    "privacy": "Privacy",
     "menu": "Menu",
     "title": "Kies een pagina",
     "widget": "Widget op je startscherm",

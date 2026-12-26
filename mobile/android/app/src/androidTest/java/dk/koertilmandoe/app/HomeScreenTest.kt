@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -31,6 +32,8 @@ class HomeScreenTest {
 
     private fun find(words: String, wait: Long): UiObject2? {
         val name = Pattern.compile(Pattern.quote(words) + "( .*)?")
+        // What Android remembers of a web page can be from before a panel opened.
+        if (Build.VERSION.SDK_INT >= 34) InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
         // Web pages give a button without words, like the menu's, a description instead.
         return device.wait(Until.findObject(By.pkg(context.packageName).text(name)), wait)
             ?: device.wait(Until.findObject(By.pkg(context.packageName).desc(name)), wait)

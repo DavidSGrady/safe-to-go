@@ -259,6 +259,7 @@
     "calendarBody": "La semaine en calendrier, avec les heures en vert"
   },
   "appMenu": {
+    "privacy": "Confidentialité",
     "menu": "Menu",
     "title": "Choisir la page",
     "widget": "Widget sur l’écran d’accueil",

@@ -41,13 +41,15 @@ jobs:
       - run: npm ci && npm ci --prefix mobile
       - run: npm run sync:android --prefix mobile
       - name: Build
-        # The unsigned release is the one for phones; the debug one reads the feed below.
+        # The unsigned release is the one for phones, the bundle (.aab) the one for Google Play; the debug one reads the feed below.
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/out"
           cd mobile/android
-          ./gradlew --no-daemon :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
-          cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/out/"
+          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease 2>&1 | tee "$RUNNER_TEMP/build.log"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/"
+          # Real numbers for drawing the store pictures later.
+          curl -sf https://www.xn--krtilmand-l8ai.dk/api/conditions -o "$RUNNER_TEMP/out/conditions.json" || true
           ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest -PsiteUrl=http://10.0.2.2:8787 2>&1 | tee -a "$RUNNER_TEMP/build.log"
       - name: Start the widget feed
         run: |
@@ -58,7 +60,7 @@ jobs:
       - name: Try it on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 36
           target: google_apis
           arch: x86_64
           profile: pixel_7

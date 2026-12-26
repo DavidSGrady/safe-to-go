@@ -104,6 +104,7 @@ const offered = computed(() =>
           <LangSwitcher />
         </div>
         <WidgetHelp v-if="isApp" />
+        <a class="privacy" href="/privatliv.html">{{ t('appMenu.privacy') }}</a>
       </div>
     </Transition>
   </div>
@@ -276,6 +277,15 @@ const offered = computed(() =>
   color: var(--text-primary);
   background: var(--surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.privacy {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 12px 6px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--text-secondary);
 }
 
 .pop-enter-active,

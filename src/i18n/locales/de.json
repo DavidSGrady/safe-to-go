@@ -259,6 +259,7 @@
     "calendarBody": "Die Woche als Kalender mit den Zeiten in Grün"
   },
   "appMenu": {
+    "privacy": "Datenschutz",
     "menu": "Menü",
     "title": "Seite wählen",
     "widget": "Widget auf dem Startbildschirm",
