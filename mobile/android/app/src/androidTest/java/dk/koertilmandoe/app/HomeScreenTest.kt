@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -74,7 +75,7 @@ class HomeScreenTest {
         // The page before stays up for a moment.
         Thread.sleep(3_000)
         while (SystemClock.uptimeMillis() - start < 15_000) {
-            val screen = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            val screen = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
             // An empty page is one flat colour from under the menu button to above the navigation bar.
             val colours = HashSet<Int>()
             for (y in screen.height / 6 until screen.height * 9 / 10 step 12) for (x in 0 until screen.width step 12) colours.add(screen.getPixel(x, y))
