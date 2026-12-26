@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -67,6 +68,24 @@ class HomeScreenTest {
         found.click()
     }
 
+    /** Waits until the page below the menu button has been drawn, and tells how long that took. */
+    private fun waitForPage(name: String): Long {
+        val start = SystemClock.uptimeMillis()
+        // The page before stays up for a moment.
+        Thread.sleep(3_000)
+        while (SystemClock.uptimeMillis() - start < 15_000) {
+            val screen = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            // An empty page is one flat colour from under the menu button to above the navigation bar.
+            val colours = HashSet<Int>()
+            for (y in screen.height / 6 until screen.height * 9 / 10 step 12) for (x in 0 until screen.width step 12) colours.add(screen.getPixel(x, y))
+            if (colours.size > 8) break
+            keep("empty-$name")
+            Thread.sleep(500)
+        }
+        Thread.sleep(500)
+        return SystemClock.uptimeMillis() - start
+    }
+
     /** The poster's settings: the time largest, and back. */
     private fun settings(id: Int) {
         assertTrue("The water level should be largest to begin with", Widgets.levelFirst(context, id))
@@ -112,8 +131,9 @@ class HomeScreenTest {
         for ((page, name) in listOf("Kort svar" to "short", "Kalender" to "calendar", "Nyt" to "new", "Standard" to "standard")) {
             tap("Menu")
             tap(page)
-            Thread.sleep(3_000)
+            val slow = waitForPage(name)
             keep("page-$name")
+            assertTrue("$name was still empty after $slow ms", slow < 15_000)
         }
         for (colour in listOf("Mørk", "System")) {
             tap("Menu")
