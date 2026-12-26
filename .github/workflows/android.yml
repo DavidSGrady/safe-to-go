@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - 'mobile/**'
+      - 'public/privatliv.html'
       - 'src/next/**'
       - 'src/pages/NextV5Page.vue'
       - 'src/lib/widget.ts'
