@@ -257,7 +257,7 @@ class Poster(private val context: Context, private val entry: Entry) {
         /** Heights and distances around the road, in metres. */
         private const val FLATS = -1.3f
         private const val FENCE = -0.55f
-        private const val SHORE = 50f
+        private const val SHORE = 75f
         private const val AWAY = 325f
 
         fun isWide(width: Float, height: Float) = width / height > 1.55f

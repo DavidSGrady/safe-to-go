@@ -130,7 +130,7 @@ struct PosterScene: View {
             // The same drawing as android/…/widget/Poster.kt: change one, change both.
             let far = w * (wide ? 0.54 : 0.578)
             let focus: CGFloat = 466.7, eye: CGFloat = 3.3
-            let flats: CGFloat = -1.3, hedge: CGFloat = -0.55, brink: CGFloat = 50, away: CGFloat = 325
+            let flats: CGFloat = -1.3, hedge: CGFloat = -0.55, brink: CGFloat = 75, away: CGFloat = 325
             func at(_ x: CGFloat, _ y: CGFloat, _ z: CGFloat) -> (CGFloat, CGFloat) {
                 (far + focus * (x - 1.2) / z, top + focus * (eye - y) / z)
             }
