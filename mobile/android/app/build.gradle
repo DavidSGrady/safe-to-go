@@ -8,7 +8,7 @@ android {
         applicationId "dk.koertilmandoe.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
+        versionCode 4
         versionName "1.0"
         // -PsiteUrl=http://10.0.2.2:8787 reads the widget feed from this computer instead.
         resValue "string", "site_url", project.findProperty("siteUrl") ?: "https://www.xn--krtilmand-l8ai.dk"

@@ -73,6 +73,23 @@ class PicturesTest {
             }
             File(folder, "$language-$name.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
+        // The three on the picture of the home screen in Google Play, with the numbers of the pages next to it.
+        val store = moment("2026-12-26T09:14:00Z")
+        val morning = Feed(
+            station = "9006701", validUntil = store + 80 * MINUTE, limit = 50, measured = Feed.Measured(store - 4 * MINUTE, -42),
+            steps = listOf(Feed.Step(store, Feed.State.GO, moment("2026-12-26T11:55:00Z"))),
+            windows = listOf(
+                Feed.Window(moment("2026-12-26T06:05:00Z"), moment("2026-12-26T11:55:00Z")),
+                Feed.Window(moment("2026-12-26T19:05:00Z"), moment("2026-12-26T22:38:00Z")),
+                Feed.Window(moment("2026-12-27T08:00:00Z"), moment("2026-12-27T11:33:00Z")),
+            ),
+            sun = listOf(Feed.Sun(moment("2026-12-26T07:52:00Z"), moment("2026-12-26T14:57:00Z"))),
+            curve = listOf(Feed.Point(store + 6 * MINUTE, -44)),
+        )
+        for (language in listOf("da", "en")) for ((name, design, level) in listOf(Triple("wide", Design.POSTER, true), Triple("level", Design.POSTER, false), Triple("clock", Design.CLOCK, false)))
+            File(folder, "store-$language-$name.png").outputStream().use {
+                design.draw(context, Entry(store, morning, words(language), level), if (name == "wide") 1092 else 510, 510, 60f).compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
         val example = Entry(day, open, words("da"), levelFirst = true)
         for (design in Design.entries) File(folder, "preview-${design.name.lowercase()}.png").outputStream().use {
             design.draw(context, example, 440, 440, 60f).compress(Bitmap.CompressFormat.PNG, 100, it)
