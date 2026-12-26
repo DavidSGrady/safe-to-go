@@ -375,6 +375,7 @@
     "calendarBody": "The week as a calendar, with the times in green"
   },
   "appMenu": {
+    "privacy": "Privacy",
     "menu": "Menu",
     "title": "Choose page",
     "widget": "Widget on your Home Screen",

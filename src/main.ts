@@ -7,6 +7,7 @@ import './assets/styles.css'
 import { startTheme } from './lib/theme'
 
 startTheme()
+if (import.meta.env.MODE === 'app') void import('./assets/app-fonts.css')
 
 const app = createApp(App)
 app.use(createPinia())

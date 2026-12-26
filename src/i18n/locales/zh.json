@@ -259,6 +259,7 @@
     "calendarBody": "以日历显示一周，可通行时间为绿色"
   },
   "appMenu": {
+    "privacy": "隐私",
     "menu": "菜单",
     "title": "选择页面",
     "widget": "主屏幕小组件",

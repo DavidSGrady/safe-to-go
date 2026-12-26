@@ -259,6 +259,7 @@
     "calendarBody": "La semana en un calendario, con las horas en verde"
   },
   "appMenu": {
+    "privacy": "Privacidad",
     "menu": "Menú",
     "title": "Elegir página",
     "widget": "Widget en la pantalla de inicio",
