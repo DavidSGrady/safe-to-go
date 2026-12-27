@@ -49,15 +49,18 @@ function enabled(): boolean {
 /**
  * Record one pageview. Never throws, never blocks navigation, and never
  * reports failure -- a lost count is always preferable to a degraded page.
+ *
+ * `poster` is the tag from a printed QR code (`/?fra=cafe-plakat`). It names a
+ * place, never a person, and is counted in the referrer totals as `qr-<tag>`.
  */
-export function recordPageview(path: string, locale: string): void {
+export function recordPageview(path: string, locale: string, poster = ''): void {
   if (!enabled() || !COUNTED.has(path)) return
 
   // A speculation-rules prerender should only count if the visitor actually
   // arrives, so defer until activation.
   const doc = document as Document & { prerendering?: boolean }
   if (doc.prerendering) {
-    doc.addEventListener('prerenderingchange', () => recordPageview(path, locale), {
+    doc.addEventListener('prerenderingchange', () => recordPageview(path, locale, poster), {
       once: true,
     })
     return
@@ -68,7 +71,7 @@ export function recordPageview(path: string, locale: string): void {
   lastPath = path
   lastAt = now
 
-  const payload = JSON.stringify({ p: path, r: document.referrer || '', l: locale })
+  const payload = JSON.stringify({ p: path, r: document.referrer || '', l: locale, q: poster })
 
   const fire = () => {
     try {
