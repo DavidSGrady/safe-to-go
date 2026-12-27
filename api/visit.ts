@@ -109,6 +109,16 @@ function normaliseReferrer(raw: unknown, selfHost: string): string {
   return host.slice(0, 64)
 }
 
+/**
+ * The tag from a printed QR code (/?fra=cafe-plakat) becomes the referrer value
+ * `qr-cafe-plakat`: a scan has no referrer, so this replaces 'direct'. Any
+ * well-formed tag is accepted, so a new poster needs a new QR code and nothing
+ * else. Returns '' for a missing or malformed tag.
+ */
+function posterSource(raw: unknown): string {
+  return typeof raw === 'string' && /^[a-z0-9-]{1,32}$/.test(raw) ? `qr-${raw}` : ''
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default async function handler(req: any, res: any) {
   // First, always: this must never be cached at the edge or in a browser.
@@ -163,7 +173,7 @@ export default async function handler(req: any, res: any) {
     const locale = LOCALES.has(body?.l) ? String(body.l) : 'other'
     const rawCountry = String(h['x-vercel-ip-country'] ?? '')
     const country = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : 'ZZ'
-    const referrer = normaliseReferrer(body?.r, host)
+    const referrer = posterSource(body?.q) || normaliseReferrer(body?.r, host)
 
     // Bound how long a slow database can burn function duration. A dropped
     // count is always preferable to a hung request.

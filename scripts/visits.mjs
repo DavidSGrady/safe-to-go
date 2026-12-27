@@ -197,6 +197,17 @@ for (const [dim, label] of [
   console.log(table(rows))
 }
 
+const posters = await q(
+  `select substr(value, 4) as poster,
+          coalesce(sum(pageviews) filter (where day > (now() at time zone 'Europe/Copenhagen')::date - 30), 0)::int as last_30_days,
+          sum(pageviews)::int as all_time, max(day)::text as last_scan
+     from public.visit_breakdown_daily
+    where dim = 'referrer' and value like 'qr-%'
+    group by value order by all_time desc`,
+)
+console.log('\nPoster scans (QR codes)\n')
+console.log(table(posters))
+
 console.log(
   '\nNote: "visitors" is exact for a single day. Summed over a longer period it is\n' +
     'visitor-DAYS -- someone checking the road every morning is ~30 of them, not 30\n' +

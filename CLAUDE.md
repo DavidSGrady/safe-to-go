@@ -136,6 +136,9 @@ numbers by pasting a block from **`supabase/visitor_queries.sql`** into the Supa
   `supabase_realtime`** — see below for why that matters.
 - `api/*.ts` is in **no tsconfig**, so `npm run build` does *not* typecheck it. Check by hand:
   `npx esbuild api/visit.ts --bundle --platform=node --format=esm --outfile=<scratch>/visit.mjs`.
+- **Posters:** a printed QR code opens `/?fra=<place>-<kind>` (`cafe-plakat`, `cafe-bord`); the scan is
+  counted as referrer `qr-<tag>` and the tag is then removed from the address. A new place needs only a new
+  QR code (lowercase letters, digits, hyphens; max 32), no code or migration. Read them with block 13.
 - Counting fires from `router.afterEach` (covers first load *and* SPA transitions, and can't fire
   on the store's poll, which doesn't navigate). Only `/` and `/status` count.
 

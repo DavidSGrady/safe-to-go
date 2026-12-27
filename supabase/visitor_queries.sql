@@ -123,7 +123,8 @@ limit 25;
 -- ===========================================================================
 -- 7. HOW THEY GOT HERE -- referrers, last 30 days
 -- ===========================================================================
--- 'direct' covers typed URLs, bookmarks, QR scans, most app links, and anything
+-- 'qr-...' is a scan of a printed poster (block 13).
+-- 'direct' covers typed URLs, bookmarks, untagged QR scans, most app links, and anything
 -- that strips the referrer -- which on mobile is a lot. Only the hostname is
 -- ever stored, never the full referring URL.
 select value as referrer, sum(pageviews) as pageviews
@@ -204,6 +205,7 @@ from public.visitor_day_hash;
 --   social  facebook (incl. Messenger), instagram, twitter, linkedin, reddit
 --   direct  no referrer: typed, bookmarks, home-screen app, and links from
 --           apps that strip the referrer (most chat apps on mobile)
+--   poster  scans of printed QR codes with a tag (qr-..., see block 13)
 --   other   any other hostname (backlinks: VisitDenmark, Mandø sites, ...)
 -- Before 2026-12-21 Gemini was counted under 'google'.
 select date_trunc('week', day)::date as week,
@@ -211,10 +213,30 @@ select date_trunc('week', day)::date as week,
        sum(pageviews) filter (where value in ('chatgpt','claude','perplexity','gemini','copilot','you')) as ai,
        sum(pageviews) filter (where value in ('facebook','instagram','twitter','linkedin','reddit')) as social,
        sum(pageviews) filter (where value = 'direct') as direct,
+       sum(pageviews) filter (where value like 'qr-%') as poster,
        sum(pageviews) filter (where value not in ('google','bing','duckduckgo','ecosia','yahoo',
                                                   'chatgpt','claude','perplexity','gemini','copilot','you',
-                                                  'facebook','instagram','twitter','linkedin','reddit','direct')) as other
+                                                  'facebook','instagram','twitter','linkedin','reddit','direct')
+                                and value not like 'qr-%') as other
 from public.visit_breakdown_daily
 where dim = 'referrer'
 group by 1
 order by 1 desc;
+
+
+-- ===========================================================================
+-- 13. POSTERS -- which printed QR code brings the most visits
+-- ===========================================================================
+-- Each poster's QR code opens /?fra=<place>-<kind>, counted here as
+-- qr-<place>-<kind>. Only scans count: someone who types the address from the
+-- poster is 'direct'. Posters printed before 2026-12-27 have no tag.
+select substr(value, 4) as poster,
+       coalesce(sum(pageviews) filter (where day > (now() at time zone 'Europe/Copenhagen')::date - 7), 0)  as last_7_days,
+       coalesce(sum(pageviews) filter (where day > (now() at time zone 'Europe/Copenhagen')::date - 30), 0) as last_30_days,
+       sum(pageviews) as all_time,
+       min(day) as first_scan,
+       max(day) as last_scan
+from public.visit_breakdown_daily
+where dim = 'referrer' and value like 'qr-%'
+group by value
+order by all_time desc;

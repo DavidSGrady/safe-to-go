@@ -109,7 +109,12 @@ router.afterEach((to, from) => {
   // Compare `path`, not `fullPath`, so a query-only change is not a second
   // pageview. `from === START_LOCATION` is the first load, which does count.
   if (from !== START_LOCATION && to.path === from.path) return
-  recordPageview(to.path, i18n.global.locale.value)
+  // A printed QR code carries its place: /?fra=cafe-plakat. Count it once, then
+  // take the tag out of the address, so a bookmark, a reload or a shared link is
+  // not counted as another scan. Same path, so the replace is not a pageview.
+  const { fra, ...query } = to.query
+  recordPageview(to.path, i18n.global.locale.value, typeof fra === 'string' ? fra : '')
+  if (fra !== undefined) void router.replace({ path: to.path, query, hash: to.hash })
 })
 
 export default router
