@@ -12,6 +12,8 @@ import { STATIONS } from '@/lib/stations'
 import { useFreshness } from '@/composables/useFreshness'
 import { verdictTone } from '@/lib/verdictTone'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
+import { recordUse } from '@/lib/analytics'
+import { dayUse, stationUse } from '@/lib/uses'
 import FirstVisitNotice from '@/components/FirstVisitNotice.vue'
 import DataPage from '@/pages/DataPage.vue'
 
@@ -54,6 +56,10 @@ const stationId = ref<string>(
   STATIONS.some((s) => s.id === savedStation) ? (savedStation as string) : primaryStationId.value,
 )
 watch(stationId, (v) => sessionStorage.setItem(STATION_KEY, v))
+function pickStation(id: string): void {
+  if (id !== stationId.value) recordUse(stationUse(id))
+  stationId.value = id
+}
 const viewStatus = computed(() => statusByStation.value[stationId.value] ?? null)
 
 // --- Days: same range as the front page's day picker (yesterday … +5). ---
@@ -127,6 +133,7 @@ function goToDay(offset: number): void {
     else scrollToRows()
     return
   }
+  recordUse(dayUse(next))
   dayOffset.value = next
   // "Next" then means the first one on the day you moved to.
   stopFrom.value = next === 0 ? null : localTimeMs(now.value + next * DAY_MS, 0) - 1
@@ -145,6 +152,7 @@ function goToDay(offset: number): void {
 }
 
 function jumpToNow(): void {
+  recordUse('now')
   stopFrom.value = null
   dayOffset.value = 0
   void nextTick(() => dayRef.value?.jumpToNow(true))
@@ -515,7 +523,7 @@ if (isApp) useStatusBar()
           class="seg-btn"
           :class="{ active: s.id === stationId }"
           :aria-pressed="s.id === stationId"
-          @click="stationId = s.id"
+          @click="pickStation(s.id)"
         >
           {{ s.name }}
         </button>

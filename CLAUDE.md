@@ -139,6 +139,12 @@ numbers by pasting a block from **`supabase/visitor_queries.sql`** into the Supa
 - **Posters:** a printed QR code opens `/?fra=<place>-<kind>` (`cafe-plakat`, `cafe-bord`); the scan is
   counted as referrer `qr-<tag>` and the tag is then removed from the address. A new place needs only a new
   QR code (lowercase letters, digits, hyphens; max 32), no code or migration. Read them with block 13.
+- **What is used on `/`:** `recordUse(name)` → `api/visit.ts` (`{ u }`) → `visit_use` →
+  `visit_use_daily`: a bare total per day, with no hash, country or language. Each name counts once per
+  page load. Names live in `src/lib/uses.ts` (shared with the endpoint; a new one needs no migration).
+  Call it only from what a visitor does. Never report a stored setting (which page or theme they have
+  chosen): that is reading the device. Read it with block 14 or `npm run visits`. Adding something
+  new to count means checking that `public/privatliv.html` still covers it.
 - Counting fires from `router.afterEach` (covers first load *and* SPA transitions, and can't fire
   on the store's poll, which doesn't navigate). Only `/` and `/status` count.
 

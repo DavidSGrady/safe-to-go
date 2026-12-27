@@ -15,6 +15,7 @@
 // supabase/visitor_queries.sql.
 
 import { hasSupabase } from './supabase'
+import type { Use } from './uses'
 
 /**
  * Routes worth counting. Must stay in step with COUNTED_ROUTES in api/visit.ts
@@ -73,30 +74,45 @@ export function recordPageview(path: string, locale: string, poster = ''): void 
 
   const payload = JSON.stringify({ p: path, r: document.referrer || '', l: locale, q: poster })
 
-  const fire = () => {
-    try {
-      // sendBeacon is the right primary: the browser queues it, it survives
-      // unload, it cannot be cancelled by a route change, and it never delays
-      // navigation. It returns false when the queue is full -- which is exactly
-      // when the keepalive fetch should take over. Same-origin, so the JSON
-      // Blob still costs no CORS preflight.
-      const blob = new Blob([payload], { type: 'application/json' })
-      if (navigator.sendBeacon?.('/api/visit', blob)) return
-    } catch {
-      // fall through to fetch
-    }
-    void fetch('/api/visit', {
-      method: 'POST',
-      keepalive: true,
-      body: payload,
-      headers: { 'Content-Type': 'application/json' },
-    }).catch(() => {})
-  }
-
   // Idle, so counting never competes with first paint.
   if ('requestIdleCallback' in window) {
-    requestIdleCallback(fire, { timeout: 2000 })
+    requestIdleCallback(() => send(payload), { timeout: 2000 })
   } else {
-    setTimeout(fire, 0)
+    setTimeout(() => send(payload), 0)
   }
+}
+
+/** Counted already since the page was loaded. In memory only, like `lastPath`. */
+const used = new Set<Use>()
+
+/**
+ * Count that something on the front page was used, at most once per page load,
+ * so the number reads as "in how many visits". Call it from what the visitor
+ * does, never from what the page does by itself or restores from storage:
+ * reporting a stored setting would be reading the device, which needs consent.
+ */
+export function recordUse(name: Use | null): void {
+  if (!name || used.has(name) || !enabled() || window.location.pathname !== '/') return
+  used.add(name)
+  send(JSON.stringify({ u: name }))
+}
+
+function send(payload: string): void {
+  try {
+    // sendBeacon is the right primary: the browser queues it, it survives
+    // unload, it cannot be cancelled by a route change, and it never delays
+    // navigation. It returns false when the queue is full -- which is exactly
+    // when the keepalive fetch should take over. Same-origin, so the JSON
+    // Blob still costs no CORS preflight.
+    const blob = new Blob([payload], { type: 'application/json' })
+    if (navigator.sendBeacon?.('/api/visit', blob)) return
+  } catch {
+    // fall through to fetch
+  }
+  void fetch('/api/visit', {
+    method: 'POST',
+    keepalive: true,
+    body: payload,
+    headers: { 'Content-Type': 'application/json' },
+  }).catch(() => {})
 }

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useDesign, type Design } from '@/composables/useDesign'
+import { recordUse } from '@/lib/analytics'
 import { isApp } from '@/lib/supabase'
 import { setTheme, theme, type Theme } from '@/lib/theme'
 import LangSwitcher from './LangSwitcher.vue'
@@ -24,7 +25,16 @@ const shown = computed<Design>(() =>
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
+function toggle(): void {
+  open.value = !open.value
+  if (open.value) recordUse('menu')
+}
+function chooseTheme(c: Theme): void {
+  if (c !== theme.value) recordUse('theme')
+  setTheme(c)
+}
 function choose(d: Design): void {
+  if (d !== shown.value) recordUse(`design-${d}`)
   open.value = false
   setDesign(d)
   if (route.path !== '/') void router.push('/')
@@ -66,7 +76,7 @@ const offered = computed(() =>
 
 <template>
   <div ref="root" class="design-menu">
-    <button type="button" class="burger" :aria-label="t('appMenu.menu')" :aria-expanded="open" aria-haspopup="true" @click="open = !open">
+    <button type="button" class="burger" :aria-label="t('appMenu.menu')" :aria-expanded="open" aria-haspopup="true" @click="toggle()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'" /></svg>
     </button>
 
@@ -96,7 +106,7 @@ const offered = computed(() =>
         <div class="setting">
           <h2 id="menu-colours">{{ t('appMenu.colours') }}</h2>
           <div class="themes" role="radiogroup" aria-labelledby="menu-colours">
-            <button v-for="c in THEMES" :key="c" type="button" role="radio" :aria-checked="theme === c" :class="{ on: theme === c }" @click="setTheme(c)">{{ t(`appMenu.${c}`) }}</button>
+            <button v-for="c in THEMES" :key="c" type="button" role="radio" :aria-checked="theme === c" :class="{ on: theme === c }" @click="chooseTheme(c)">{{ t(`appMenu.${c}`) }}</button>
           </div>
         </div>
         <div class="setting line">

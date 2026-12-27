@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { recordUse } from '@/lib/analytics'
 import { SUPPORTED_LOCALES, setLocale, type LocaleCode } from '@/i18n'
 
 const { locale } = useI18n()
 
 function onChange(event: Event): void {
+  recordUse('language')
   setLocale((event.target as HTMLSelectElement).value as LocaleCode)
 }
 </script>

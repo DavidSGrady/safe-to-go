@@ -9,6 +9,8 @@ import type { SafeWindow } from '@/lib/types'
 import { STATIONS, stationName } from '@/lib/stations'
 import { isApp } from '@/lib/supabase'
 import { useStatusBar } from '@/lib/statusBar'
+import { recordUse } from '@/lib/analytics'
+import { dayUse, stationUse } from '@/lib/uses'
 import FirstVisitNotice from '@/components/FirstVisitNotice.vue'
 import NotifyWhenPassable from '@/components/NotifyWhenPassable.vue'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
@@ -48,6 +50,11 @@ const stationId = computed<string>({
     emit('update:stationId', v)
   },
 })
+
+function pickStation(id: string): void {
+  if (id !== stationId.value) recordUse(stationUse(id))
+  stationId.value = id
+}
 
 const viewStatus = computed(() => statusByStation.value[stationId.value] ?? null)
 const viewStationName = computed(() => stationName(stationId.value))
@@ -459,6 +466,11 @@ const nowRowT = computed(() => {
   return row?.t ?? null
 })
 
+/** The "now" button; jumpToNow itself also runs when the page opens. */
+function onNow() {
+  recordUse('now')
+  jumpToNow()
+}
 function jumpToNow(smooth = true) {
   selectedOffset.value = 0
   nextTick(() => {
@@ -629,7 +641,7 @@ defineExpose({ jumpToNow, scrollToTime })
       <div v-if="!embedded" ref="controlsEl" class="controls">
         <!-- The stations get a row to themselves, beside the menu button. -->
         <div class="ctl-row beside-menu">
-          <select v-model.number="selectedOffset" class="select" :aria-label="t('data.selectDay')">
+          <select v-model.number="selectedOffset" class="select" :aria-label="t('data.selectDay')" @change="recordUse(dayUse(selectedOffset))">
             <option v-for="d in dayOptions" :key="d.value" :value="d.value">{{ d.label }}</option>
           </select>
         </div>
@@ -642,14 +654,14 @@ defineExpose({ jumpToNow, scrollToTime })
               class="seg-btn"
               :class="{ active: s.id === stationId }"
               :aria-pressed="s.id === stationId"
-              @click="stationId = s.id"
+              @click="pickStation(s.id)"
             >
               {{ s.name }}
             </button>
           </div>
         </div>
         <div class="ctl-row">
-          <button v-if="nowInfo" type="button" class="now-strip" @click="jumpToNow()">
+          <button v-if="nowInfo" type="button" class="now-strip" @click="onNow()">
             <span class="now-dot" aria-hidden="true"></span>
             <span class="now-lbl">{{ t('data.nowLabel') }}</span>
             <span class="now-val mono">{{ signed(nowInfo.level) }} cm</span>
@@ -661,7 +673,7 @@ defineExpose({ jumpToNow, scrollToTime })
             </span>
             <span class="now-jump">{{ t('data.jumpToNowShort') }}</span>
           </button>
-          <button v-else type="button" class="now-btn" @click="jumpToNow()">
+          <button v-else type="button" class="now-btn" @click="onNow()">
             {{ t('data.jumpToNow') }}
           </button>
           <button

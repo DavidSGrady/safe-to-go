@@ -240,3 +240,29 @@ from public.visit_breakdown_daily
 where dim = 'referrer' and value like 'qr-%'
 group by value
 order by all_time desc;
+
+
+-- ===========================================================================
+-- 14. WHAT IS USED ON THE FRONT PAGE -- last 30 days
+-- ===========================================================================
+-- Each name counts at most once per page load, so pct_of_views reads as "in how
+-- many of the visits to / was it used". Names: src/lib/uses.ts. Only what a
+-- visitor does counts, never what the page does by itself. Counted from
+-- 2026-12-28; views before that are left out of the share.
+-- Compare names as a guide, not to the last visit: a page left open for days is
+-- one page load, and the pages people chose in the menu are counted together.
+with u as (
+  select name, sum(uses) as uses, max(day) as last_used
+    from public.visit_use_daily
+   where day > (now() at time zone 'Europe/Copenhagen')::date - 30
+   group by name
+), v as (
+  select sum(pageviews) as views
+    from public.visit_breakdown_daily
+   where dim = 'route' and value = '/'
+     and day > (now() at time zone 'Europe/Copenhagen')::date - 30
+     and day >= (select min(day) from public.visit_use_daily)
+)
+select u.name, u.uses, round(100.0 * u.uses / nullif(v.views, 0), 1) as pct_of_views, u.last_used
+from u cross join v
+order by u.uses desc;

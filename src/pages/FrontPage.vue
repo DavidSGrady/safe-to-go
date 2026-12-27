@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { defineAsyncComponent, watchEffect } from 'vue'
+import { defineAsyncComponent, onBeforeUnmount, onMounted, watchEffect } from 'vue'
 import { useDesign } from '@/composables/useDesign'
+import { recordUse } from '@/lib/analytics'
 import { isApp } from '@/lib/supabase'
 import DataPage from '@/pages/DataPage.vue'
 
@@ -21,6 +22,28 @@ watchEffect(() => {
   c.toggle('design-own-foot', ownFoot)
   // In the app these two start below the phone's clock; the others draw behind it.
   c.toggle('below-clock', isApp && !ownFoot)
+})
+
+// Count when someone gets down to the FAQ and stays a second; scrolling past
+// is not reading. It is static text below #app (index.html), so no component
+// of its own can tell.
+let faqTimer: ReturnType<typeof setTimeout> | undefined
+let faqSeen: IntersectionObserver | undefined
+onMounted(() => {
+  const faq = document.getElementById('seo-info')
+  if (!faq) return
+  faqSeen = new IntersectionObserver(
+    (entries) => {
+      clearTimeout(faqTimer)
+      if (entries[entries.length - 1].isIntersecting) faqTimer = setTimeout(() => recordUse('faq'), 1000)
+    },
+    { rootMargin: '0px 0px -25% 0px' },
+  )
+  faqSeen.observe(faq)
+})
+onBeforeUnmount(() => {
+  clearTimeout(faqTimer)
+  faqSeen?.disconnect()
 })
 </script>
 

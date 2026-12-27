@@ -25,6 +25,8 @@
 //   npx esbuild api/visit.ts --bundle --platform=node --outfile=<scratch>/visit.mjs
 
 import { createHash } from 'node:crypto'
+// Runs unbundled in Node, hence the ".js" (see api/widget.ts).
+import { USES } from '../src/lib/uses.js'
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY
@@ -119,6 +121,30 @@ function posterSource(raw: unknown): string {
   return typeof raw === 'string' && /^[a-z0-9-]{1,32}$/.test(raw) ? `qr-${raw}` : ''
 }
 
+/** Call one of the counting functions in Postgres, which all return nothing. */
+async function rpc(name: string, args: Record<string, string>): Promise<void> {
+  // Bound how long a slow database can burn function duration. A dropped
+  // count is always preferable to a hung request.
+  const ac = new AbortController()
+  const timer = setTimeout(() => ac.abort(), RPC_TIMEOUT_MS)
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      signal: ac.signal,
+      headers: {
+        apikey: SUPABASE_ANON_KEY as string,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ _token: VISIT_TOKEN, ...args }),
+    })
+    if (!r.ok) console.error(`${name}: HTTP ${r.status}`)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default async function handler(req: any, res: any) {
   // First, always: this must never be cached at the edge or in a browser.
@@ -155,6 +181,16 @@ export default async function handler(req: any, res: any) {
       return
     }
 
+    const body =
+      typeof req.body === 'string' ? JSON.parse(req.body) : ((req.body ?? {}) as any)
+
+    // Something on the page was used: a bare total, so the IP is never read.
+    if (body?.u !== undefined) {
+      if (USES.includes(body.u)) await rpc('visit_use', { _name: body.u })
+      res.status(204).end()
+      return
+    }
+
     const xff = String(h['x-forwarded-for'] ?? h['x-real-ip'] ?? '')
     const ip = xff.split(',')[0].trim()
     if (!ip) {
@@ -166,41 +202,19 @@ export default async function handler(req: any, res: any) {
     // either of them -- only `pre`, which is a one-way digest.
     const pre = createHash('sha256').update(`${VISIT_PEPPER}${ip}|${ua}`).digest('hex')
 
-    const body =
-      typeof req.body === 'string' ? JSON.parse(req.body) : ((req.body ?? {}) as any)
-
     const route = COUNTED_ROUTES.has(body?.p) ? String(body.p) : 'other'
     const locale = LOCALES.has(body?.l) ? String(body.l) : 'other'
     const rawCountry = String(h['x-vercel-ip-country'] ?? '')
     const country = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : 'ZZ'
     const referrer = posterSource(body?.q) || normaliseReferrer(body?.r, host)
 
-    // Bound how long a slow database can burn function duration. A dropped
-    // count is always preferable to a hung request.
-    const ac = new AbortController()
-    const timer = setTimeout(() => ac.abort(), RPC_TIMEOUT_MS)
-    try {
-      await fetch(`${SUPABASE_URL}/rest/v1/rpc/visit_record`, {
-        method: 'POST',
-        signal: ac.signal,
-        headers: {
-          apikey: SUPABASE_ANON_KEY as string,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _token: VISIT_TOKEN,
-          _pre: pre,
-          _route: route,
-          _country: country,
-          _referrer: referrer,
-          _locale: locale,
-        }),
-      })
-    } finally {
-      clearTimeout(timer)
-    }
+    await rpc('visit_record', {
+      _pre: pre,
+      _route: route,
+      _country: country,
+      _referrer: referrer,
+      _locale: locale,
+    })
   } catch (err) {
     // Counting must never break or slow the page, and a 5xx here would show up
     // red in Vercel's dashboard for something that does not matter. Log it and

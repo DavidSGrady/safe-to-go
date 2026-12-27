@@ -6,6 +6,8 @@ import { useLevels } from '@/next/useLevels'
 import { useAnswer } from '@/next/useAnswer'
 import { usePlan } from '@/next/usePlan'
 import { wallTime } from '@/next/clock'
+import { recordUse } from '@/lib/analytics'
+import { dayUse } from '@/lib/uses'
 import AnswerText from '@/next/AnswerText.vue'
 import DayLevels from '@/next/DayLevels.vue'
 import DaySheet from '@/next/DaySheet.vue'
@@ -46,6 +48,10 @@ const levels = useLevels(model)
 
 /** What was tapped: a day, and the green block if it was one. */
 const opened = ref<{ offset: number; key: number | null } | null>(null)
+function openDay(offset: number, key: number | null = null): void {
+  recordUse(dayUse(offset))
+  opened.value = { offset, key }
+}
 
 /** Today's last departures, with the level at each. */
 const departures = computed(() =>
@@ -106,7 +112,7 @@ const columns = computed(() =>
           <div class="axis" aria-hidden="true">
             <div class="axis-in"><span v-for="h in HOURS" :key="h" :style="{ top: (h / 24) * 100 + '%' }">{{ time(hourMs(h)) }}</span></div>
           </div>
-          <article v-for="c in columns" :key="c.day.offset" class="col" :class="{ today: c.day.offset === 0 }" @click="opened = { offset: c.day.offset, key: null }">
+          <article v-for="c in columns" :key="c.day.offset" class="col" :class="{ today: c.day.offset === 0 }" @click="openDay(c.day.offset)">
             <h3><button type="button" aria-haspopup="dialog">{{ c.day.name }}<br /><span>{{ c.day.date }}</span><template v-if="c.close"><br /><span>{{ t('nv.closeShort') }}</span></template></button></h3>
             <div class="body">
               <p v-if="!c.blocks.length" class="nothing">{{ t(c.empty) }}</p>
@@ -118,7 +124,7 @@ const columns = computed(() =>
                 class="block"
                 :class="{ unsure: b.unsure, outside: b.outside, above: b.above }"
                 :style="{ top: b.top + '%', height: b.height + '%' }"
-                @click.stop="opened = { offset: c.day.offset, key: b.key }"
+                @click.stop="openDay(c.day.offset, b.key)"
               >
                 <span class="text">
                   <span class="visually-hidden">{{ c.day.name }}</span>
@@ -148,7 +154,7 @@ const columns = computed(() =>
           :offset="opened.offset"
           :picked="opened.key"
           @close="opened = null"
-          @go="(offset) => (opened = { offset, key: null })"
+          @go="(offset) => openDay(offset)"
         />
       </section>
       <NextFoot :station-id="stationId" class="foot" />
