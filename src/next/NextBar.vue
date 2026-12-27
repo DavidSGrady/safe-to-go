@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { STATIONS } from '@/lib/stations'
+import { recordUse } from '@/lib/analytics'
+import { stationUse } from '@/lib/uses'
 import { useFreshness } from '@/composables/useFreshness'
 import { usePullToRefresh } from '@/composables/usePullToRefresh'
 import type { Crossings } from './useCrossings'
@@ -12,6 +14,10 @@ const { t } = useI18n()
 const { stationId, status, now, time } = props.model
 const { freshness, checkedNoNew, chipRefreshing, checkForNew, refreshNow } = useFreshness(status, now)
 const { pullPx, ready, refreshing } = usePullToRefresh(checkForNew)
+function pickStation(id: string): void {
+  if (id !== stationId.value) recordUse(stationUse(id))
+  stationId.value = id
+}
 const spinning = computed(() => chipRefreshing.value || refreshing.value)
 </script>
 
@@ -26,7 +32,7 @@ const spinning = computed(() => chipRefreshing.value || refreshing.value)
         type="button"
         :class="{ active: s.id === stationId }"
         :aria-pressed="s.id === stationId"
-        @click="stationId = s.id"
+        @click="pickStation(s.id)"
       >
         {{ s.name }}
       </button>

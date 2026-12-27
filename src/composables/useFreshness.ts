@@ -1,6 +1,7 @@
 import { computed, onBeforeUnmount, ref, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStatusStore } from '@/stores/status'
+import { recordUse } from '@/lib/analytics'
 import { splitDuration } from '@/lib/format'
 import type { StatusResult } from '@/lib/types'
 
@@ -37,6 +38,7 @@ export function useFreshness(status: Ref<StatusResult | null>, now: Ref<number>)
   const checkedNoNew = ref(false)
   let checkedTimer: ReturnType<typeof setTimeout> | undefined
   async function checkForNew(): Promise<void> {
+    recordUse('refresh')
     const before = status.value?.lastObservedAt ?? null
     // `fresh` skips the edge cache: this is an explicit user gesture, and without
     // it "checked · nothing new" could really mean "the cache hasn't rolled over".

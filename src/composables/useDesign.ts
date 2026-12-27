@@ -7,7 +7,8 @@ import { ref } from 'vue'
  *
  * Kept in localStorage like the language and station choice: a setting the
  * visitor asked for, written only when they pick one. Nothing is stored for
- * visitors who never open the menu, and nothing is sent anywhere.
+ * visitors who never open the menu, and the stored choice is never sent
+ * anywhere (picking one is counted, as a bare total).
  */
 export type Design = 'classic' | 'new' | 'short' | 'calendar'
 

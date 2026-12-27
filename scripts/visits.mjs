@@ -208,6 +208,20 @@ const posters = await q(
 console.log('\nPoster scans (QR codes)\n')
 console.log(table(posters))
 
+const uses = await q(
+  `with v as (
+     select sum(pageviews) as views from public.visit_breakdown_daily
+      where dim = 'route' and value = '/'
+        and day > (now() at time zone 'Europe/Copenhagen')::date - 30
+        and day >= (select min(day) from public.visit_use_daily))
+   select name, sum(uses)::int as visits, round(100.0 * sum(uses) / nullif(max(v.views), 0), 1) || ' %' as share
+     from public.visit_use_daily cross join v
+    where day > (now() at time zone 'Europe/Copenhagen')::date - 30
+    group by name order by 2 desc`,
+)
+console.log('\nUsed on the front page (last 30 days, share of its views)\n')
+console.log(table(uses))
+
 console.log(
   '\nNote: "visitors" is exact for a single day. Summed over a longer period it is\n' +
     'visitor-DAYS -- someone checking the road every morning is ~30 of them, not 30\n' +
