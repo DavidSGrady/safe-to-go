@@ -200,7 +200,7 @@
     "tideOnly": {
       "ends": "La prévision de DMI s'arrête ici",
       "beyond": "La prévision de DMI ne va pas jusqu'ici",
-      "body": "À partir d'ici, seule la table des marées est utilisée. Le vent et la pression ne sont pas pris en compte : l'eau peut être plus haute ou plus basse.",
+      "body": "À partir d'ici, c'est la table des marées plus 20 cm, car l'eau est en moyenne plus haute d'autant. Le vent et la pression du jour ne sont pas pris en compte : l'eau peut être plus haute ou plus basse.",
       "note": "Provisoire : vent non pris en compte",
       "tag": "marée"
     },
