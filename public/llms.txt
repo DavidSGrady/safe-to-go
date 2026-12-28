@@ -11,3 +11,5 @@ Auf Deutsch: kørtilmandø.dk zeigt, ob der Låningsvej (Ebbeweg) zur Insel Mand
 ## Sider
 
 - [Kør til Mandø – live vandstand og tidsrum](https://www.xn--krtilmand-l8ai.dk/): forsiden med vandstand, tidevand, prognose og spørgsmål og svar
+- [Tidevand ved Mandø i dag](https://www.xn--krtilmand-l8ai.dk/tidevand): målt vandstand, højvande og lavvande de næste syv dage og beregnede tidsrum for overfarten, som ren HTML
+- [Tidevandstabel for Mandø 2027](https://www.xn--krtilmand-l8ai.dk/tidevand-2027): højvande og lavvande for hver dag i 2027

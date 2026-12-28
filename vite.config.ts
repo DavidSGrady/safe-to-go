@@ -2,7 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { execSync } from 'node:child_process'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { seoContent } from './seo/plugin'
+import { seoContent, tideYearPage } from './seo/plugin'
 
 // Baked into the bundle at build time so /admin can show which commit is live
 // and when it was built — a quick way to confirm a deploy actually shipped.
@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => ({
     __COMMIT_SHA__: JSON.stringify(resolveCommit()),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
-  plugins: [vue(), seoContent(), ...(mode === 'app' ? [ownFonts] : [])],
+  plugins: [vue(), seoContent(), ...(mode === 'app' ? [ownFonts] : [tideYearPage()])],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
