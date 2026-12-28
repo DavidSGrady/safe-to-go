@@ -28,6 +28,14 @@ export const DEFAULT_HORIZON_HOURS = 48
 export const EXTENDED_HORIZON_HOURS = 168
 /** Surge offsets beyond this are treated as data errors and clamped. */
 const MAX_SURGE_CM = 250
+/**
+ * Added to the tide table where it stands in for a missing forecast. The table
+ * counts from mean sea level, but the gauges and the road limit are in DVR90 and
+ * the weather more often raises the water than lowers it: over 2026 the gauges
+ * averaged 21 cm (Mandø) and 19 cm (Ribe) above the table, and the water reached
+ * 50 cm a median hour before the bare table said so (10 min with this added).
+ */
+export const TIDE_ONLY_OFFSET_CM = 20
 
 /** Confidence drops the further out a window starts — it leans more on forecast, less on measurement. */
 const CONFIDENCE_BREAKS_MIN = { high: 12 * 60, medium: 26 * 60, low: 72 * 60 }
@@ -122,7 +130,7 @@ function confidenceFor(startAheadMin: number): ConfidenceTier {
  *     dmi.dk 1:1). Where it's missing, the raw DKSS grid model fills in,
  *     shifted by a small constant datum offset so it lines up with the
  *     gauge's zero. Beyond both horizons (~5 days) the astronomical tide
- *     table takes over.
+ *     table takes over, raised by TIDE_ONLY_OFFSET_CM.
  *   - off: the plain astronomical tide table only.
  * Either way, the current status uses the live measured level.
  *
@@ -226,8 +234,11 @@ export function computeStatus(
             const d = dkss!(t)
             if (d !== null) return d + dkssDatumCm
           }
-          // Past the forecast horizon → fall back to the astronomical table.
-          return astro ? astro(t) : null
+          // Past the forecast horizon → fall back to the astronomical table,
+          // raised to where the water normally stands. With the wind toggle
+          // off the bare table is what was asked for.
+          const a = astro ? astro(t) : null
+          return a !== null && rules.windAdjustmentEnabled ? a + TIDE_ONLY_OFFSET_CM : a
         }
   const levelAt = adjusted ?? ((): number | null => null)
 

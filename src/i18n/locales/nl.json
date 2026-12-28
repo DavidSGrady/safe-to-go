@@ -200,7 +200,7 @@
     "tideOnly": {
       "ends": "De DMI-voorspelling eindigt hier",
       "beyond": "De DMI-voorspelling reikt niet zo ver",
-      "body": "Vanaf hier geldt alleen de getijdentabel. Wind en luchtdruk zijn niet meegerekend, dus het water kan hoger of lager komen te staan.",
+      "body": "Vanaf hier geldt de getijdentabel plus 20 cm, omdat het water gemiddeld zoveel hoger staat. De wind en luchtdruk van de dag zijn niet meegerekend, dus het water kan hoger of lager komen te staan.",
       "note": "Voorlopig: wind is niet meegerekend",
       "tag": "getij"
     },

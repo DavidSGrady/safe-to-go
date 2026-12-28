@@ -200,7 +200,7 @@
     "tideOnly": {
       "ends": "Die DMI-Prognose endet hier",
       "beyond": "Die DMI-Prognose reicht nicht so weit",
-      "body": "Ab hier gilt nur die Gezeitentabelle. Wind und Luftdruck sind nicht berücksichtigt, das Wasser kann also höher oder niedriger stehen.",
+      "body": "Ab hier gilt die Gezeitentabelle plus 20 cm, weil das Wasser im Durchschnitt so viel höher steht. Wind und Luftdruck des Tages sind nicht berücksichtigt, das Wasser kann also höher oder niedriger stehen.",
       "note": "Vorläufig: ohne Wind berechnet",
       "tag": "Gezeiten"
     },
