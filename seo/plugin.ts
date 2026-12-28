@@ -1,6 +1,6 @@
 import type { Plugin } from 'vite'
 import about from './about.da.json'
-import { SITE, TIDE_YEAR } from '../src/tide-pages/layout'
+import { TIDE_YEAR } from '../src/tide-pages/layout'
 import tides from '../src/tide-pages/tides-2027.json'
 import { yearPage, type TideYear } from '../src/tide-pages/year'
 
@@ -47,7 +47,7 @@ function sectionHtml(): string {
   return (
     `<section id="seo-info" lang="da" aria-labelledby="seo-info-title">` +
     `<h2 id="seo-info-title">${esc(about.intro.heading)}</h2>${intro}` +
-    `<p><a href="${SITE}/tidevand">Tidevand ved Mandø i dag</a> · <a href="${SITE}/tidevand-${TIDE_YEAR}">Tidevandstabel ${TIDE_YEAR}</a></p>` +
+    `<p><a href="${SITE}tidevand">Tidevand ved Mandø i dag</a> · <a href="${SITE}tidevand-${TIDE_YEAR}">Tidevandstabel ${TIDE_YEAR}</a></p>` +
     `<h2>${esc(about.faqHeading)}</h2>${faq}` +
     `</section>`
   )
