@@ -210,7 +210,7 @@
     "tideOnly": {
       "ends": "DMI's forecast ends here",
       "beyond": "DMI's forecast doesn't reach this far",
-      "body": "From here on it is the tide table plus 20 cm, because the water stands that much higher on average. The day's wind and air pressure are not included, so the water may end up higher or lower.",
+      "body": "From here on the numbers ease into the tide table plus 20 cm, because the water stands that much higher on average. New weather is not included, so the water may end up higher or lower.",
       "note": "Provisional: wind is not included",
       "tag": "tide"
     },

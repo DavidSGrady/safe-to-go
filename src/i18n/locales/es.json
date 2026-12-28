@@ -200,7 +200,7 @@
     "tideOnly": {
       "ends": "El pronóstico de DMI termina aquí",
       "beyond": "El pronóstico de DMI no llega hasta aquí",
-      "body": "A partir de aquí se usa la tabla de mareas más 20 cm, porque de media el agua está así de alta por encima de ella. No incluye el viento ni la presión del día, así que el agua puede quedar más alta o más baja.",
+      "body": "A partir de aquí los valores pasan poco a poco a la tabla de mareas más 20 cm, porque de media el agua está así de alta por encima de ella. No incluye los cambios de tiempo, así que el agua puede quedar más alta o más baja.",
       "note": "Provisional: no incluye el viento",
       "tag": "marea"
     },

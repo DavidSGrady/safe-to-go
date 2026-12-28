@@ -259,8 +259,8 @@ station's rows (see the migration header).
   `HomePage` after auth resolves (async, so it pops in shortly after load). No URL/route for it.
 - **End of DMI's forecast:** past ~5 days `levelAt()` silently becomes the tide table (no wind)
   **plus `TIDE_ONLY_OFFSET_CM` (20)**: the table counts from mean sea level, not DVR90, and the gauges averaged 20 cm
-  above it over 2026 (Mandø bottoms out near −60, so calibrate on Ribe or on high water). The texts name the 20 cm. It can
-  jump by a metre in a storm. `DataPage` marks it: a divider at the first such row, grey instead of
+  above it over 2026 (Mandø bottoms out near −60, so calibrate on Ribe or on high water). The texts name the 20 cm.
+  The gap to the forecast's last level fades out over days (`FORECAST_FADE_MS`), so the curve never jumps there. `DataPage` marks it: a divider at the first such row, grey instead of
   green/amber bars, tag "tidevand", and window times noted as provisional (`weatherUntil`, `Row.tideOnly`,
   `data.tideOnly.*`). v5/v6 say "foreløbig" for the same thing. Never show a tide-only level as plain forecast.
 - **Return banner** (`ReturnBanner` → `status.lastDepartureToday`): filter is on the window's

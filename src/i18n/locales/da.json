@@ -210,7 +210,7 @@
     "tideOnly": {
       "ends": "DMI's prognose slutter her",
       "beyond": "DMI's prognose når ikke hertil",
-      "body": "Herfra er det tidevandstabellen plus 20 cm, fordi vandet i gennemsnit står så meget højere. Dagens vind og lufttryk er ikke regnet med, så vandet kan komme til at stå både højere og lavere.",
+      "body": "Herfra glider tallene gradvist over i tidevandstabellen plus 20 cm, fordi vandet i gennemsnit står så meget højere. Nyt vejr er ikke regnet med, så vandet kan komme til at stå både højere og lavere.",
       "note": "Foreløbig: vinden er ikke regnet med",
       "tag": "tidevand"
     },

@@ -36,6 +36,14 @@ const MAX_SURGE_CM = 250
  * 50 cm a median hour before the bare table said so (10 min with this added).
  */
 export const TIDE_ONLY_OFFSET_CM = 20
+/**
+ * Where the forecast ends, its last level and the tide table can differ by a
+ * metre in a storm, and a jump there invents an opening or a flooding. The gap
+ * is carried on and fades by this time constant (half is left after 25 h). In
+ * the 2026 gauge data that is how slowly the weather's share of the level dies
+ * out: 36 h gave the smallest error over the two days that follow.
+ */
+const FORECAST_FADE_MS = 36 * 60 * 60 * 1000
 
 /** Confidence drops the further out a window starts — it leans more on forecast, less on measurement. */
 const CONFIDENCE_BREAKS_MIN = { high: 12 * 60, medium: 26 * 60, low: 72 * 60 }
@@ -130,7 +138,8 @@ function confidenceFor(startAheadMin: number): ConfidenceTier {
  *     dmi.dk 1:1). Where it's missing, the raw DKSS grid model fills in,
  *     shifted by a small constant datum offset so it lines up with the
  *     gauge's zero. Beyond both horizons (~5 days) the astronomical tide
- *     table takes over, raised by TIDE_ONLY_OFFSET_CM.
+ *     table takes over, raised by TIDE_ONLY_OFFSET_CM and reached gradually
+ *     from the forecast's last level (FORECAST_FADE_MS).
  *   - off: the plain astronomical tide table only.
  * Either way, the current status uses the live measured level.
  *
@@ -222,23 +231,41 @@ export function computeStatus(
   const forecastGeneratedAt = Number.isFinite(inUseGen) ? inUseGen : null
   const forecastStale = forecastGeneratedAt !== null && realNow - forecastGeneratedAt > FORECAST_STALE_MS
 
+  /** The weather-inclusive level, or null outside the forecasts' range. */
+  const weatherAt = (t: number): number | null => {
+    if (useStation) {
+      const s = stationFc!(t)
+      if (s !== null) return s
+    }
+    if (useDkss) {
+      const d = dkss!(t)
+      if (d !== null) return d + dkssDatumCm
+    }
+    return null
+  }
+
+  // Where the last forecast ends, and how far its level is from the table's.
+  const weatherEnd = Math.max(
+    useStation ? stationPts[stationPts.length - 1].t : -Infinity,
+    useDkss ? dkssPts[dkssPts.length - 1].t : -Infinity,
+  )
+  const endLevel = weatherAt(weatherEnd)
+  const endAstro = astro ? astro(weatherEnd) : null
+  const endGapCm = endLevel !== null && endAstro !== null ? endLevel - (endAstro + TIDE_ONLY_OFFSET_CM) : 0
+
   const adjusted: ((t: number) => number | null) | null =
     forecastSource === 'none'
       ? null
       : (t: number): number | null => {
-          if (useStation) {
-            const s = stationFc!(t)
-            if (s !== null) return s
-          }
-          if (useDkss) {
-            const d = dkss!(t)
-            if (d !== null) return d + dkssDatumCm
-          }
+          const weather = weatherAt(t)
+          if (weather !== null) return weather
           // Past the forecast horizon → fall back to the astronomical table,
           // raised to where the water normally stands. With the wind toggle
           // off the bare table is what was asked for.
           const a = astro ? astro(t) : null
-          return a !== null && rules.windAdjustmentEnabled ? a + TIDE_ONLY_OFFSET_CM : a
+          if (a === null || !rules.windAdjustmentEnabled) return a
+          const gap = t > weatherEnd ? endGapCm * Math.exp((weatherEnd - t) / FORECAST_FADE_MS) : 0
+          return a + TIDE_ONLY_OFFSET_CM + gap
         }
   const levelAt = adjusted ?? ((): number | null => null)
 
