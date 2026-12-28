@@ -1,5 +1,8 @@
 import type { Plugin } from 'vite'
 import about from './about.da.json'
+import { SITE, TIDE_YEAR } from '../src/tide-pages/layout'
+import tides from '../src/tide-pages/tides-2027.json'
+import { yearPage, type TideYear } from '../src/tide-pages/year'
 
 /**
  * Crawlable copy for "/": an intro + FAQ rendered as plain HTML *after*
@@ -44,6 +47,7 @@ function sectionHtml(): string {
   return (
     `<section id="seo-info" lang="da" aria-labelledby="seo-info-title">` +
     `<h2 id="seo-info-title">${esc(about.intro.heading)}</h2>${intro}` +
+    `<p><a href="${SITE}/tidevand">Tidevand ved Mandø i dag</a> · <a href="${SITE}/tidevand-${TIDE_YEAR}">Tidevandstabel ${TIDE_YEAR}</a></p>` +
     `<h2>${esc(about.faqHeading)}</h2>${faq}` +
     `</section>`
   )
@@ -108,6 +112,16 @@ export function seoContent(): Plugin {
           '<!--seo-jsonld-->',
           `<script type="application/ld+json">${jsonLd()}</script>`,
         )
+    },
+  }
+}
+
+/** /tidevand-<year> as a plain HTML file next to index.html (vercel.json drops the .html). */
+export function tideYearPage(): Plugin {
+  return {
+    name: 'tide-year-page',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: `tidevand-${tides.year}.html`, source: yearPage(tides as unknown as TideYear) })
     },
   }
 }

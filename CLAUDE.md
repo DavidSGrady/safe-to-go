@@ -95,6 +95,11 @@ here are written to be backward-compatible so either order is safe, but keep thi
 - `src/pages/` — `DataPage` (**the public front page at `/`**; `/data` redirects there),
   `HomePage` (the verdict page, parked at `/status` while it's iterated on with users),
   `DisplayPage` (`/display`, shop kiosk), `AdminPage` (threshold tuning, gated), `LoginPage`.
+- `/tidevand` (`api/tidevand.ts` → `src/tide-pages/today.ts`) and `/tidevand-2027` (`year.ts`, emitted at build by
+  `seo/plugin.ts`): finished Danish HTML for search engines and AI crawlers, which can't read the numbers in the app.
+  The first gets its windows and levels from `src/lib/stationView.ts` (shared with the phone widgets), so times match
+  `/`. Never put crossing times beyond DMI's forecast on them. Counted as route `other`. Next year's table:
+  `node scripts/fetch-tides.mjs 2028`, then the import in `seo/plugin.ts`, `TIDE_YEAR`, `sitemap.xml` and `llms.txt`.
 - `/next-v5`, `/next-v6` (`NextV5Page`, `NextV6Page`, shared code in `src/next/`) — **proposals for
   returning visitors**, `noindex` via `vercel.json`, and choosable at `/` in the menu
   (`DesignMenu.vue`, mounted once in `App.vue` behind a fixed button at the left; `useDesign.ts`: `short` = v5, `calendar` = v6, offered in da + en). A new page must be in that menu, and

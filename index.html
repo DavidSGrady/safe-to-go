@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Punycode for kørtilmandø.dk — ASCII IDN form is the safest for crawlers.
-         Static, so it points every route at "/": fine today because the only
-         indexable route IS "/" (robots.txt disallows the rest). If a second
-         page ever becomes public, this has to move to per-route runtime. -->
+         Static, so it points every route in the app at "/": fine because "/"
+         is the only indexable one (robots.txt disallows the rest). The tide
+         pages (src/tide-pages/) are HTML of their own with their own canonical. -->
     <link rel="canonical" href="https://www.xn--krtilmand-l8ai.dk/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

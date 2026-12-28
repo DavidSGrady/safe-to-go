@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/tidevand",
+      "destination": "/api/tidevand"
+    },
+    {
+      "source": "/tidevand-:year(\\d{4})",
+      "destination": "/tidevand-:year.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

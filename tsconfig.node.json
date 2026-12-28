@@ -10,5 +10,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "seo/**/*.ts", "seo/**/*.json"]
+  "include": ["vite.config.ts", "seo/**/*.ts", "seo/**/*.json", "src/tide-pages/layout.ts", "src/tide-pages/year.ts", "src/tide-pages/*.json", "src/lib/tide.ts", "src/lib/types.ts", "src/lib/format.ts", "src/next/clock.ts"]
 }

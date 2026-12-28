@@ -1,7 +1,7 @@
 import { dayStart } from '../next/clock.js'
 import { sunTimes } from '../next/sun.js'
-import { mapForecast, mapPrediction, mapReading, mapRules, type ConditionsBundle } from './rows.js'
-import { computeStatus, findWindows } from './tide.js'
+import type { ConditionsBundle } from './rows.js'
+import { stationView } from './stationView.js'
 
 /**
  * What the phone widgets show (pure, no I/O). A widget can't run the safety
@@ -13,8 +13,6 @@ import { computeStatus, findWindows } from './tide.js'
 
 const MIN = 60_000
 const HOUR = 3_600_000
-const EDGE_MS = 12 * HOUR
-const DAY_COUNT = 6
 /** Older numbers than this must not give an answer. */
 const MAX_AGE_MS = 90 * MIN
 const CURVE_BACK_MS = 3 * HOUR
@@ -53,39 +51,9 @@ export interface WidgetFeed {
 }
 
 export function widgetFeed(bundle: ConditionsBundle, station: string, now: number): WidgetFeed | null {
-  const rows = bundle.stations[station]
-  if (!rows || !bundle.rules) return null
-  const rules = mapRules(bundle.rules)
-  const readings = rows.readings.map(mapReading)
-  const status = computeStatus(readings, rows.predictions.map(mapPrediction), rows.forecast.map(mapForecast), rules, now)
-
-  const observed = readings
-    .map((r) => ({ t: Date.parse(r.observedAt), cm: r.levelCm }))
-    .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.cm))
-    .sort((a, b) => a.t - b.t)
-  const last = observed[observed.length - 1] ?? null
-  const measuredAt = (t: number): number | null => {
-    const i = observed.findIndex((p) => p.t >= t)
-    if (i < 0 || (i === 0 && observed[0].t !== t)) return null
-    const b = observed[i]
-    if (b.t === t) return b.cm
-    const a = observed[i - 1]
-    return a.cm + ((b.cm - a.cm) * (t - a.t)) / (b.t - a.t)
-  }
-  const levelAt = (t: number): number | null => measuredAt(t) ?? status.levelAt(t)
-
-  // Same start and end as useCrossings: the scan steps from here, so another
-  // start would move every time by a few minutes.
-  let rangeEnd = dayStart(now)
-  const from = rangeEnd - EDGE_MS
-  for (let i = 0; i < DAY_COUNT; i++) rangeEnd = dayStart(rangeEnd + 36 * HOUR)
-  const to = rangeEnd + EDGE_MS
-  const windows = findWindows(levelAt, rules, from, to)
-    .filter((w) => w.deadline > w.start && w.start < rangeEnd)
-    .map((w) => {
-      const openEnded = w.end >= to || levelAt(w.end + 10 * MIN) === null
-      return { start: w.start, deadline: openEnded ? null : w.deadline, until: openEnded ? w.end : w.deadline }
-    })
+  const view = stationView(bundle, station, now)
+  if (!view) return null
+  const { rules, status, last, measuredAt, levelAt, windows } = view
 
   const steps: WidgetStep[] = []
   const wait = (t: number): WidgetStep => {
