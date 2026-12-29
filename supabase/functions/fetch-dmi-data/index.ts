@@ -704,8 +704,8 @@ async function sendPush(sub: PushSubRow, title: string, body: string): Promise<'
 
 /**
  * Fire pending one-shot subscriptions whose station is passable right now.
- * Passable mirrors passableLimitAt() in src/lib/tide.ts: the falling limit
- * while water falls, the stricter rising limit otherwise (equal readings
+ * Passable uses the margins set in /admin, like src/lib/tide.ts: flood point
+ * minus the fall margin while water falls, minus the flood margin otherwise (equal readings
  * count as rising, the cautious side). Only fresh readings (< 30 min) newer
  * than the subscription itself can trigger — stale data stays silent.
  */
@@ -729,7 +729,7 @@ async function notifyPassable(supabase: Supa, now: number) {
 
   const { data: rules, error: rulesError } = await supabase
     .from('safety_rules')
-    .select('safe_max_rising_cm,safe_max_falling_cm')
+    .select('caution_max_cm,flood_margin_cm,fall_margin_cm')
     .eq('id', 1)
     .single()
   if (rulesError) throw new Error(`read rules: ${rulesError.message}`)
@@ -751,7 +751,7 @@ async function notifyPassable(supabase: Supa, now: number) {
     if (!Number.isFinite(observedAt) || now - observedAt > PUSH_MAX_READING_AGE_MS) continue
 
     const rising = latest.water_level_cm >= prev.water_level_cm
-    const limit = rising ? rules.safe_max_rising_cm : rules.safe_max_falling_cm
+    const limit = rules.caution_max_cm - (rising ? rules.flood_margin_cm : rules.fall_margin_cm)
     if (latest.water_level_cm > limit) continue
 
     for (const sub of (subs as PushSubRow[]).filter((s) => s.station_id === stationId)) {
