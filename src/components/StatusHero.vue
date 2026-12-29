@@ -23,7 +23,8 @@ const durationTxt = (ms: number): string => {
 
 const dayTxt = (ms: number): string => {
   const label = dayLabel(ms, props.now, locale.value)
-  return label === 'today' ? t('common.today') : label === 'tomorrow' ? t('common.tomorrow') : label
+  // Always inside a sentence or after a label, so lower case.
+  return label === 'today' || label === 'tomorrow' ? t(`common.${label}`).toLocaleLowerCase(locale.value) : label
 }
 
 // Time with a day label when it isn't today, so a tomorrow deadline never

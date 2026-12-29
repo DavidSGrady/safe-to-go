@@ -19,7 +19,7 @@
     "falling": "El agua está bajando",
     "today": "Hoy",
     "tomorrow": "Mañana",
-    "refreshing": "Actualizando …",
+    "refreshing": "Actualizando…",
     "refresh": "Actualizar"
   },
   "verdict": {
@@ -42,7 +42,7 @@
     "levelNow": "El nivel del agua es de {cm} cm ahora mismo",
     "puddleWarning": "Conduzca con precaución. Puede quedar agua en algunos tramos de la carretera — si encuentra charcos, espere a que desaparezcan.",
     "floodsAt": "El agua llega a la carretera a las {time}",
-    "shortSafe": "salga antes de las {time}",
+    "shortSafe": "salga a más tardar a las {time}",
     "shortCaution": "demasiado tarde para salir",
     "shortUnsafe": "próxima {time}",
     "shortNone": "sin ventanas",
@@ -60,8 +60,8 @@
     "bodyNoNext": "No hay ventanas en el pronóstico."
   },
   "daytrip": {
-    "title": "¿Planeas una excursión de un día?",
-    "titleTomorrow": "¿Planeas una excursión mañana?",
+    "title": "¿Planea una excursión de un día?",
+    "titleTomorrow": "¿Planea una excursión mañana?",
     "todayUnavailableNote": "Hoy no hay tiempo para una excursión — estas son las travesías de mañana:",
     "noneTitle": "Hoy no hay excursión",
     "noneTitleTomorrow": "Mañana no hay excursión",
@@ -70,17 +70,17 @@
     "roundTrip": "Ida y vuelta",
     "crossBetween": "Travesía entre las {from} y las {to}",
     "crossAround": "Travesía hacia las {time}",
-    "twoWindowNote": "Dos ventanas — cruza en la primera para ir y en la segunda para volver. La carretera se inunda entre ambas, así que te quedarás en la isla hasta que se reabra.",
-    "singleWindowNote": "Una sola ventana — cruzas de ida y vuelta dentro de ella, así que haz una visita corta.",
-    "extendedWarning": "Esto exige un cruce temprano o tardío. La mayoría de las tiendas de Mandø cierran hacia las {time}, así que planea un día más corto.",
-    "shortWarning": "Hoy solo da tiempo para una visita corta — unas {duration} en Mandø, menos de las {recommended} que solemos recomendar.",
-    "noneBody": "Hoy no hay una ventana de ida y vuelta lo bastante larga con luz de día.",
-    "noneNext": "El próximo cruce abre {day} {time}."
+    "twoWindowNote": "Dos ventanas — cruce en la primera para ir y en la segunda para volver. La carretera se inunda entre ambas, así que se quedará en la isla hasta que se reabra.",
+    "singleWindowNote": "Una sola ventana — la ida y la vuelta caben en ella, así que haga una visita corta.",
+    "extendedWarning": "Esto exige un cruce temprano o tardío. La tienda de Mandø tiene horarios variables, así que consúltelos antes de salir.",
+    "shortWarning": "Solo da tiempo para una visita corta — unas {duration} en Mandø, menos de las {recommended} que solemos recomendar.",
+    "noneBody": "No hay una ventana lo bastante larga con luz de día para ir y volver.",
+    "noneNext": "Próxima ventana: {day} a las {time}."
   },
   "road": {
-    "title": "La situación en el camino ahora mismo",
-    "roadLabel": "El camino elevado · ~{cm} cm",
-    "caption": "Corte transversal del camino. La calzada se inunda hacia los {road} cm. Con el agua bajando, el camino se considera transitable por debajo de {falling} cm; mientras sube, se aplica el límite más estricto de {rising} cm. Todos los valores son calculados — evalúe usted mismo las condiciones en el lugar.",
+    "title": "La situación en la carretera ahora mismo",
+    "roadLabel": "La carretera · ~{cm} cm",
+    "caption": "Corte transversal de la carretera. La calzada se inunda hacia los {road} cm. Con el agua bajando, la carretera se considera transitable por debajo de {falling} cm; mientras sube, se aplica el límite más estricto de {rising} cm. Todos los valores son calculados — evalúe usted mismo las condiciones en el lugar.",
     "play": "Reproducir",
     "pause": "Pausa",
     "reset": "Reiniciar",
@@ -89,7 +89,7 @@
   },
   "windows": {
     "title": "¿Cuándo puedo cruzar?",
-    "intro": "Las ventanas se calculan a partir de las mediciones y pronósticos de DMI y son solo orientativas — salga dentro de la ventana verde y evalúe usted mismo las condiciones.",
+    "intro": "Las ventanas se calculan a partir de las mediciones y pronósticos de DMI y son solo orientativas — salga solo dentro de la ventana verde y evalúe usted mismo las condiciones.",
     "nowOpen": "Abierta ahora",
     "none": "No hay ventanas en el periodo de pronóstico. Normalmente significa que una tormenta está haciendo subir el agua — vuelva a consultar más tarde.",
     "duration": "{hours} h {minutes} min",
@@ -100,11 +100,11 @@
     "confidenceMedium": "Media · pronóstico",
     "confidenceLow": "Baja · vuelva a comprobar",
     "confidenceVeryLow": "Muy baja · orientativo",
-    "amberNote": "Ámbar: el camino aún no está inundado, pero ya no queda tiempo suficiente para completar el cruce — no salga.",
+    "amberNote": "Ámbar: la carretera aún no está inundada, pero ya no queda tiempo suficiente para completar el cruce — no salga.",
     "tooShort": "Solo {duration} — demasiado corto para el cruce",
     "showMore": "Ver más adelante · hasta 7 días",
     "showLess": "Mostrar solo las próximas 48 horas",
-    "extendedNote": "Muestra hasta 7 días por adelantado. Más allá de eso, el nivel del agua no se puede predecir con suficiente fiabilidad — el viento y el tiempo desplazan las ventanas. Vuelva a comprobar más cerca de su día de viaje."
+    "extendedNote": "Se muestran hasta 7 días por adelantado. Más allá de eso, el nivel del agua no se puede predecir con suficiente fiabilidad — el viento y el tiempo desplazan las ventanas. Vuelva a comprobar más cerca de su día de viaje."
   },
   "chart": {
     "title": "Nivel del agua — últimas 6 h y próximas 30 h",
@@ -128,11 +128,11 @@
     "calcRowDeadline": "Última salida calculada",
     "basisTitle": "Mediciones y pronósticos",
     "basisBody": "La evaluación actual se basa en el nivel del agua medido en la estación de {station}. Las ventanas futuras se basan en el pronóstico de DMI, incluyendo el viento y el tiempo — por eso la confianza baja cuanto más lejos se mira.",
-    "factsTitle": "Es bueno saberlo",
-    "fact1": "Solo se puede llegar a Mandø por el camino elevado de Låningsvej con marea baja — normalmente 2 ventanas al día.",
+    "factsTitle": "Información útil",
+    "fact1": "En coche solo se puede llegar a Mandø por la carretera inundable Låningsvejen con marea baja — normalmente 2 ventanas al día.",
     "fact2": "Cuente con unos {minutes} min para el cruce en coche.",
-    "fact3": "Nunca salga cuando el agua esté subiendo cerca del límite.",
-    "fact4": "Un viento fuerte del oeste puede subir el agua 20–40 cm más de lo que indica la tabla de mareas — guíese por el nivel medido, no solo por la hora.",
+    "fact3": "Nunca salga cuando el agua esté subiendo y cerca del límite.",
+    "fact4": "Un viento fuerte del oeste puede subir el agua mucho más de lo que indica la tabla de mareas, varios metros en caso de tormenta. Guíese por el nivel medido, no solo por la hora.",
     "officialTitle": "Recomendación oficial",
     "officialBody": "Según el municipio de Esbjerg, el cruce es seguro cuando el nivel del agua en Ribe Kammersluse está por debajo de +50 cm. En caso de duda, tome el bus-tractor o llame a Mandø Brugs og Camping al +45 75 44 51 02.",
     "showChart": "Mostrar gráfico del nivel del agua",
@@ -140,8 +140,8 @@
   },
   "notice": {
     "title": "Antes de salir",
-    "body1": "Esta página es una ayuda no oficial. Muestra el nivel del agua de DMI en tiempo real y las ventanas calculadas — no sustituye su propia evaluación de las condiciones en el lugar.",
-    "body2": "Nunca salga mientras el agua sube cerca del nivel de la carretera. Un viento fuerte puede hacer subir el agua más rápido y más alto de lo previsto.",
+    "body1": "Esta página es una ayuda no oficial. Muestra el nivel del agua de DMI en tiempo real y las ventanas de cruce calculadas — no sustituye su propia evaluación de las condiciones en el lugar.",
+    "body2": "Nunca salga cuando el agua esté subiendo y cerca del nivel de la carretera. Un viento fuerte puede hacer subir el agua más rápido y más alto de lo previsto.",
     "body3": "Recomendación oficial del municipio de Esbjerg: el cruce es seguro cuando el nivel del agua en Ribe Kammersluse está por debajo de +50 cm. En caso de duda, tome el bus-tractor.",
     "dismiss": "Entendido"
   },
@@ -150,13 +150,13 @@
     "source": "Basado en datos de DMI y la Autoridad Costera Danesa, procesados posteriormente. Estación de medición: {station}.",
     "official": "Fuentes oficiales:",
     "status": "Página de estado (en desarrollo)",
-    "data": "Datos sin procesar (locales)",
+    "data": "Datos sin procesar (para residentes)",
     "display": "Modo pantalla (para tiendas y cafés)",
     "admin": "Admin"
   },
   "display": {
     "print": "Imprimir esta vista",
-    "scanQr": "Escanea para seguirlo en tu propio teléfono",
+    "scanQr": "Escanee para seguirlo en su propio teléfono",
     "autoUpdates": "Esta pantalla se actualiza automáticamente — déjela abierta.",
     "printedNote": "Impreso {time}. La marea y el tiempo cambian constantemente — una impresión queda obsoleta enseguida. Compruebe siempre la página en vivo o las condiciones en el lugar antes de cruzar."
   },
@@ -165,9 +165,9 @@
     "intro": "Nivel del agua medido y pronóstico en {station}, en cm respecto al DVR90.",
     "selectDay": "Día",
     "stationLabel": "Estación",
-    "legend": "Límite oficial de paso seguro (municipio de Esbjerg): {road} cm.",
+    "legend": "Límite oficial (municipio de Esbjerg): {road} cm en Ribe Kammersluse.",
     "legendSafe": "ventana calculada",
-    "legendCaution": "demasiado tarde para salir",
+    "legendCaution": "no salga",
     "legendFlooded": "por encima del límite",
     "legendShow": "Leyenda",
     "legendHide": "Ocultar leyenda",
@@ -175,32 +175,32 @@
     "opensAt": "Transitable desde",
     "estimateNote": "Una estimación — use su propio criterio",
     "caution": {
-      "title": "No salgas ahora",
-      "late": "Aquí el agua está por debajo del límite, pero subiendo — alcanza {road} cm a las {time}, y el cruce se calcula en {minutes} min. Es demasiado tarde para salir.",
-      "lateNoTime": "Aquí el agua está por debajo del límite, pero ya no queda tiempo suficiente ({minutes} min) para el cruce antes de que vuelva a subir.",
-      "early": "No hay ventana en este momento. La próxima abre a las {time}.",
-      "brief": "Aquí el agua baja del límite, pero no lo suficiente ni por bastante tiempo para una ventana."
+      "title": "No salga",
+      "late": "Aquí el agua está por debajo del límite, pero está subiendo y alcanza {road} cm a las {time}. El cruce requiere {minutes} min con margen de seguridad, así que es demasiado tarde para salir.",
+      "lateNoTime": "Aquí el agua está por debajo del límite, pero ya no queda tiempo suficiente para el cruce ({minutes} min con margen de seguridad) antes de que vuelva a subir.",
+      "early": "Esta hora está fuera de las ventanas calculadas. La próxima abre a las {time}.",
+      "brief": "Aquí el agua baja por debajo del límite, pero no lo suficiente o no el tiempo necesario para el cruce."
     },
     "driftKey": "cuánto se desvió el pronóstico (toca un Δ)",
     "drift": {
       "title": "Medido vs. pronóstico",
-      "higher": "A las {time} el agua estaba {cm} cm más alta de lo pronosticado — el pronóstico esperaba menos agua de la realmente medida.",
-      "lower": "A las {time} el agua estaba {cm} cm más baja de lo pronosticado — el pronóstico esperaba más agua de la realmente medida.",
+      "higher": "A las {time} el agua estaba {cm} cm más alta de lo pronosticado.",
+      "lower": "A las {time} el agua estaba {cm} cm más baja de lo pronosticado.",
       "exact": "A las {time} el pronóstico coincidió exactamente con la medición.",
-      "generic": "Δ = nivel medido menos el pronóstico para el mismo momento — una comprobación rápida de la fiabilidad del pronóstico."
+      "generic": "Δ es el nivel medido menos el pronóstico para el mismo momento. Muestra la precisión del pronóstico."
     },
     "roadMarker": "Límite oficial",
     "road": {
       "tag": "límite oficial · {road} cm",
       "title": "El límite oficial",
-      "body": "La línea marca el límite oficial del municipio de Esbjerg para un paso seguro: {road} cm medidos en Ribe Kammersluse. El nivel real de la carretera varía a lo largo del trayecto y no está publicado — por encima de la línea significa por encima del límite oficial, no necesariamente que la carretera esté bajo el agua. Verde = ventana calculada con tiempo suficiente para cruzar; ámbar = no salga, el agua que sube está demasiado cerca o el descenso es demasiado corto; rojo = por encima del límite."
+      "body": "La línea es el límite oficial del municipio de Esbjerg para un paso seguro: {road} cm medidos en Ribe Kammersluse. La altura de la carretera varía a lo largo del trayecto y no está publicada, así que el agua por encima del límite no significa necesariamente que la carretera esté inundada. Verde: según el cálculo, tiempo suficiente para cruzar. Ámbar: no salga, porque el agua pronto superará el límite o el tiempo es demasiado corto. Rojo: por encima del límite."
     },
     "forecastTag": "pronóstico",
     "fcBoundary": "las mediciones terminan aquí · pronóstico a partir de aquí",
     "tideOnly": {
       "ends": "El pronóstico de DMI termina aquí",
       "beyond": "El pronóstico de DMI no llega hasta aquí",
-      "body": "A partir de aquí se usa la tabla de mareas más 20 cm, porque de media el agua está así de alta por encima de ella. No incluye el viento ni la presión del día, así que el agua puede quedar más alta o más baja.",
+      "body": "A partir de aquí se usa la tabla de mareas más 20 cm, porque el agua está de media esos 20 cm por encima de la tabla. No incluye el viento ni la presión del día, así que el agua puede quedar más alta o más baja.",
       "note": "Provisional: no incluye el viento",
       "tag": "marea"
     },
@@ -215,11 +215,11 @@
     "nowTag": "ahora",
     "sources": {
       "title": "Fuentes de datos",
-      "observed": "Medido: mareógrafo DMI {station} ({id}) · última medición {time}",
-      "observedNone": "Medido: mareógrafo DMI {station} ({id}) · sin mediciones recientes",
-      "station": "Pronóstico: pronóstico de estación de DMI (la misma serie que dmi.dk)",
+      "observed": "Medido: mareógrafo de DMI {station} ({id}) · última medición {time}",
+      "observedNone": "Medido: mareógrafo de DMI {station} ({id}) · sin mediciones recientes",
+      "station": "Pronóstico: pronóstico de estación de DMI (las mismas cifras que en dmi.dk)",
       "dkss": "Reserva: modelo marino DKSS de DMI (punto de malla mar adentro)",
-      "astro": "Tabla de mareas astronómicas (más allá del horizonte de pronóstico)",
+      "astro": "Tabla de mareas astronómicas (cuando termina el pronóstico)",
       "updated": "actualizado {time}",
       "until": "hasta {time}",
       "inUse": "en uso",
@@ -227,13 +227,13 @@
     }
   },
   "notify": {
-    "button": "Avisarme cuando el camino sea transitable",
-    "subscribed": "Recibirás un aviso cuando el nivel del agua esté por debajo del límite.",
-    "expected": "Previsto hacia las {time} — orientativo.",
-    "iosHint": "Añade la página a la pantalla de inicio para poder recibir avisos (Compartir → Añadir a pantalla de inicio).",
+    "button": "Avisarme cuando la carretera sea transitable",
+    "subscribed": "Recibirá un solo aviso cuando el nivel del agua esté por debajo del límite.",
+    "expected": "Hora prevista (aprox.): {time} — orientativa.",
+    "iosHint": "Añada la página a la pantalla de inicio para poder recibir avisos (Compartir → Añadir a pantalla de inicio).",
     "denied": "Las notificaciones están bloqueadas para este sitio en los ajustes del navegador.",
     "cancel": "Cancelar",
-    "error": "No se pudo suscribir — inténtalo de nuevo."
+    "error": "No se pudo suscribir — inténtelo de nuevo."
   },
   "demo": {
     "banner": "Modo demo — datos de marea sintéticos, no mediciones reales."
@@ -283,13 +283,13 @@
     "continueTo": "Continuar a",
     "stop": {
       "from": "Desde",
-      "latest": "Como máximo",
+      "latest": "A más tardar",
       "fromAria": "Ir a la próxima ventana de cruce: abierta desde {when}",
       "latestAria": "Ir a la última salida calculada: {when}"
     },
     "offline": {
       "title": "Sin conexión.",
-      "body": "Datos obtenidos a las {time}. Las ventanas siguen saliendo de la previsión que ya está en el teléfono; el nivel \"ahora\" es la previsión, no una medición.",
+      "body": "Datos obtenidos a las {time}. Las ventanas siguen saliendo del pronóstico que ya está en el teléfono; el nivel \"ahora\" es el pronóstico, no una medición.",
       "chip": "Sin conexión",
       "exitTest": "Salir de la prueba sin conexión",
       "chipTest": "Prueba sin conexión ✕"

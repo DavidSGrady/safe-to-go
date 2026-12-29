@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Peut-on traverser ?",
+    "title": "Peut-on traverser ?",
     "subtitle": "Traversée vers Mandø"
   },
   "stations": {
@@ -19,7 +19,7 @@
     "falling": "L'eau baisse",
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
-    "refreshing": "Actualisation …",
+    "refreshing": "Actualisation…",
     "refresh": "Actualiser"
   },
   "verdict": {
@@ -34,7 +34,7 @@
     "cautionLine2WithNext": "{day} à {time}",
     "cautionLine1NoNext": "Attendez la prochaine marée basse",
     "unsafeTitle": "Ne traversez pas",
-    "unsafeLine1WithNext": "Prochain créneau : {day} {time}",
+    "unsafeLine1WithNext": "Prochain créneau : {day} {time}",
     "unsafeLine2WithNext": "dernier départ {time}",
     "unsafeLine1NoNext": "Aucun créneau dans la prévision",
     "unknownTitle": "Pas de données en direct",
@@ -42,7 +42,7 @@
     "levelNow": "Le niveau d'eau est actuellement de {cm} cm",
     "puddleWarning": "Roulez prudemment. De l'eau peut encore stagner par endroits sur la route — attendez que les flaques se résorbent si vous en rencontrez.",
     "floodsAt": "L'eau atteint la route à {time}",
-    "shortSafe": "partez avant {time}",
+    "shortSafe": "partez au plus tard à {time}",
     "shortCaution": "trop tard pour partir",
     "shortUnsafe": "prochain {time}",
     "shortNone": "aucun créneau",
@@ -53,16 +53,16 @@
     "advisory": "Calculé à partir des données DMI — évaluez toujours vous-même les conditions sur place."
   },
   "retur": {
-    "titleOk": "Rentrez-vous aujourd'hui ?",
-    "bodyOk": "Dernier départ calculé depuis Mandø : {time} — la même heure limite s'applique dans les deux sens.",
+    "titleOk": "Rentrez-vous aujourd'hui ?",
+    "bodyOk": "Dernier départ calculé depuis Mandø : {time} — la même heure limite s'applique dans les deux sens.",
     "titleNone": "Plus de créneau aujourd'hui",
-    "bodyWithNext": "Prochain créneau : {day} {time} → dernier départ {deadline}.",
+    "bodyWithNext": "Prochain créneau : {day} {time} → dernier départ {deadline}.",
     "bodyNoNext": "Aucun créneau dans la prévision."
   },
   "daytrip": {
-    "title": "Vous planifiez une excursion ?",
-    "titleTomorrow": "Vous planifiez une excursion demain ?",
-    "todayUnavailableNote": "Pas assez de temps pour une excursion aujourd'hui — voici les traversées de demain :",
+    "title": "Vous planifiez une excursion ?",
+    "titleTomorrow": "Vous planifiez une excursion demain ?",
+    "todayUnavailableNote": "Pas assez de temps pour une excursion aujourd'hui — voici les traversées de demain :",
     "noneTitle": "Pas d'excursion aujourd'hui",
     "noneTitleTomorrow": "Pas d'excursion demain",
     "there": "Aller",
@@ -72,15 +72,15 @@
     "crossAround": "Traversée vers {time}",
     "twoWindowNote": "Deux créneaux — l'aller se fait sur le premier et le retour sur le second. La route est submergée entre les deux, vous resterez donc sur l'île jusqu'à sa réouverture.",
     "singleWindowNote": "Un seul créneau — l'aller et le retour s'y font, gardez donc la visite courte.",
-    "extendedWarning": "Cela implique une traversée tôt le matin ou tard dans la journée. La plupart des commerces de Mandø ferment vers {time}, prévoyez donc une journée plus courte.",
-    "shortWarning": "Aujourd'hui, seulement le temps d'une courte visite — environ {duration} sur Mandø, moins que les {recommended} conseillées.",
-    "noneBody": "Aucun créneau aller-retour assez long en journée aujourd'hui.",
-    "noneNext": "Prochaine traversée : {day} {time}."
+    "extendedWarning": "Cela implique une traversée tôt le matin ou tard dans la journée. Le magasin de Mandø a des horaires variables, vérifiez-les avant de partir.",
+    "shortWarning": "Seulement le temps d'une courte visite — environ {duration} sur Mandø, moins que les {recommended} conseillées.",
+    "noneBody": "Aucun créneau de jour n'est assez long pour l'aller-retour.",
+    "noneNext": "Prochaine traversée : {day} à {time}."
   },
   "road": {
     "title": "La situation sur la route en ce moment",
-    "roadLabel": "La digue · ~{cm} cm",
-    "caption": "Coupe transversale de la route. La chaussée est submergée vers {road} cm. À marée descendante, la route est considérée praticable sous {falling} cm ; à marée montante, le seuil plus strict de {rising} cm s'applique. Tous les chiffres sont calculés — évaluez vous-même les conditions sur place.",
+    "roadLabel": "La route · ~{cm} cm",
+    "caption": "Coupe transversale de la route. La chaussée est submergée vers {road} cm. À marée descendante, la route est considérée praticable sous {falling} cm ; à marée montante, le seuil plus strict de {rising} cm s'applique. Tous les chiffres sont calculés — évaluez vous-même les conditions sur place.",
     "play": "Lecture",
     "pause": "Pause",
     "reset": "Réinitialiser",
@@ -88,23 +88,23 @@
     "inDuration": "dans {duration}"
   },
   "windows": {
-    "title": "Quand puis-je traverser ?",
+    "title": "Quand puis-je traverser ?",
     "intro": "Les créneaux sont calculés à partir des mesures et prévisions DMI, et restent indicatifs — ne partez que pendant le créneau vert, et évaluez vous-même les conditions.",
     "nowOpen": "Ouvert maintenant",
     "none": "Aucun créneau dans la période de prévision. Cela signifie généralement qu'une tempête fait monter l'eau — revérifiez plus tard.",
     "duration": "{hours} h {minutes} min",
-    "lastDeparture": "Dernier départ calculé : {time}",
+    "lastDeparture": "Dernier départ calculé : {time}",
     "lowTide": "marée basse {time}",
     "floodsAt": "Route submergée à {time}",
     "confidenceHigh": "Haute confiance",
     "confidenceMedium": "Moyenne · prévision",
     "confidenceLow": "Faible · à revérifier",
     "confidenceVeryLow": "Très faible · indicatif",
-    "amberNote": "Orange : la route n'est pas encore inondée, mais il ne reste plus assez de temps pour la traversée — ne partez pas.",
+    "amberNote": "Jaune : la route n'est pas encore inondée, mais il ne reste plus assez de temps pour la traversée — ne partez pas.",
     "tooShort": "Seulement {duration} — trop court pour traverser",
     "showMore": "Voir plus loin · jusqu'à 7 jours",
     "showLess": "Afficher seulement les 48 prochaines heures",
-    "extendedNote": "Affiche jusqu'à 7 jours à l'avance. Au-delà, le niveau d'eau ne peut pas être prévu de façon assez fiable — le vent et la météo déplacent les créneaux. Revérifiez plus près de votre date de voyage."
+    "extendedNote": "Nous affichons jusqu'à 7 jours à l'avance. Au-delà, le niveau d'eau ne peut pas être prévu de façon assez fiable — le vent et la météo déplacent les créneaux. Revérifiez plus près de votre date de voyage."
   },
   "chart": {
     "title": "Niveau d'eau — 6 dernières h et 30 prochaines h",
@@ -121,7 +121,7 @@
   "dive": {
     "title": "Approfondir",
     "calcTitle": "Comment le dernier départ est calculé · {day}",
-    "calcNote": "La route est submergée à {flood} cm. Avec une marge de {margin} cm, la traversée doit être terminée avant que l'eau montante atteigne à nouveau {target} cm :",
+    "calcNote": "La route est submergée à {flood} cm. Avec une marge de {margin} cm, la traversée doit être terminée avant que l'eau montante atteigne à nouveau {target} cm :",
     "calcRowLimit": "L'eau atteint de nouveau {limit} cm",
     "calcRowCrossing": "Traversée, pire cas",
     "calcRowBuffer": "Marge de sécurité",
@@ -129,10 +129,10 @@
     "basisTitle": "Mesures et prévisions",
     "basisBody": "L'évaluation actuelle repose sur le niveau d'eau mesuré à la station de {station}. Les créneaux futurs reposent sur la prévision DMI, météo et vent inclus — c'est pourquoi la confiance diminue plus on regarde loin.",
     "factsTitle": "Bon à savoir",
-    "fact1": "Mandø n'est accessible que par la digue du Låningsvej à marée basse — généralement 2 créneaux par jour.",
+    "fact1": "En voiture, Mandø n'est accessible que par la route submersible Låningsvejen à marée basse — généralement 2 créneaux par jour.",
     "fact2": "Comptez environ {minutes} min pour la traversée en voiture.",
-    "fact3": "Ne partez jamais quand l'eau monte près de la limite.",
-    "fact4": "Un fort vent d'ouest peut pousser l'eau 20–40 cm plus haut que l'annuaire des marées — fiez-vous au niveau mesuré, pas seulement à l'heure.",
+    "fact3": "Ne partez jamais quand l'eau monte et qu'elle est proche de la limite.",
+    "fact4": "Un fort vent d'ouest peut pousser l'eau bien plus haut que ne l'indique la table des marées, de plusieurs mètres en cas de tempête. Fiez-vous au niveau mesuré, pas seulement à l'heure.",
     "officialTitle": "Recommandation officielle",
     "officialBody": "Selon la municipalité d'Esbjerg, la traversée est sûre lorsque le niveau d'eau à Ribe Kammersluse est inférieur à +50 cm. En cas de doute, prenez le bus-tracteur ou appelez Mandø Brugs og Camping au +45 75 44 51 02.",
     "showChart": "Afficher la courbe du niveau d'eau",
@@ -140,17 +140,17 @@
   },
   "notice": {
     "title": "Avant de partir",
-    "body1": "Cette page est une aide non officielle. Elle affiche le niveau d'eau DMI en direct et des créneaux calculés — elle ne remplace pas votre propre évaluation des conditions sur place.",
-    "body2": "Ne partez jamais quand l'eau monte près du niveau de la route. Un vent fort peut faire monter l'eau plus vite et plus haut que prévu.",
-    "body3": "Recommandation officielle de la municipalité d'Esbjerg : la traversée est sûre lorsque le niveau d'eau à Ribe Kammersluse est inférieur à +50 cm. En cas de doute, prenez le bus-tracteur.",
+    "body1": "Cette page est une aide non officielle. Elle affiche le niveau d'eau DMI en direct et des créneaux de traversée calculés — elle ne remplace pas votre propre évaluation des conditions sur place.",
+    "body2": "Ne partez jamais quand l'eau monte et qu'elle est proche du niveau de la route. Un vent fort peut faire monter l'eau plus vite et plus haut que prévu.",
+    "body3": "Recommandation officielle de la municipalité d'Esbjerg : la traversée est sûre lorsque le niveau d'eau à Ribe Kammersluse est inférieur à +50 cm. En cas de doute, prenez le bus-tracteur.",
     "dismiss": "Compris"
   },
   "footer": {
-    "disclaimer": "Service non officiel — toutes les heures et couleurs sont données à titre indicatif, sans garantie. Les mesures peuvent être retardées ou erronées, et la météo et le vent peuvent changer rapidement les conditions. C'est à vous de juger s'il est prudent de traverser. Appelez le 112 en cas d'urgence.",
-    "source": "Basé sur des données de DMI et de l'Autorité côtière danoise, retraitées par nos soins. Station de mesure : {station}.",
-    "official": "Sources officielles :",
+    "disclaimer": "Service non officiel — toutes les heures et couleurs sont données à titre indicatif, sans garantie. Les mesures peuvent être retardées ou erronées, et la météo et le vent peuvent changer rapidement les conditions. Il est de votre responsabilité de juger si la traversée est sûre. Appelez le 112 en cas d'urgence.",
+    "source": "Basé sur des données de DMI et de l'Autorité côtière danoise, retraitées par nos soins. Station de mesure : {station}.",
+    "official": "Sources officielles :",
     "status": "Page d'état (en développement)",
-    "data": "Données brutes (pour les locaux)",
+    "data": "Données brutes (pour les habitants)",
     "display": "Mode affichage (pour commerces & cafés)",
     "admin": "Admin"
   },
@@ -165,9 +165,9 @@
     "intro": "Niveau d'eau mesuré et prévision à {station}, en cm par rapport au DVR90.",
     "selectDay": "Jour",
     "stationLabel": "Station",
-    "legend": "Limite officielle de passage sûr (commune d'Esbjerg) : {road} cm.",
+    "legend": "Limite officielle (commune d'Esbjerg) : {road} cm à Ribe Kammersluse.",
     "legendSafe": "créneau calculé",
-    "legendCaution": "trop tard pour partir",
+    "legendCaution": "ne partez pas",
     "legendFlooded": "au-dessus de la limite",
     "legendShow": "Légende",
     "legendHide": "Masquer la légende",
@@ -175,33 +175,33 @@
     "opensAt": "Praticable dès",
     "estimateNote": "Une estimation — fiez-vous à votre propre jugement",
     "caution": {
-      "title": "Ne commencez pas la traversée",
-      "late": "L'eau est ici sous la limite, mais elle monte — elle atteint {road} cm à {time}, et la traversée est comptée à {minutes} min. Il est trop tard pour partir.",
-      "lateNoTime": "L'eau est ici sous la limite, mais il ne reste plus assez de temps ({minutes} min) pour la traversée avant qu'elle ne remonte.",
-      "early": "Pas de créneau à ce moment. Le prochain ouvre à {time}.",
-      "brief": "L'eau passe ici sous la limite, mais pas assez bas ni assez longtemps pour une fenêtre."
+      "title": "Ne partez pas",
+      "late": "L'eau est ici sous la limite, mais elle monte et atteint {road} cm à {time}. Il faut compter {minutes} min pour la traversée, marge de sécurité comprise : il est trop tard pour partir.",
+      "lateNoTime": "L'eau est ici sous la limite, mais il ne reste plus assez de temps pour la traversée ({minutes} min, marge de sécurité comprise) avant qu'elle ne remonte.",
+      "early": "Cette heure est en dehors des créneaux calculés. Le prochain ouvre à {time}.",
+      "brief": "L'eau passe ici sous la limite, mais pas assez bas ou pas assez longtemps pour la traversée."
     },
     "driftKey": "écart de la prévision (touchez un Δ)",
     "drift": {
       "title": "Mesuré vs prévision",
-      "higher": "À {time}, l'eau était {cm} cm plus haute que prévu — la prévision attendait moins d'eau que ce qui a réellement été mesuré.",
-      "lower": "À {time}, l'eau était {cm} cm plus basse que prévu — la prévision attendait plus d'eau que ce qui a réellement été mesuré.",
+      "higher": "À {time}, l'eau était {cm} cm plus haute que prévu.",
+      "lower": "À {time}, l'eau était {cm} cm plus basse que prévu.",
       "exact": "À {time}, la prévision correspondait exactement à la mesure.",
-      "generic": "Δ = niveau mesuré moins la prévision au même moment — un indicateur rapide de la fiabilité de la prévision."
+      "generic": "Δ est le niveau mesuré moins la prévision au même moment. Il montre la précision de la prévision."
     },
     "roadMarker": "Limite officielle",
     "road": {
       "tag": "limite officielle · {road} cm",
       "title": "La limite officielle",
-      "body": "La ligne marque la limite officielle de la commune d'Esbjerg pour un passage sûr : {road} cm, mesurés à Ribe Kammersluse. Le niveau réel de la route varie sur sa longueur et n'est pas publié — au-dessus de la ligne signifie au-dessus de la limite officielle, pas nécessairement que la route est sous l'eau. Vert = fenêtre calculée avec assez de temps pour traverser ; jaune = ne partez pas, la marée montante est trop proche ou le creux trop court ; rouge = au-dessus de la limite."
+      "body": "La ligne est la limite officielle de la commune d'Esbjerg pour un passage sûr : {road} cm, mesurés à Ribe Kammersluse. La hauteur de la route varie sur le trajet et n'est pas publiée : de l'eau au-dessus de la limite ne signifie donc pas forcément que la route est inondée. Vert : temps calculé suffisant pour traverser. Jaune : ne partez pas, car l'eau dépassera bientôt la limite ou le temps est trop court. Rouge : au-dessus de la limite."
     },
     "forecastTag": "prévision",
     "fcBoundary": "fin des mesures · prévisions à partir d'ici",
     "tideOnly": {
       "ends": "La prévision de DMI s'arrête ici",
       "beyond": "La prévision de DMI ne va pas jusqu'ici",
-      "body": "À partir d'ici, c'est la table des marées plus 20 cm, car l'eau est en moyenne plus haute d'autant. Le vent et la pression du jour ne sont pas pris en compte : l'eau peut être plus haute ou plus basse.",
-      "note": "Provisoire : vent non pris en compte",
+      "body": "À partir d'ici, c'est la table des marées plus 20 cm, car l'eau est en moyenne plus haute d'autant que dans la table. Le vent et la pression du jour ne sont pas pris en compte : l'eau peut être plus haute ou plus basse.",
+      "note": "Provisoire : vent non pris en compte",
       "tag": "marée"
     },
     "noData": "Pas encore de données pour ce jour.",
@@ -215,11 +215,11 @@
     "nowTag": "maintenant",
     "sources": {
       "title": "Sources des données",
-      "observed": "Mesuré : marégraphe DMI {station} ({id}) · dernière mesure {time}",
-      "observedNone": "Mesuré : marégraphe DMI {station} ({id}) · aucune mesure récente",
-      "station": "Prévision : prévision de station DMI (même série que dmi.dk)",
-      "dkss": "Secours : modèle marin DKSS de DMI (point de grille au large)",
-      "astro": "Table des marées astronomiques (au-delà de l'horizon de prévision)",
+      "observed": "Mesuré : marégraphe DMI {station} ({id}) · dernière mesure {time}",
+      "observedNone": "Mesuré : marégraphe DMI {station} ({id}) · aucune mesure récente",
+      "station": "Prévision : prévision de station DMI (mêmes chiffres que sur dmi.dk)",
+      "dkss": "Secours : modèle marin DKSS de DMI (point de grille au large)",
+      "astro": "Table des marées astronomiques (après la fin de la prévision)",
       "updated": "mise à jour {time}",
       "until": "jusqu'à {time}",
       "inUse": "en service",
@@ -228,8 +228,8 @@
   },
   "notify": {
     "button": "Me prévenir quand la route est praticable",
-    "subscribed": "Vous recevrez une notification lorsque le niveau d'eau sera sous le seuil.",
-    "expected": "Prévu vers {time} — indicatif.",
+    "subscribed": "Vous recevrez une seule notification, lorsque le niveau d'eau sera sous la limite.",
+    "expected": "Heure prévue (environ) : {time} — à titre indicatif.",
     "iosHint": "Ajoutez la page à l'écran d'accueil pour recevoir des notifications (Partager → Sur l'écran d'accueil).",
     "denied": "Les notifications sont bloquées pour ce site dans les réglages du navigateur.",
     "cancel": "Annuler",
@@ -284,12 +284,12 @@
     "stop": {
       "from": "Dès",
       "latest": "Au plus tard",
-      "fromAria": "Aller au prochain créneau de traversée : ouvert dès {when}",
-      "latestAria": "Aller au dernier départ calculé : {when}"
+      "fromAria": "Aller au prochain créneau de traversée : ouvert dès {when}",
+      "latestAria": "Aller au dernier départ calculé : {when}"
     },
     "offline": {
       "title": "Hors ligne.",
-      "body": "Données récupérées à {time}. Les créneaux proviennent toujours de la prévision déjà présente sur votre téléphone ; le niveau « maintenant » est la prévision, pas une mesure.",
+      "body": "Données récupérées à {time}. Les créneaux proviennent toujours de la prévision déjà présente sur votre téléphone ; le niveau « maintenant » est la prévision, pas une mesure.",
       "chip": "Hors ligne",
       "exitTest": "Quitter le test hors ligne",
       "chipTest": "Test hors ligne ✕"

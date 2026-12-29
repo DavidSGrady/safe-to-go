@@ -8,7 +8,7 @@ import type { SafeWindow, SafetyRules } from './types'
  * turns the raw crossing windows into a there-and-back plan, considering only
  * reasonable daylight hours:
  *   - comfortable: 08:00–18:00 (green)
- *   - extended:    06:00–20:00 (amber — early/late crossing; most shops close ~16)
+ *   - extended:    06:00–20:00 (amber — early/late crossing)
  *
  * A crossing must *start* inside a window's green period `[start, deadline]`
  * (the last safe departure already accounts for crossing time + buffer), so the
@@ -18,8 +18,6 @@ import type { SafeWindow, SafetyRules } from './types'
 
 export const DAYTRIP_COMFORT_HOURS = { start: 8, end: 18 }
 export const DAYTRIP_EXTENDED_HOURS = { start: 6, end: 20 }
-/** Most shops on Mandø close around this local hour — surfaced in the amber note. */
-export const DAYTRIP_SHOPS_CLOSE_HOUR = 16
 
 export type DayTripComfort = 'comfortable' | 'extended'
 export type DayTripMode = 'two-window' | 'single-window' | 'none'
@@ -36,7 +34,7 @@ export interface DayTripCrossing {
 export interface DayTripPlan {
   feasible: boolean
   mode: DayTripMode
-  /** 'extended' → the plan needs an early/late crossing; render amber + shops note. */
+  /** 'extended' → the plan needs an early/late crossing; render amber + shop note. */
   comfort: DayTripComfort
   outbound: DayTripCrossing | null
   inbound: DayTripCrossing | null

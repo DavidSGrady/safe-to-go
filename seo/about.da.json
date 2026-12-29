@@ -2,8 +2,8 @@
   "intro": {
     "heading": "Om Kør til Mandø",
     "paragraphs": [
-      "Mandø i Vadehavet kan kun nås i bil ad Låningsvejen, en grusvej på omkring 6 km over vaden fra Vester Vedsted syd for Ribe. Vejen oversvømmes ved højvande, så man kan kun køre over ved lavvande, typisk i to tidsrum i døgnet.",
-      "Kør til Mandø viser den aktuelle vandstand ved Mandø og Ribe Kammersluse, tidevandet og DMI's prognose, og beregner vejledende tidsrum for overfarten i dag og de næste dage. Siden er en uofficiel hjælp og erstatter ikke din egen vurdering på stedet."
+      "Mandø i Vadehavet kan kun nås i bil ad Låningsvejen, en grusvej på omkring 6,5 km over vaden fra Vester Vedsted sydvest for Ribe. Vejen oversvømmes ved højvande, så man kan kun køre over ved lavvande, typisk i to tidsrum i døgnet.",
+      "Kør til Mandø viser den aktuelle vandstand ved Mandø og Ribe Kammersluse, tidevandet og DMI's prognose. Siden beregner også vejledende tidsrum for overfarten i dag og de næste dage. Den er en uofficiel hjælp og erstatter ikke din egen vurdering på stedet."
     ]
   },
   "faqHeading": "Spørgsmål og svar",
@@ -13,12 +13,12 @@
       "a": "Kun ved lavvande. Tidevandet giver normalt to tidsrum i døgnet, hvor Låningsvejen er farbar, og tidspunkterne flytter sig knap en time senere hver dag. Øverst på siden kan du se, om vandstanden er under grænsen lige nu, og hvornår de næste beregnede tidsrum er."
     },
     {
-      "q": "Hvilken vandstand er sikker at køre ved?",
+      "q": "Ved hvilken vandstand er det sikkert at køre?",
       "a": "Esbjerg Kommunes officielle vejledning: det er sikkert at køre ved en vandstand under +50 cm ved Ribe Kammersluse. Siden regner med en strengere grænse, når vandet stiger. Kraftig vind kan presse vandet hurtigere og højere op end forudsagt, så se på den målte vandstand og ikke kun på klokken."
     },
     {
       "q": "Hvor starter Låningsvejen?",
-      "a": "Låningsvejen starter ved Vester Vedsted, tæt på Vadehavscentret syd for Ribe, og fører omkring 6 km over vaden til Mandø.",
+      "a": "Låningsvejen starter ved Vester Vedsted, tæt på Vadehavscentret sydvest for Ribe, og fører omkring 6,5 km over vaden til Mandø.",
       "link": {
         "text": "Vis Låningsvejen i Google Maps",
         "url": "https://www.google.com/maps/search/?api=1&query=L%C3%A5ningsvejen%2C%206760%20Ribe"
@@ -30,15 +30,15 @@
     },
     {
       "q": "Kan man komme til Mandø uden bil?",
-      "a": "Ja. I sæsonen kører traktorbusser fra Vadehavscentret ved Vester Vedsted over vaden til Mandø. Afgangstiderne følger tidevandet og skifter fra dag til dag."
+      "a": "Ja. Der kører traktorbusser fra Vadehavscentret ved Vester Vedsted over vaden til Mandø. Afgangstiderne følger tidevandet og skifter fra dag til dag, så se køreplanen, før du tager af sted."
     },
     {
       "q": "Hvad gør jeg, hvis jeg er i tvivl?",
-      "a": "Kør ikke ud. Tag traktorbussen, eller ring til Mandø Brugs og Camping på 75 44 51 02. Kør aldrig ud, mens vandet stiger tæt på grænsen. Ring 112 i nødstilfælde."
+      "a": "Kør ikke ud. Tag traktorbussen, eller ring til Mandø Brugs og Camping på 75 44 51 02. Kør aldrig ud, når vandet stiger og er tæt på grænsen. Ring 112 i nødstilfælde."
     },
     {
       "q": "Hvor kommer tallene fra?",
-      "a": "Vandstand, tidevand og prognose kommer fra DMI og opdateres løbende. Alle tider og farver er beregnede og vejledende og uden garanti. Målinger kan være forsinkede, og vejr og vind kan hurtigt ændre forholdene."
+      "a": "Vandstand, tidevand og prognose kommer fra DMI og opdateres løbende. Alle tider og farver er beregnede, vejledende og uden garanti. Målinger kan være forsinkede, og vejr og vind kan hurtigt ændre forholdene."
     }
   ]
 }
