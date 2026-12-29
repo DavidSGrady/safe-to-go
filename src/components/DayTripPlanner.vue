@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { dayLabel, fmtTime, localTimeMs, splitDuration } from '@/lib/format'
-import { DAYTRIP_SHOPS_CLOSE_HOUR, planDayTrip, type DayTripCrossing } from '@/lib/daytrip'
+import { dayLabel, fmtTime, splitDuration } from '@/lib/format'
+import { planDayTrip, type DayTripCrossing } from '@/lib/daytrip'
 import type { SafetyRules, StatusResult } from '@/lib/types'
 
 const props = defineProps<{
@@ -61,15 +61,12 @@ function bracketTxt(c: DayTripCrossing): string {
   })
 }
 
-const shopsCloseTxt = computed(() =>
-  fmtTime(localTimeMs(props.now, DAYTRIP_SHOPS_CLOSE_HOUR), locale.value),
-)
 
 const nextWindowTxt = computed(() => {
   const ts = plan.value.nextWindowStart
   if (ts === null) return null
   const label = dayLabel(ts, props.now, locale.value)
-  const day = label === 'today' ? t('common.today') : label === 'tomorrow' ? t('common.tomorrow') : label
+  const day = label === 'today' || label === 'tomorrow' ? t(`common.${label}`).toLocaleLowerCase(locale.value) : label
   return t('daytrip.noneNext', { day, time: fmtTime(ts, locale.value) })
 })
 </script>
@@ -104,7 +101,7 @@ const nextWindowTxt = computed(() => {
       </p>
       <p v-if="plan.short" class="dt-warn">{{ shortWarningTxt }}</p>
       <p v-if="plan.comfort === 'extended'" class="dt-warn">
-        {{ t('daytrip.extendedWarning', { time: shopsCloseTxt }) }}
+        {{ t('daytrip.extendedWarning') }}
       </p>
     </template>
 

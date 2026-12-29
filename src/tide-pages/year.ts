@@ -38,7 +38,7 @@ ${months
   .join('\n')}
 <h2>Sådan læser du tabellen</h2>
 <p>${TABLE_NOTE}</p>
-<p>Klokkeslættene er dansk tid, med sommertid om sommeren. DMI's egen tabel bruger normaltid hele året, så om sommeren står der en time tidligere hos dem. 0 cm er nulpunktet i DVR90. DMI's trykte tabel måler fra det laveste tidevand, så deres tal er højere.</p>
+<p>Klokkeslættene er dansk tid, med sommertid om sommeren. DMI's egen tabel bruger normaltid hele året, så om sommeren er deres klokkeslæt en time tidligere. 0 cm er nulpunktet i DVR90. DMI's trykte tabel måler fra det laveste tidevand, så deres tal er højere.</p>
 <p>Kilde: <a href="https://ocean.dmi.dk/tides/${year}/Mando.pdf" rel="noopener">DMI's tidevandstabel for Mandø ${year}</a>, <a href="https://www.dmi.dk/friedata/dokumentation/terms-of-use" rel="noopener">DMI's frie data</a> (CC BY 4.0), omregnet af os. Uden garanti.</p>
 <p><a href="/">Kan man køre til Mandø nu?</a></p>`
 

@@ -653,32 +653,32 @@ interface PushSubRow {
 // an instruction to drive — the app's liability framing applies to pushes too.
 const PUSH_STRINGS: Record<string, { title: string; body: (level: string, limit: number) => string }> = {
   da: {
-    title: 'Vandstanden er under grænseværdien',
-    body: (level, limit) => `${level} cm og faldende (grænseværdi ${limit} cm). Vejledende — se aktuel status i appen.`,
+    title: 'Vandstanden er under grænsen',
+    body: (level, limit) => `${level} cm (grænse ${limit} cm). Vejledende. Se den aktuelle status på siden.`,
   },
   en: {
     title: 'Water level is below the limit',
-    body: (level, limit) => `${level} cm and falling (limit ${limit} cm). Indicative — check the app for current status.`,
+    body: (level, limit) => `${level} cm (limit ${limit} cm). Guidance only. See the current status on the site.`,
   },
   de: {
-    title: 'Wasserstand unter dem Grenzwert',
-    body: (level, limit) => `${level} cm und fallend (Grenzwert ${limit} cm). Richtwert — aktuellen Status in der App prüfen.`,
+    title: 'Wasserstand unter der Grenze',
+    body: (level, limit) => `${level} cm (Grenze ${limit} cm). Nur zur Orientierung. Aktuellen Stand auf der Seite prüfen.`,
   },
   nl: {
-    title: 'Waterstand onder de grenswaarde',
-    body: (level, limit) => `${level} cm en dalend (grenswaarde ${limit} cm). Indicatief — bekijk de actuele status in de app.`,
+    title: 'Waterstand onder de grens',
+    body: (level, limit) => `${level} cm (grens ${limit} cm). Alleen een leidraad. Bekijk de actuele status op de site.`,
   },
   fr: {
-    title: "Le niveau d'eau est sous le seuil",
-    body: (level, limit) => `${level} cm et en baisse (seuil ${limit} cm). Indicatif — consultez l'appli pour l'état actuel.`,
+    title: "Le niveau d'eau est sous la limite",
+    body: (level, limit) => `${level} cm (limite ${limit} cm). À titre indicatif. Consultez l'état actuel sur le site.`,
   },
   es: {
     title: 'El nivel del agua está por debajo del límite',
-    body: (level, limit) => `${level} cm y bajando (límite ${limit} cm). Orientativo — consulta el estado actual en la app.`,
+    body: (level, limit) => `${level} cm (límite ${limit} cm). Orientativo. Consulte el estado actual en el sitio.`,
   },
   zh: {
-    title: '水位已低于限值',
-    body: (level, limit) => `${level} 厘米，正在下降（限值 ${limit} 厘米）。仅供参考——请在应用中查看当前状态。`,
+    title: '水位已低于上限',
+    body: (level, limit) => `${level} 厘米（上限 ${limit} 厘米）。仅供参考，请在网站上查看当前状态。`,
   },
 }
 

@@ -127,13 +127,13 @@ ${windowRows}
 <p class="soft">Beregnet ud fra DMI's prognose for Ribe Kammersluse. Tiderne er vejledende og uden garanti, og de ændrer sig med vejret. Se den målte vandstand på <a href="/">forsiden</a>, lige før du kører.</p>` : '<p>Vi mangler DMI\'s prognose lige nu og kan ikke beregne tidsrum.</p>'}
 <h2>Højvande og lavvande de næste dage</h2>
 ${tideTable('Vandstand ved Mandø i cm', days, time)}
-<p class="soft">Tallene er målt eller fra DMI's prognose, som regner vind og lufttryk med.${provisional ? ` De grå tal ligger længere fremme end prognosen og er foreløbige. ${TABLE_NOTE}` : ''}</p>
+<p class="soft">Tallene er målt eller fra DMI's prognose, som regner vind og lufttryk med.${provisional ? ` De grå tal ligger længere fremme, end prognosen når, og er foreløbige. ${TABLE_NOTE}` : ''}</p>
 <p><a href="/tidevand-${TIDE_YEAR}">Tidevandstabel for Mandø for hele ${TIDE_YEAR}</a></p>
 <h2>Højvande på Låningsvejen og Ebbevejen</h2>
 <p>I bil kører du ad Låningsvejen fra Vester Vedsted. Den bliver oversvømmet ved højvande. Esbjerg Kommunes vejledning er, at det er sikkert at køre, når vandstanden ved Ribe Kammersluse er under +50 cm.</p>
 <p>Ebbevejen er den gamle rute over havbunden længere mod syd. Den må private biler ikke bruge.</p>
 <h2>Hvor kommer tallene fra?</h2>
-<p>Målinger, prognose og tidevand kommer fra <a href="https://www.dmi.dk/friedata/dokumentation/terms-of-use" rel="noopener">DMI's frie data</a> (CC BY 4.0). Vi har beregnet tidsrummene. 0 cm er nulpunktet i DVR90, som Danmarks kort også måler højder fra. DMI's trykte tidevandstabeller bruger et andet nulpunkt, så deres tal er højere.</p>`
+<p>Målinger og tidevand kommer fra <a href="https://www.dmi.dk/friedata/dokumentation/terms-of-use" rel="noopener">DMI's frie data</a> (CC BY 4.0). Prognosen er den, DMI viser på dmi.dk. Vi har beregnet tidsrummene. 0 cm er nulpunktet i DVR90, som Danmarks kort også måler højder fra. DMI's trykte tidevandstabeller bruger et andet nulpunkt, så deres tal er højere.</p>`
 
   return page({
     path: '/tidevand',

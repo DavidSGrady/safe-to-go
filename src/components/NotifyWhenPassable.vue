@@ -62,7 +62,7 @@ const expectedTxt = computed(() => {
   if (!start) return null
   const label = dayLabel(start, props.now, locale.value)
   const time = fmtTime(start, locale.value)
-  return label === 'today' ? time : `${label === 'tomorrow' ? t('common.tomorrow') : label} ${time}`
+  return label === 'today' ? time : `${label === 'tomorrow' ? t('common.tomorrow').toLocaleLowerCase(locale.value) : label} ${time}`
 })
 
 async function arm(): Promise<void> {

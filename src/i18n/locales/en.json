@@ -39,17 +39,17 @@
     "unsafeLine1NoNext": "No windows in the forecast",
     "unknownTitle": "No live data",
     "unknownSub": "We cannot reach the measuring station right now. Do not cross based on this page — check locally.",
-    "levelNow": "The water is {cm} cm right now",
+    "levelNow": "The water level is {cm} cm right now",
     "puddleWarning": "Drive carefully. Water may still be standing on parts of the road — wait for the puddles to clear if you meet them.",
     "floodsAt": "The water reaches the road at {time}",
     "shortSafe": "leave by {time}",
     "shortCaution": "too late to start",
     "shortUnsafe": "next {time}",
     "shortNone": "no windows",
-    "staleBanner": "The latest measurement is {duration} — showing DMI's forecast for right now instead. Be extra careful.",
+    "staleBanner": "The latest measurement was {duration} — showing DMI's forecast for right now instead. Be extra careful.",
     "forecastStaleBanner": "The forecast was last updated at {time} — actual water levels may differ. Check dmi.dk and be extra careful.",
     "freshFresh": "Measured {duration}",
-    "freshStale": "Measurement {duration} — showing forecast",
+    "freshStale": "Measured {duration} — showing forecast",
     "advisory": "Calculated from DMI data — always judge the conditions on site yourself."
   },
   "retur": {
@@ -60,11 +60,11 @@
     "bodyNoNext": "No windows in the forecast."
   },
   "daytrip": {
-    "title": "Planning a daytrip?",
-    "titleTomorrow": "Planning a daytrip tomorrow?",
-    "todayUnavailableNote": "Not enough time for a daytrip today — here are tomorrow's crossings instead:",
-    "noneTitle": "No daytrip today",
-    "noneTitleTomorrow": "No daytrip tomorrow",
+    "title": "Planning a day trip?",
+    "titleTomorrow": "Planning a day trip tomorrow?",
+    "todayUnavailableNote": "Not enough time for a day trip today — here are tomorrow's crossings instead:",
+    "noneTitle": "No day trip today",
+    "noneTitleTomorrow": "No day trip tomorrow",
     "there": "Getting there",
     "back": "Getting back",
     "roundTrip": "There and back",
@@ -72,10 +72,10 @@
     "crossAround": "Crossing around {time}",
     "twoWindowNote": "Two windows — drive over in the first and back in the second. The road floods in between, so you'll stay on the island until it reopens.",
     "singleWindowNote": "Just one window — you cross over and back within it, so keep the visit short.",
-    "extendedWarning": "This needs an early or late crossing. Most shops on Mandø close around {time}, so plan for a shorter day.",
-    "shortWarning": "Only time for a short visit today — about {duration} on Mandø, below the {recommended} we usually suggest.",
-    "noneBody": "There isn't a long enough there-and-back window in daylight today.",
-    "noneNext": "Next crossing opens {day} {time}."
+    "extendedWarning": "This needs an early or late crossing. The shop on Mandø has varying opening hours, so check them before you leave home.",
+    "shortWarning": "Only time for a short visit — about {duration} on Mandø, below the {recommended} we usually suggest.",
+    "noneBody": "There isn't a long enough window in daylight to get there and back.",
+    "noneNext": "Next window opens {day} at {time}."
   },
   "road": {
     "title": "The road right now",
@@ -99,7 +99,7 @@
   },
   "windows": {
     "title": "When can I cross?",
-    "intro": "The windows are calculated from DMI's measurements and forecasts, and they are guidance only — set out within the green window, and judge the conditions yourself.",
+    "intro": "The windows are calculated from DMI's measurements and forecasts, and they are guidance only — only set out within the green window, and judge the conditions yourself.",
     "nowOpen": "Open now",
     "none": "No windows in the forecast period. This usually means a storm is pushing the water up — check again later.",
     "duration": "{hours} h {minutes} min",
@@ -137,12 +137,12 @@
     "calcRowBuffer": "Safety buffer",
     "calcRowDeadline": "Calculated last departure",
     "basisTitle": "Measurements and forecasts",
-    "basisBody": "Right now's assessment is based on the measured water level from the {station} station. Future windows are based on DMI's forecast, including weather and wind — which is why confidence drops the further ahead you look.",
+    "basisBody": "The current assessment is based on the measured water level from the {station} station. Future windows are based on DMI's forecast, including weather and wind — which is why confidence drops the further ahead you look.",
     "factsTitle": "Good to know",
-    "fact1": "Mandø can only be reached via the Låningsvej causeway at low tide — typically 2 windows a day.",
+    "fact1": "By car, Mandø can only be reached via the Låningsvejen causeway at low tide — typically 2 windows a day.",
     "fact2": "Expect the crossing to take about {minutes} min by car.",
-    "fact3": "Never set out when the water is rising close to the limit.",
-    "fact4": "Strong westerly wind can push the water 20–40 cm higher than the tide table says — go by the measured level, not just the clock.",
+    "fact3": "Never set out when the water is rising and close to the limit.",
+    "fact4": "Strong westerly wind can push the water far higher than the tide table says, by several metres in a storm. Go by the measured level, not just the clock.",
     "officialTitle": "Official guidance",
     "officialBody": "According to Esbjerg Municipality, crossing is safe when the water level at Ribe Kammersluse is below +50 cm. If in doubt, take the tractor bus or call Mandø Brugs og Camping on +45 75 44 51 02.",
     "showChart": "Show water-level chart",
@@ -150,8 +150,8 @@
   },
   "notice": {
     "title": "Before you set out",
-    "body1": "This page is an unofficial aid. It shows DMI's live water level and calculated windows — it does not replace your own judgement on site.",
-    "body2": "Never set out while the water is rising close to road level. Strong wind can push the water up faster and higher than forecast.",
+    "body1": "This page is an unofficial aid. It shows DMI's live water level and calculated crossing windows — it does not replace your own judgement on site.",
+    "body2": "Never set out when the water is rising and close to road level. Strong wind can push the water up faster and higher than forecast.",
     "body3": "Esbjerg Municipality's official guidance: crossing is safe when the water level at Ribe Kammersluse is below +50 cm. If in doubt, take the tractor bus.",
     "dismiss": "Got it"
   },
@@ -175,9 +175,9 @@
     "intro": "Measured water level and forecast at {station}, in cm relative to DVR90.",
     "selectDay": "Day",
     "stationLabel": "Station",
-    "legend": "Official limit for safe passage (Esbjerg Municipality): {road} cm.",
-    "legendSafe": "calculated window",
-    "legendCaution": "too late to set out",
+    "legend": "Official limit (Esbjerg Municipality): {road} cm at Ribe Kammersluse.",
+    "legendSafe": "calculated crossing window",
+    "legendCaution": "do not set out",
     "legendFlooded": "above the limit",
     "legendShow": "Legend",
     "legendHide": "Hide legend",
@@ -185,32 +185,32 @@
     "opensAt": "Passable from",
     "estimateNote": "An estimate — use your own judgement",
     "caution": {
-      "title": "Do not start crossing",
-      "late": "The water is below the limit here, but rising — it reaches {road} cm at {time}, and the crossing is reckoned at {minutes} min. It is too late to set out.",
-      "lateNoTime": "The water is below the limit here, but there is no longer enough time ({minutes} min) for the crossing before it rises again.",
-      "early": "No window at this time. The next one opens at {time}.",
-      "brief": "The water dips below the limit here, but not far enough or long enough for a window."
+      "title": "Do not set out",
+      "late": "The water is below the limit here, but it is rising and reaches {road} cm at {time}. The crossing takes {minutes} min including a safety margin, so it is too late to set out.",
+      "lateNoTime": "The water is below the limit here, but there is no longer enough time for the crossing ({minutes} min including a safety margin) before it rises again.",
+      "early": "This time is outside the calculated crossing windows. The next one opens at {time}.",
+      "brief": "The water dips below the limit here, but not far enough or long enough for the crossing."
     },
     "driftKey": "how far off the forecast was (tap a Δ)",
     "drift": {
       "title": "Measured vs. forecast",
-      "higher": "At {time} the water was {cm} cm higher than forecast — the forecast expected less water than was actually measured.",
-      "lower": "At {time} the water was {cm} cm lower than forecast — the forecast expected more water than was actually measured.",
+      "higher": "At {time} the water was {cm} cm higher than forecast.",
+      "lower": "At {time} the water was {cm} cm lower than forecast.",
       "exact": "At {time} the forecast matched the measured level exactly.",
-      "generic": "Δ = measured water level minus the forecast for the same time — a quick check of how well the forecast is tracking reality."
+      "generic": "Δ is the measured water level minus the forecast for the same time. It shows how accurate the forecast is."
     },
     "roadMarker": "Official limit",
     "road": {
       "tag": "official limit · {road} cm",
       "title": "The official limit",
-      "body": "The line marks Esbjerg Municipality's official limit for safe passage: {road} cm measured at Ribe Kammersluse. The road's actual level varies along its length and is not published — above the line means above the official limit, not necessarily that the road is underwater. Green = calculated window with enough time to cross; amber = do not set out, the rising water is too close or the dip is too short; red = above the limit."
+      "body": "The line is Esbjerg Municipality's official limit for safe passage: {road} cm measured at Ribe Kammersluse. The road's height varies along the way and is not published, so water above the limit does not necessarily mean the road is flooded. Green: calculated to be enough time to cross. Amber: do not set out, because the water will soon rise above the limit or there is too little time. Red: above the limit."
     },
     "forecastTag": "forecast",
     "fcBoundary": "measurements end here · forecast from here on",
     "tideOnly": {
       "ends": "DMI's forecast ends here",
       "beyond": "DMI's forecast doesn't reach this far",
-      "body": "From here on it is the tide table plus 20 cm, because the water stands that much higher on average. The day's wind and air pressure are not included, so the water may end up higher or lower.",
+      "body": "From here on it is the tide table plus 20 cm, because the water is on average that much higher than the table. The day's wind and air pressure are not included, so the water may end up higher or lower.",
       "note": "Provisional: wind is not included",
       "tag": "tide"
     },
@@ -227,9 +227,9 @@
       "title": "Data sources",
       "observed": "Measured: DMI gauge {station} ({id}) · latest reading {time}",
       "observedNone": "Measured: DMI gauge {station} ({id}) · no recent readings",
-      "station": "Forecast: DMI station prognosis (same series as dmi.dk)",
+      "station": "Forecast: DMI station forecast (same figures as on dmi.dk)",
       "dkss": "Fallback: DMI DKSS sea model (offshore grid point)",
-      "astro": "Astronomical tide table (used beyond the forecast horizon)",
+      "astro": "Astronomical tide table (used after the forecast ends)",
       "updated": "updated {time}",
       "until": "until {time}",
       "inUse": "in use",
@@ -239,7 +239,7 @@
   "notify": {
     "button": "Notify me when the road is passable",
     "subscribed": "You'll get one notification when the water level is below the limit.",
-    "expected": "Expected around {time} — indicative.",
+    "expected": "Expected around {time} — guidance only.",
     "iosHint": "Add this page to your home screen to enable notifications (Share → Add to Home Screen).",
     "denied": "Notifications are blocked for this site in your browser settings.",
     "cancel": "Cancel",
@@ -345,7 +345,7 @@
     "tryOffline": "Try the offline state",
     "offline": {
       "title": "Offline.",
-      "body": "Showing data fetched at {time}. The windows still come from the forecast already on your phone; the level \"now\" is the forecast, not a measurement.",
+      "body": "Showing data fetched at {time}. The times and the level \"now\" come from the forecast, not from a new measurement.",
       "chip": "Offline",
       "exitTest": "Exit the offline test",
       "chipTest": "Offline test ✕"
@@ -364,7 +364,7 @@
   },
   "design": {
     "classic": "Standard",
-    "classicBody": "Choices at the top of the page",
+    "classicBody": "Buttons at the top of the page",
     "new": "New",
     "newBody": "Buttons at the bottom, within reach of your thumb",
     "beta": "Beta",

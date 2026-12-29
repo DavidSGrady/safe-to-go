@@ -1,7 +1,8 @@
 {
   "name": "Kør til Mandø",
   "short_name": "Kør til Mandø",
-  "description": "Live water level and indicative crossing windows for the Mandø causeway, based on DMI data.",
+  "lang": "da",
+  "description": "Aktuel vandstand og vejledende tidsrum for overfarten til Mandø, baseret på data fra DMI.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f9f9f7",

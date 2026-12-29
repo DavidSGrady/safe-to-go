@@ -38,7 +38,7 @@
     "unsafeLine2WithNext": "sidste afgang {time}",
     "unsafeLine1NoNext": "Ingen vinduer i prognosen",
     "unknownTitle": "Ingen live-data",
-    "unknownSub": "Vi kan ikke nå målestationen lige nu. Kryds ikke ud fra denne side — undersøg forholdene lokalt.",
+    "unknownSub": "Vi kan ikke hente målinger lige nu. Brug ikke siden til at afgøre, om du kan køre. Vurder forholdene på stedet.",
     "levelNow": "Vandstanden er {cm} cm lige nu",
     "puddleWarning": "Kør forsigtigt. Der kan stadig stå vand på dele af vejen — vent, til vandpytterne er væk, hvis du møder dem.",
     "floodsAt": "Vandet når vejen kl. {time}",
@@ -46,10 +46,10 @@
     "shortCaution": "for sent at køre ud",
     "shortUnsafe": "næste {time}",
     "shortNone": "ingen vinduer",
-    "staleBanner": "Seneste måling er {duration} — vi viser DMI's prognose for lige nu i stedet. Vær ekstra forsigtig.",
+    "staleBanner": "Seneste måling er {duration} — vi viser i stedet DMI's prognose for lige nu. Vær ekstra forsigtig.",
     "forecastStaleBanner": "Prognosen er ikke opdateret siden kl. {time} — vandstanden kan afvige fra det forventede. Tjek dmi.dk og vær ekstra forsigtig.",
     "freshFresh": "Målt {duration}",
-    "freshStale": "Måling {duration} — viser prognose",
+    "freshStale": "Målt {duration} — viser prognose",
     "advisory": "Beregnet ud fra DMI's data — vurder altid selv forholdene på stedet."
   },
   "retur": {
@@ -62,7 +62,7 @@
   "daytrip": {
     "title": "Planlægger du en dagstur?",
     "titleTomorrow": "Planlægger du en dagstur i morgen?",
-    "todayUnavailableNote": "Der er ikke tid til en dagstur i dag — her er i morgens overkørsler i stedet:",
+    "todayUnavailableNote": "Der er ikke tid til en dagstur i dag — her er i morgens overfarter i stedet:",
     "noneTitle": "Ingen dagstur i dag",
     "noneTitleTomorrow": "Ingen dagstur i morgen",
     "there": "Turen derover",
@@ -72,9 +72,9 @@
     "crossAround": "Overfart omkring kl. {time}",
     "twoWindowNote": "To vinduer — kør derover i det første og hjem i det andet. Vejen oversvømmes imellem dem, så du bliver på øen, indtil den åbner igen.",
     "singleWindowNote": "Kun ét vindue — du kører over og hjem inden for det, så hold besøget kort.",
-    "extendedWarning": "Det kræver en tidlig eller sen overkørsel. De fleste butikker på Mandø lukker omkring kl. {time}, så planlæg en kortere dag.",
-    "shortWarning": "Kun tid til et kort besøg i dag — omkring {duration} på Mandø, under de {recommended}, vi normalt anbefaler.",
-    "noneBody": "Der er ikke et langt nok tur-retur-vindue i dagslys i dag.",
+    "extendedWarning": "Det kræver en tidlig eller sen overfart. Butikken på Mandø har skiftende åbningstider, så tjek dem hjemmefra.",
+    "shortWarning": "Kun tid til et kort besøg — omkring {duration} på Mandø, under de {recommended}, vi normalt anbefaler.",
+    "noneBody": "Der er ikke et langt nok tidsrum i dagslys til turen frem og tilbage.",
     "noneNext": "Næste vindue åbner {day} kl. {time}."
   },
   "road": {
@@ -114,7 +114,7 @@
     "tooShort": "Kun {duration} — for kort til at nå over",
     "showMore": "Se længere frem · op til 7 dage",
     "showLess": "Vis kun de næste 48 timer",
-    "extendedNote": "Vi viser højst 7 dage frem. Længere ude kan vandstanden ikke forudsiges med tilstrækkelig sikkerhed — vejr og vind flytter vinduerne. Tjek igen tættere på din rejsedag."
+    "extendedNote": "Vi viser højst 7 dage frem. Længere fremme kan vandstanden ikke forudsiges med tilstrækkelig sikkerhed — vejr og vind flytter vinduerne. Tjek igen tættere på din rejsedag."
   },
   "chart": {
     "title": "Vandstand — seneste 6 t og næste 30 t",
@@ -139,10 +139,10 @@
     "basisTitle": "Målinger og prognoser",
     "basisBody": "Vurderingen lige nu bygger på målt vandstand fra {station} station. Fremtidige vinduer bygger på DMI's prognose med vejr og vind indregnet — derfor falder pålideligheden, jo længere frem du kigger.",
     "factsTitle": "Godt at vide",
-    "fact1": "Mandø kan kun nås via Låningsvejen ved lavvande — typisk 2 vinduer i døgnet.",
-    "fact2": "Regn med at krydsningen tager ca. {minutes} min i bil.",
-    "fact3": "Kør aldrig ud, når vandet stiger tæt på grænsen.",
-    "fact4": "Kraftig vestenvind kan presse vandet 20–40 cm højere op end tidevandstabellen — se på den målte vandstand, ikke kun klokken.",
+    "fact1": "I bil kan Mandø kun nås ad Låningsvejen ved lavvande — typisk to vinduer i døgnet.",
+    "fact2": "Regn med, at krydsningen tager ca. {minutes} min i bil.",
+    "fact3": "Kør aldrig ud, når vandet stiger og er tæt på grænsen.",
+    "fact4": "Kraftig vestenvind kan presse vandet langt højere op, end tidevandstabellen viser, under storm flere meter. Se på den målte vandstand, ikke kun på klokken.",
     "officialTitle": "Officiel vejledning",
     "officialBody": "Ifølge Esbjerg Kommune er det sikkert at køre, når vandstanden ved Ribe Kammersluse er under +50 cm. Er du i tvivl, så tag traktorbussen eller ring til Mandø Brugs og Camping på 75 44 51 02.",
     "showChart": "Vis vandstandskurve",
@@ -150,8 +150,8 @@
   },
   "notice": {
     "title": "Før du kører",
-    "body1": "Denne side er en uofficiel hjælp. Den viser DMI's aktuelle vandstand og beregnede vinduer — den erstatter ikke din egen vurdering på stedet.",
-    "body2": "Kør aldrig ud, mens vandet stiger tæt på vejniveau. Kraftig vind kan presse vandet hurtigere og højere op end forudsagt.",
+    "body1": "Denne side er en uofficiel hjælp. Den viser DMI's aktuelle vandstand og beregnede tidsrum for overfarten — den erstatter ikke din egen vurdering på stedet.",
+    "body2": "Kør aldrig ud, når vandet stiger og er tæt på vejen. Kraftig vind kan presse vandet hurtigere og højere op end forudsagt.",
     "body3": "Esbjerg Kommunes officielle vejledning: det er sikkert at køre ved en vandstand under +50 cm ved Ribe Kammersluse. Er du i tvivl, så tag traktorbussen.",
     "dismiss": "Forstået"
   },
@@ -161,23 +161,23 @@
     "official": "Officielle kilder:",
     "status": "Statusside (under udvikling)",
     "data": "Rådata (for lokale)",
-    "display": "Skærmvisning (til butikker & caféer)",
+    "display": "Skærmvisning (til butikker og caféer)",
     "admin": "Admin"
   },
   "display": {
     "print": "Udskriv denne visning",
     "scanQr": "Scan og følg med på din egen telefon",
     "autoUpdates": "Skærmen opdaterer automatisk — lad den stå åben.",
-    "printedNote": "Udskrevet {time}. Tidevand og vejr ændrer sig hele tiden — en udskrift bliver hurtigt forældet. Tjek altid den aktuelle side eller forholdene på stedet før krydsning."
+    "printedNote": "Udskrevet {time}. Tidevand og vejr ændrer sig hele tiden — en udskrift bliver hurtigt forældet. Tjek altid den aktuelle side eller forholdene på stedet, før du kører."
   },
   "data": {
     "title": "Rådata",
     "intro": "Målt vandstand og prognose ved {station}, i cm i forhold til DVR90.",
     "selectDay": "Dag",
     "stationLabel": "Målestation",
-    "legend": "Officiel grænse for sikker passage (Esbjerg Kommune): {road} cm.",
-    "legendSafe": "beregnet vindue",
-    "legendCaution": "for sent at køre ud",
+    "legend": "Officiel grænse (Esbjerg Kommune): {road} cm ved Ribe Kammersluse.",
+    "legendSafe": "beregnet tidsrum",
+    "legendCaution": "kør ikke ud",
     "legendFlooded": "over grænsen",
     "legendShow": "Forklaring",
     "legendHide": "Skjul forklaring",
@@ -185,32 +185,32 @@
     "opensAt": "Kan køres fra",
     "estimateNote": "Estimat — brug egen dømmekraft",
     "caution": {
-      "title": "Kør ikke ud nu",
-      "late": "Vandet er under grænsen her, men stigende — det når {road} cm kl. {time}, og overfarten regnes til {minutes} min. Det er for sent at køre ud.",
-      "lateNoTime": "Vandet er under grænsen her, men der er ikke længere tid nok ({minutes} min) til overfarten, før det stiger igen.",
-      "early": "Intet vindue på dette tidspunkt. Det næste åbner kl. {time}.",
-      "brief": "Vandet kommer under grænsen her, men ikke langt nok ned eller længe nok til et vindue."
+      "title": "Kør ikke ud",
+      "late": "Vandet er under grænsen her, men det stiger og når {road} cm kl. {time}. Overfarten kræver {minutes} min inkl. sikkerhedsmargin, så det er for sent at køre ud.",
+      "lateNoTime": "Vandet er under grænsen her, men der er ikke længere tid nok til overfarten ({minutes} min inkl. sikkerhedsmargin), før det stiger igen.",
+      "early": "Tidspunktet ligger uden for de beregnede tidsrum. Det næste begynder kl. {time}.",
+      "brief": "Vandet kommer under grænsen her, men ikke langt nok ned eller længe nok til overfarten."
     },
     "driftKey": "hvor meget prognosen ramte ved siden af (tryk på et Δ)",
     "drift": {
       "title": "Målt vs. prognose",
-      "higher": "Kl. {time} stod vandet {cm} cm højere end prognosen — prognosen forventede mindre vand, end der faktisk blev målt.",
-      "lower": "Kl. {time} stod vandet {cm} cm lavere end prognosen — prognosen forventede mere vand, end der faktisk blev målt.",
+      "higher": "Kl. {time} stod vandet {cm} cm højere end prognosen.",
+      "lower": "Kl. {time} stod vandet {cm} cm lavere end prognosen.",
       "exact": "Kl. {time} ramte prognosen den målte vandstand præcist.",
-      "generic": "Δ = målt vandstand minus prognosen for samme tidspunkt — et hurtigt mål for, hvor godt prognosen rammer virkeligheden."
+      "generic": "Δ er den målte vandstand minus prognosen for samme tidspunkt. Den viser, hvor godt prognosen rammer."
     },
     "roadMarker": "Officiel grænse",
     "road": {
       "tag": "officiel grænse · {road} cm",
       "title": "Den officielle grænse",
-      "body": "Stregen markerer Esbjerg Kommunes officielle grænse for sikker passage: {road} cm målt ved Ribe Kammersluse. Vejens faktiske niveau varierer langs strækningen og er ikke offentliggjort — over stregen betyder over den officielle grænse, ikke nødvendigvis at vejen står under vand. Grøn = beregnet vindue med tid nok til overfarten; gul = kør ikke ud, det stigende vand er for tæt på, eller dykket er for kort; rød = over grænsen."
+      "body": "Stregen er Esbjerg Kommunes officielle grænse for sikker passage: {road} cm målt ved Ribe Kammersluse. Vejens højde varierer undervejs og er ikke offentliggjort, så vand over grænsen betyder ikke nødvendigvis, at vejen er oversvømmet. Grøn: beregnet tid nok til overfarten. Gul: kør ikke ud, for vandet stiger snart over grænsen, eller der er for kort tid. Rød: over grænsen."
     },
     "forecastTag": "prognose",
     "fcBoundary": "målinger slutter her · herfra prognose",
     "tideOnly": {
       "ends": "DMI's prognose slutter her",
       "beyond": "DMI's prognose når ikke hertil",
-      "body": "Herfra er det tidevandstabellen plus 20 cm, fordi vandet i gennemsnit står så meget højere. Dagens vind og lufttryk er ikke regnet med, så vandet kan komme til at stå både højere og lavere.",
+      "body": "Herfra er det tidevandstabellen plus 20 cm, fordi vandet i gennemsnit står så meget højere end tabellen. Dagens vind og lufttryk er ikke regnet med, så vandet kan komme til at stå både højere og lavere.",
       "note": "Foreløbig: vinden er ikke regnet med",
       "tag": "tidevand"
     },
@@ -227,9 +227,9 @@
       "title": "Datakilder",
       "observed": "Målt: DMI-måler {station} ({id}) · seneste måling {time}",
       "observedNone": "Målt: DMI-måler {station} ({id}) · ingen friske målinger",
-      "station": "Prognose: DMI's stationsprognose (samme serie som dmi.dk)",
+      "station": "Prognose: DMI's stationsprognose (samme tal som på dmi.dk)",
       "dkss": "Reserve: DMI's DKSS-havmodel (gridpunkt på havet)",
-      "astro": "Astronomisk tidevandstabel (bruges efter prognosehorisonten)",
+      "astro": "Astronomisk tidevandstabel (bruges, når prognosen slutter)",
       "updated": "opdateret {time}",
       "until": "til {time}",
       "inUse": "i brug",
@@ -237,8 +237,8 @@
     }
   },
   "notify": {
-    "button": "Giv besked når vejen er farbar",
-    "subscribed": "Du får én besked, når vandstanden er under grænseværdien.",
+    "button": "Giv besked, når vejen er farbar",
+    "subscribed": "Du får én besked, når vandstanden er under grænsen.",
     "expected": "Forventet ca. {time} — vejledende.",
     "iosHint": "Føj siden til hjemmeskærmen for at kunne få besked (Del → Føj til hjemmeskærm).",
     "denied": "Notifikationer er blokeret for denne side i browserens indstillinger.",
@@ -345,7 +345,7 @@
     "tryOffline": "Prøv offline-visningen",
     "offline": {
       "title": "Offline.",
-      "body": "Viser data hentet kl. {time}. Vinduerne kommer stadig fra prognosen, der allerede er på din telefon; vandstanden \"nu\" er prognosen, ikke en måling.",
+      "body": "Viser data hentet kl. {time}. Tiderne og vandstanden \"nu\" kommer fra prognosen, ikke fra en ny måling.",
       "chip": "Offline",
       "exitTest": "Afslut offline-testen",
       "chipTest": "Offline-test ✕"
@@ -354,7 +354,7 @@
     "stop": {
       "from": "Fra",
       "latest": "Senest",
-      "fromAria": "Hop til næste kørevindue: kan køres over fra {when}",
+      "fromAria": "Hop til næste tidsrum: kan køres fra {when}",
       "latestAria": "Hop til beregnet sidste afgang: {when}"
     },
     "toast": {
@@ -364,7 +364,7 @@
   },
   "design": {
     "classic": "Standard",
-    "classicBody": "Valg øverst på siden",
+    "classicBody": "Knapper øverst på siden",
     "new": "Nyt",
     "newBody": "Knapper nederst, inden for tommelfingerens rækkevidde",
     "beta": "Beta",
