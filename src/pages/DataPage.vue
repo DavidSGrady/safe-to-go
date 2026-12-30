@@ -152,7 +152,9 @@ function dayLabelFor(offset: number): string {
 
 const dayOptions = computed(() => DAY_OFFSETS.map((o) => ({ value: o, label: dayLabelFor(o) })))
 
-const roadLevel = computed(() => rules.value?.cautionMaxCm ?? 60)
+// Before the rules load, or when they never do (server down, no signal), the
+// page still states the official limit: it must be the real one, 50.
+const roadLevel = computed(() => rules.value?.cautionMaxCm ?? 50)
 
 // Colour legend: full until the visitor folds it away, then one short line
 // with the three colours that opens it again. The choice is theirs, kept
