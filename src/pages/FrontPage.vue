@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onBeforeUnmount, onMounted, watchEffect } from 'vue'
+import { defineAsyncComponent, onBeforeUnmount, onMounted, watch, watchEffect } from 'vue'
 import { useDesign } from '@/composables/useDesign'
 import { recordUse } from '@/lib/analytics'
-import { isApp } from '@/lib/supabase'
+import { isApp, isDemoMode } from '@/lib/supabase'
+import { viewFrom } from '@/lib/stationView'
 import DataPage from '@/pages/DataPage.vue'
+import { useStatusStore } from '@/stores/status'
+import { todayAnswer } from '@/tide-pages/answer'
 
 // The public front page at `/`: the standard page, or another one for visitors
 // who picked it in the menu. Same URL either way, so links, bookmarks and visit
@@ -23,6 +26,26 @@ watchEffect(() => {
   // In the app these two start below the phone's clock; the others draw behind it.
   c.toggle('below-clock', isApp && !ownFoot)
 })
+
+// Today's crossing windows in the static text below #app, so that a search
+// engine's copy of the page holds them too. Always from Ribe Kammersluse, which
+// the limit is for. Real time, not the admin preview's.
+const RIBE = '9006701'
+const store = useStatusStore()
+watch(
+  () => [store.readingsByStation, store.predictionsByStation, store.forecastByStation, store.rules] as const,
+  ([readings, predictions, forecast, rules]) => {
+    const el = document.getElementById('seo-today')
+    if (!el) return
+    const text =
+      rules && readings[RIBE] && !isDemoMode
+        ? todayAnswer(viewFrom(readings[RIBE], predictions[RIBE] ?? [], forecast[RIBE] ?? [], rules, Date.now()), Date.now())
+        : null
+    el.textContent = text
+    el.hidden = !text
+  },
+  { immediate: true },
+)
 
 // Count when someone gets down to the FAQ and stays a second; scrolling past
 // is not reading. It is static text below #app (index.html), so no component

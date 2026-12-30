@@ -100,6 +100,9 @@ here are written to be backward-compatible so either order is safe, but keep thi
   The first gets its windows and levels from `src/lib/stationView.ts` (shared with the phone widgets), so times match
   `/`. Never put crossing times beyond DMI's forecast on them. Counted as route `other`. Next year's table:
   `node scripts/fetch-tides.mjs 2028`, then the import in `seo/plugin.ts`, `TIDE_YEAR`, `sitemap.xml` and `llms.txt`.
+- Text for Google and AI answers: `seo/about.da.json` (below the footer on `/`; its first sentence is what Google shows
+  as our result) plus today's windows from `src/tide-pages/answer.ts`, put into `#seo-today` by `FrontPage.vue`. Google
+  shows copies that are days old, so never write "you can drive now" there: always the date and the hour it was calculated.
 - `/next-v5`, `/next-v6` (`NextV5Page`, `NextV6Page`, shared code in `src/next/`) — **proposals for
   returning visitors**, `noindex` via `vercel.json`, and choosable at `/` in the menu
   (`DesignMenu.vue`, mounted once in `App.vue` behind a fixed button at the left; `useDesign.ts`: `short` = v5, `calendar` = v6, offered in da + en). A new page must be in that menu, and

@@ -1,8 +1,9 @@
 {
   "intro": {
-    "heading": "Om Kør til Mandø",
+    "heading": "Kan man køre til Mandø i egen bil?",
     "paragraphs": [
-      "Mandø i Vadehavet kan kun nås i bil ad Låningsvejen, en grusvej på omkring 6,5 km over vaden fra Vester Vedsted sydvest for Ribe. Vejen oversvømmes ved højvande, så man kan kun køre over ved lavvande, typisk i to tidsrum i døgnet.",
+      "Ja, du kan køre til Mandø i egen bil ad Låningsvejen, når vandstanden ved Ribe Kammersluse er under +50 cm. Det er Esbjerg Kommunes vejledning. Vandet er normalt lavt nok i to tidsrum i døgnet, omkring lavvande. Øverst på siden kan du se den målte vandstand lige nu og de næste beregnede tidsrum.",
+      "Låningsvejen er en grusvej på omkring 6,5 km over vaden fra Vester Vedsted sydvest for Ribe. Den bliver oversvømmet ved højvande.",
       "Kør til Mandø viser den aktuelle vandstand ved Mandø og Ribe Kammersluse, tidevandet og DMI's prognose. Siden beregner også vejledende tidsrum for overfarten i dag og de næste dage. Den er en uofficiel hjælp og erstatter ikke din egen vurdering på stedet."
     ]
   },
@@ -10,7 +11,15 @@
   "faq": [
     {
       "q": "Hvornår kan man køre til Mandø?",
-      "a": "Kun ved lavvande. Tidevandet giver normalt to tidsrum i døgnet, hvor Låningsvejen er farbar, og tidspunkterne flytter sig knap en time senere hver dag. Øverst på siden kan du se, om vandstanden er under grænsen lige nu, og hvornår de næste beregnede tidsrum er."
+      "a": "Omkring lavvande, når vandstanden ved Ribe Kammersluse er under +50 cm. Det giver normalt to tidsrum i døgnet, og de flytter sig knap en time senere hver dag. Vinden kan gøre dem kortere eller helt fjerne dem.",
+      "link": {
+        "text": "Se dagens og de næste dages tidsrum",
+        "url": "https://www.xn--krtilmand-l8ai.dk/tidevand"
+      }
+    },
+    {
+      "q": "Kan man altid køre fra 3 timer før til 3 timer efter lavvande?",
+      "a": "Nej. Vi har sammenlignet DMI's målinger ved Ribe Kammersluse med tidspunkterne for lavvande i tidevandstabellen for 2026. Ved næsten 3 ud af 10 lavvander var vandstanden +50 cm eller mere på et tidspunkt inden for de 6 timer. Brug derfor den målte vandstand og prognosen, ikke kun tidspunktet for lavvande."
     },
     {
       "q": "Ved hvilken vandstand er det sikkert at køre?",
@@ -29,8 +38,8 @@
       "a": "Sidste afgang er det seneste tidspunkt, hvor du ifølge beregningen kan nå over, før vandet stiger over grænsen. Siden trækker tiden til selve overfarten og en ekstra sikkerhedsmargin fra. Fristen gælder begge veje, også når du skal hjem fra Mandø samme dag."
     },
     {
-      "q": "Kan man komme til Mandø uden bil?",
-      "a": "Ja. Der kører traktorbusser fra Vadehavscentret ved Vester Vedsted over vaden til Mandø. Afgangstiderne følger tidevandet og skifter fra dag til dag, så se køreplanen, før du tager af sted."
+      "q": "Hvordan kommer man til Mandø?",
+      "a": "I egen bil ad Låningsvejen omkring lavvande eller med traktorbus. Traktorbusserne kører fra Vadehavscentret ved Vester Vedsted over vaden til Mandø. Afgangstiderne følger tidevandet og skifter fra dag til dag, så se køreplanen, før du tager af sted."
     },
     {
       "q": "Hvad gør jeg, hvis jeg er i tvivl?",
