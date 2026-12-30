@@ -40,7 +40,11 @@ function linkHtml(f: Faq): string {
 }
 
 function sectionHtml(): string {
-  const intro = about.intro.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')
+  // #seo-today: today's crossing windows, filled in by FrontPage.vue once the
+  // data is there. Google runs the page's JavaScript, so it can read them.
+  const intro = about.intro.paragraphs
+    .map((p, i) => `<p>${esc(p)}</p>${i === 0 ? '<p id="seo-today" hidden></p>' : ''}`)
+    .join('')
   const faq = about.faq
     .map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}${linkHtml(f)}</p>`)
     .join('')

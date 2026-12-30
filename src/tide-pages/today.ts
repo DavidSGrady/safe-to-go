@@ -2,6 +2,7 @@ import { fmtTime } from '../lib/format.js'
 import type { ConditionsBundle } from '../lib/rows.js'
 import { stationView, type StationView } from '../lib/stationView.js'
 import { dayStart } from '../next/clock.js'
+import { todayAnswer } from './answer.js'
 import { dayLabel, fmtDate, list, page, signed, TABLE_NOTE, TIDE_YEAR, tideTable, upperFirst, type Tide } from './layout.js'
 
 /**
@@ -106,6 +107,8 @@ export function todayPage(bundle: ConditionsBundle, now: number): string | null 
   const provisional = days.some((d) => d.tides.some((x) => x.kind === 'table'))
   const stale = ribe.status.forecastStale || mando.status.forecastStale
 
+  const answer = todayAnswer(ribe, now)
+
   const body = `<p class="soft">${upperFirst(fmtDate(now, { weekday: 'long' }))} den ${longDate}, opdateret kl. ${time(now)}</p>
 <p>I dag er der ${sentence}.</p>
 <div class="card">
@@ -117,6 +120,7 @@ ${level('Ribe Kammersluse', ribe)}
 </div>
 ${stale ? '<p class="card">DMI\'s prognose er ikke blevet opdateret den seneste time, så tiderne kan være forkerte.</p>' : ''}
 <h2>Hvornår kan man køre til Mandø?</h2>
+${answer ? `<p>${answer}</p>` : ''}
 ${windowRows ? `<table class="go">
 <caption>Beregnede tidsrum på Låningsvejen</caption>
 <thead><tr><th scope="col">Dag</th><th scope="col">Kan køres fra</th><th scope="col">Sidste afgang</th></tr></thead>
@@ -124,7 +128,7 @@ ${windowRows ? `<table class="go">
 ${windowRows}
 </tbody>
 </table>
-<p class="soft">Beregnet ud fra DMI's prognose for Ribe Kammersluse. Tiderne er vejledende og uden garanti, og de ændrer sig med vejret. Se den målte vandstand på <a href="/">forsiden</a>, lige før du kører.</p>` : '<p>Vi mangler DMI\'s prognose lige nu og kan ikke beregne tidsrum.</p>'}
+<p class="soft">Tiderne er vejledende og uden garanti. Se den målte vandstand på <a href="/">forsiden</a>.</p>` : '<p>Vi mangler DMI\'s prognose lige nu og kan ikke beregne tidsrum.</p>'}
 <h2>Højvande og lavvande de næste dage</h2>
 ${tideTable('Vandstand ved Mandø i cm', days, time)}
 <p class="soft">Tallene er målt eller fra DMI's prognose, som regner vind og lufttryk med.${provisional ? ` De grå tal ligger længere fremme, end prognosen når, og er foreløbige. ${TABLE_NOTE}` : ''}</p>

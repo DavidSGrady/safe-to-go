@@ -1,11 +1,12 @@
 import { dayStart } from '../next/clock.js'
 import { mapForecast, mapPrediction, mapReading, mapRules, type ConditionsBundle } from './rows.js'
 import { computeStatus, findWindows } from './tide.js'
-import type { Prediction, SafetyRules, StatusResult } from './types.js'
+import type { ForecastPoint, Prediction, Reading, SafetyRules, StatusResult } from './types.js'
 
 /**
  * One station's water and crossing windows, for what the server answers itself:
- * the phone widgets (widget.ts) and the page /tidevand (src/tide-pages/today.ts).
+ * the phone widgets (widget.ts) and the page /tidevand (src/tide-pages/today.ts),
+ * and for the text below the front page (src/tide-pages/answer.ts).
  * Pure, no I/O. Same engine over the same curve as the front page and
  * /next-v5, so a time from here is the time shown there.
  */
@@ -41,10 +42,23 @@ export interface StationView {
 export function stationView(bundle: ConditionsBundle, station: string, now: number): StationView | null {
   const rows = bundle.stations[station]
   if (!rows || !bundle.rules) return null
-  const rules = mapRules(bundle.rules)
-  const readings = rows.readings.map(mapReading)
-  const predictions = rows.predictions.map(mapPrediction)
-  const forecast = rows.forecast.map(mapForecast)
+  return viewFrom(
+    rows.readings.map(mapReading),
+    rows.predictions.map(mapPrediction),
+    rows.forecast.map(mapForecast),
+    mapRules(bundle.rules),
+    now,
+  )
+}
+
+/** The same from rows already mapped, as the store holds them. */
+export function viewFrom(
+  readings: Reading[],
+  predictions: Prediction[],
+  forecast: ForecastPoint[],
+  rules: SafetyRules,
+  now: number,
+): StationView {
   const status = computeStatus(readings, predictions, forecast, rules, now)
 
   const observed = readings
